@@ -22,7 +22,8 @@ export function publicAddress(address: string) {
   return isIP(address) === 6 && globalV6.check(address, "ipv6") && !denied.check(address, "ipv6");
 }
 
-export interface PublicResponse { url: string; status: number; headers: Headers; bytes: Buffer }
+interface Redirect { from: string; status: number; to: string }
+export interface PublicResponse { url: string; status: number; headers: Headers; bytes: Buffer; redirects?: Redirect[] }
 type Address = { address: string; family: number };
 type Lookup = (hostname: string) => Promise<Address[]>;
 type ReadWire = (url: URL, address: Address, limit: number, signal: AbortSignal) => Promise<PublicResponse>;
@@ -75,6 +76,7 @@ export function createPublicFetch(
 ): PublicFetch {
   return async (value, { maxBytes = 2 * 1024 * 1024, redirects = 4, sameOrigin = false } = {}) => {
     const signal = AbortSignal.timeout(10_000);
+    const followed: Redirect[] = [];
     let next = value;
     let original: URL | undefined;
     for (let depth = 0; depth <= redirects; depth++) {
@@ -96,10 +98,11 @@ export function createPublicFetch(
         if (!address || answers.some(item => item.family !== isIP(item.address) || !publicAddress(item.address))) throw targetError();
         const reply = await read(url, address, maxBytes, signal);
         const location = reply.headers.get("location");
-        if (![301, 302, 303, 307, 308].includes(reply.status) || !location) return reply;
+        if (![301, 302, 303, 307, 308].includes(reply.status) || !location) return { ...reply, redirects: followed };
         const target = URL.parse(location, url);
         if (!target || (url.protocol === "https:" && target.protocol !== "https:")) throw targetError();
         target.hash = "";
+        followed.push({ from: url.href, status: reply.status, to: target.href });
         next = target.href;
       } catch (error) {
         if (error instanceof GatewayError) throw error;

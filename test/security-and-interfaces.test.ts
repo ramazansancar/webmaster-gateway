@@ -235,6 +235,35 @@ test("public fetch pins validated DNS, rejecting mixed addresses and private red
   assert.equal(calls, 1);
 });
 
+test("SEO URL checks report followed HTTP redirects in order", async () => {
+  const checked: string[] = [];
+  const replies = [
+    { status: 308, location: "https://www.example.com/" },
+    { status: 302, location: "/home#top" },
+    { status: 200, location: "" },
+  ];
+  const publicFetch = createPublicFetch(async hostname => {
+    checked.push(hostname);
+    return [{ address: "8.8.8.8", family: 4 }];
+  }, async url => {
+    const reply = replies.shift();
+    assert.ok(reply);
+    return { url: url.href, status: reply.status,
+      headers: new Headers(reply.location ? { Location: reply.location } : {}), bytes: Buffer.alloc(0) };
+  });
+  const service = createService(readConfig({}), fetch, publicFetch);
+  const result = await service.run("seo", "default", "url_check", { url: site });
+  assert.deepEqual(checked, ["example.com", "www.example.com", "www.example.com"]);
+  assert.deepEqual(result.data, {
+    requestedUrl: site, finalUrl: "https://www.example.com/home", status: 200,
+    redirects: [
+      { from: site, status: 308, to: "https://www.example.com/" },
+      { from: "https://www.example.com/", status: 302, to: "https://www.example.com/home" },
+    ],
+    canonical: [], hreflang: [], robotsMeta: [], xRobotsTag: null, noindexDirectiveFound: false,
+  });
+});
+
 test("sitemaps accept gzip, preserve decoded entities and reject DTD, malformed XML and missing locations", () => {
   assert.deepEqual(parseSitemap(gzipSync(xml)).locations, [site + "a?x=1&y=2"]);
   for (const input of [
@@ -246,10 +275,13 @@ test("sitemaps accept gzip, preserve decoded entities and reject DTD, malformed 
 });
 
 test("technical SEO reads HTTP, canonical, noindex, hreflang and robots, ignoring document assets", async () => {
+  const robotsText = ["Disallow: /outside", "User-agent: *", "# comment", "User-agent: OtherBot",
+    "Disallow: /secret", "Sitemap: " + site + "sitemap.xml", "Allow: /secret/public", "",
+    "User-agent: Bingbot", "Disallow:", "User-agent: EmptyBot"].join("\r\n");
   const service = createService(readConfig({}), async () => { assert.fail("unexpected provider call"); }, async url => ({
     url, status: 200, headers: new Headers({ "Content-Type": "text/html", "X-Robots-Tag": "googlebot: noindex",
       Link: "</api>; rel=canonical, </fr>; rel=alternate; hreflang=fr" }),
-    bytes: Buffer.from(url.endsWith("robots.txt") ? "User-agent: *\nDisallow: /secret\nSitemap: " + site + "sitemap.xml"
+    bytes: Buffer.from(url.endsWith("robots.txt") ? robotsText
       : '<head><base href="/v1/"><link rel="canonical" href="page"><link rel="alternate" hreflang="tr" href="/tr">' +
         '<meta name="robots" content="nofollow,noindex"><script src="http://localhost/private"></script></head>'),
   }));
@@ -260,7 +292,14 @@ test("technical SEO reads HTTP, canonical, noindex, hreflang and robots, ignorin
   assert.equal(data.noindexDirectiveFound, true);
   assert.equal(data.status, 200);
   const robots = await service.run("seo", "default", "robots", { url: site });
-  assert.deepEqual((robots.data as { sitemaps: string[] }).sitemaps, [site + "sitemap.xml"]);
+  const parsed = robots.data as { sitemaps: string[]; rules: unknown[]; groups: unknown[] };
+  assert.deepEqual(parsed.sitemaps, [site + "sitemap.xml"]);
+  assert.equal(parsed.rules.length, 9);
+  assert.deepEqual(parsed.groups, [
+    { userAgents: ["*", "OtherBot"], rules: [{ field: "disallow", value: "/secret" }, { field: "allow", value: "/secret/public" }] },
+    { userAgents: ["Bingbot"], rules: [{ field: "disallow", value: "" }] },
+    { userAgents: ["EmptyBot"], rules: [] },
+  ]);
 });
 
 test("technical SEO walks same-origin sitemap indexes, deduplicates and reports partial errors", async () => {

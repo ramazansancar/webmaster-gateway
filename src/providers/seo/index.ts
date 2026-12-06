@@ -167,7 +167,7 @@ export function seo(fetch: PublicFetch): Provider {
         const links = headerLinks(reply.headers.get("link"));
         const headers = reply.headers.get("x-robots-tag");
         return { data: {
-          requestedUrl: url, finalUrl: reply.url, status: reply.status,
+          requestedUrl: url, finalUrl: reply.url, status: reply.status, redirects: reply.redirects ?? [],
           canonical: [...new Set([...meta.canonical.map(item => absolute(item, base)),
             ...links.filter(item => item.rel.includes("canonical")).map(item => absolute(item.href, reply.url))].filter(Boolean))],
           hreflang: [...meta.hreflang.map(item => ({ language: item.language, url: absolute(item.url, base) })),
@@ -181,13 +181,27 @@ export function seo(fetch: PublicFetch): Provider {
         const target = new URL("/robots.txt", url).href;
         const reply = await fetch(target, { maxBytes: 512_000 });
         const rules: { field: string; value: string }[] = [];
+        const groups: { userAgents: string[]; rules: { field: "allow" | "disallow"; value: string }[] }[] = [];
         if (reply.status >= 200 && reply.status < 300) {
-          for (const line of reply.bytes.toString("utf8").split(/\r?\n/)) {
+          let group: (typeof groups)[number] | undefined;
+          for (const line of reply.bytes.toString("utf8").split(/\r\n?|\n/)) {
             const match = /^\s*(user-agent|allow|disallow|sitemap)\s*:\s*([^#]*)/i.exec(line);
-            if (match) rules.push({ field: match[1]!.toLowerCase(), value: match[2]!.trim() });
+            if (!match) continue;
+            const field = match[1]!.toLowerCase();
+            const value = match[2]!.trim();
+            rules.push({ field, value });
+            if (field === "user-agent" && value) {
+              if (!group || group.rules.length) {
+                group = { userAgents: [], rules: [] };
+                groups.push(group);
+              }
+              group.userAgents.push(value);
+            } else if (group && (field === "allow" || field === "disallow")) {
+              group.rules.push({ field, value });
+            }
           }
         }
-        return { data: { url: reply.url, status: reply.status, rules,
+        return { data: { url: reply.url, status: reply.status, rules, groups,
           sitemaps: rules.filter(rule => rule.field === "sitemap").map(rule => rule.value) } };
       }),
       sitemap: operation(z.strictObject({
