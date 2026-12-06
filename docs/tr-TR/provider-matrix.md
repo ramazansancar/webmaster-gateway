@@ -28,6 +28,8 @@ Kamuya açık kaynakların son doğrulama tarihi 2026-12-06. Ücretli servislerd
 
 Altı işlem 2026-12-07 tarihinde Webmaster paneliyle karşılaştırıldı. Ham Swagger dosyasında ayrıca Seznam’ın hizmet izleme uçları `/__healthcheck` ve `/metrics` yer alır. Bunlar Webmaster panelinin kapsamı dışındadır. [Resmî Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
+Başarılı okumalarda Seznam'ın HTTP durumu `report.upstreamStatus` alanında görünür. HTTP 204 yanıtında `data: null` ve `report.missingDataReason: "provider_data_not_available"` döner. Mülk doğrulamasının durumunu Seznam Webmaster panelinden kontrol edin.
+
 ## Bing Webmaster işlemleri
 
 Gateway 57 Bing metodu sunar (33 okuma ve 24 yazma). Aşağıdaki adları CLI komutunda veya HTTP yolunda kullanın. MCP araçlarında adın başına `bing_` ekleyin. `GET /providers` her işlemin gereken iznini ve yıkıcı işlem işaretini gösterir.

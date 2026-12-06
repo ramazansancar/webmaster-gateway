@@ -124,6 +124,7 @@ curl.exe -fsS http://127.0.0.1:8787/limits
 - For ownership verification and delegation codes, use the HTTP or CLI results of `sites` and `site_roles`. The MCP text and structured results omit `AuthenticationCode`, `DnsVerificationCode` and `DelegatedCode`.
 - Read `submission_quota` for URL submissions and `content_quota` for content submissions. For `submit_content`, encode the complete HTTP response in `httpMessage` and optional markup in `structuredData` using Base64. Their combined decoded limit is 10 MiB. HTTP and CLI allow 16 MiB of JSON for this operation and 4 MiB for ordinary requests. Use `--file PATH` or `--file -` for large inputs. A CLI batch also accepts stdin and shares one 16 MiB ceiling, with at most 4 MiB outside the encoded content.
 - A successful `fetch_url` reports `recrawl_requested`. URL and content submissions report `notification_received`. Use `url_info` to read Bing’s subsequent crawl and index information.
+- `url_backlinks` accepts the target as `link` or `url`. For Bing reads, pass `"dateFormat":"iso"` to return timestamps in top-level records as ISO 8601 UTC. Bing's unset sitemap timestamp at the Windows FILETIME epoch is returned as `null`, as are timestamp strings that cannot be parsed as an instant. Calendar dates and report periods retain their date values. The default keeps the provider's date strings.
 
 ## HTTP and reports
 
@@ -133,6 +134,9 @@ curl.exe -fsS http://127.0.0.1:8787/limits
 - Filters can use `dimensionFilterGroups`, `filterLists` or shorthand such as `["page:contains:/blog/"]`. The `webMultimodal` type covers supported multimodal search. `brandedClassification` is available for eligible top-level properties from February 21, 2026.
 - Compare with the immediately preceding period of the same length, or specify `compareStartDate` and `compareEndDate`. Reports retain provider, property, source, period, time zone and data availability where supplied. Missing observations remain `null`.
 - Use `"format":"csv"` or `"format":"md"` for a text report. On single-table HTTP requests, set `Accept: text/csv` or `Accept: text/markdown` to receive the raw download and `X-Report-*` metadata headers. CLI `--raw` prints the table. Multi-section exports retain the JSON envelope.
+- Markdown tables show CTR as a percentage, CTR differences in percentage points, and positions to two decimal places. Grouped tables show the returned rows' total first. JSON and CSV keep raw numeric values. `truncated` indicates that an additional row was available beyond the gateway's returned rows.
+- Group by `searchAppearance` alone. To use other groupings, filter by one of the search appearance values. [Google's Search Analytics guide](https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data#getting_search_appearance_data)
+- Google deprecated `contents[].indexed` in sitemap responses. Treat the indexed count as unavailable regardless of the value. The gateway retains the upstream field and reports `google_sitemap_indexed_field_deprecated` in `report.missingDataReason`. [Google's Sitemaps reference](https://developers.google.com/webmaster-tools/v1/sitemaps)
 
 Create `analytics.json` with the following input.
 
@@ -221,7 +225,7 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 - IndexNow sends one notification to the sharing network. HTTP 202 indicates pending key verification. A Yandex `DONE` task confirms a crawl. Each operation reports the lifecycle state supported by the provider response.
 - Bing and Yandex check provider quotas before relevant writes. Google and configured Naver limits use process-local counters. The provider's account quota still applies across CLI processes, MCP clients and multiple server replicas. Writes with uncertain outcomes are never retried automatically.
 - Node and Compose publish on loopback by default. For remote HTTP, configure `HOST`, `ALLOWED_HOSTS` and a separate `API_TOKEN` of at least 32 visible ASCII characters. Use `API_TLS_CERT_FILE` and `API_TLS_KEY_FILE` for native TLS, or terminate TLS at a reverse proxy. Send the gateway token in the `Authorization` bearer header.
-- SEO checks read HTTP status, canonical and hreflang declarations, noindex signals, `robots.txt` and XML sitemap indexes. They resolve and pin public addresses and validate redirect targets.
+- SEO checks read HTTP status, canonical and hreflang declarations, noindex signals, `robots.txt` and XML sitemap indexes. `url_check` reports the redirects it followed, and `robots` includes rules grouped by user agent. The gateway resolves and pins public addresses and validates each redirect target.
 
 ## Verify and troubleshoot
 

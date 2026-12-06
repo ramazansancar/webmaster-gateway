@@ -122,6 +122,7 @@ curl.exe -fsS http://127.0.0.1:8787/limits
 - Sahiplik doğrulama ve yetki devri kodları için `sites` ve `site_roles` işlemlerinin HTTP veya CLI çıktısını kullanın. MCP’nin hem metin hem yapılandırılmış çıktısından `AuthenticationCode`, `DnsVerificationCode` ve `DelegatedCode` alanları çıkarılır.
 - URL gönderimleri için `submission_quota`, içerik gönderimleri için `content_quota` işlemini kullanın. `submit_content` işleminde HTTP yanıtının tamamını `httpMessage`, varsa ek işaretlemeyi `structuredData` alanında Base64 olarak verin. Çözülmüş toplam boyut en fazla 10 MiB olabilir. HTTP ve CLI, bu işlemde en fazla 16 MiB, olağan isteklerde 4 MiB JSON kabul eder. Büyük girdiler için `--file DOSYA` veya `--file -` kullanın. CLI toplu istekleri de standart girdiden okuyabilir. Bir toplu isteğin toplam sınırı 16 MiB, kodlanmış içerik dışındaki kısmın sınırı 4 MiB’dir.
 - Başarılı `fetch_url` çağrısı `recrawl_requested`, URL ve içerik gönderimleri `notification_received` döndürür. Bing’in sonraki tarama ve indeks bilgilerini `url_info` ile okuyabilirsiniz.
+- `url_backlinks`, hedef adresi `link` veya `url` alanında kabul eder. Bing okumalarında üst düzey kayıtlardaki zaman damgalarını UTC ISO 8601 biçiminde almak için `"dateFormat":"iso"` gönderin. Windows FILETIME başlangıcını kullanan boş sitemap zaman damgası ve mutlak zamana çevrilemeyen zaman damgaları `null` döner. Takvim tarihleri ve rapor dönemleri kendi tarih değerlerini korur. Varsayılan biçim sağlayıcının döndürdüğü tarih metnini korur.
 
 ## HTTP, OpenAPI ve raporlar
 
@@ -130,6 +131,9 @@ curl.exe -fsS http://127.0.0.1:8787/limits
 - Google `analytics`, `queries`, `pages`, `countries`, `devices`, `timeseries`, `url_analytics`, `summary`, `compare` ve `export` sunar. Sayfaları `rowLimit` ve `startRow` ile, toplam çekimi `limit` ile kontrol edin. `compare` eşit uzunlukta önceki dönemi kullanır veya `compareStartDate` ve `compareEndDate` ile ayrı dönem alır.
 - Google filtrelerini `dimensionFilterGroups`, `filterLists` veya `filter` kısaltmaları ile verin. Örneğin `["page:contains:/blog/"]`. `brandedClassification`, 21 Şubat 2026 ve sonrası uygun üst düzey mülklerde veri döndürebilir. `webMultimodal` ayrı arama türüdür.
 - JSON varsayılan rapor zarfıdır. CSV/Markdown için `format` verin. Tek tablo isteyen HTTP istemcileri `Accept: text/csv` veya `Accept: text/markdown`, CLI istemcileri `--raw` kullanabilir. `export` birden fazla bölüm içerdiğinden JSON zarfı içinde kalır.
+- Markdown tabloları tıklama oranını yüzde, tıklama oranı farklarını yüzde puan, konumu iki ondalıkla gösterir. Gruplu tablolarda dönen satırların toplamı ilk veri satırındadır. JSON ve CSV ham sayısal değerleri korur. `truncated`, gateway'in döndürdüğü satırların dışında bir satır daha bulunduğunu gösterir.
+- `searchAppearance` tek başına gruplama boyutu olarak kullanılabilir. Diğer boyutlara göre gruplamak için bir arama görünümü değerini filtre olarak verin. [Google Search Analytics rehberi](https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data#getting_search_appearance_data)
+- Google, sitemap yanıtlarındaki `contents[].indexed` alanını kullanımdan kaldırdı. Değer ne olursa olsun dizine eklenen URL sayısını bilinmiyor olarak değerlendirin. Gateway sağlayıcı alanını korur ve `report.missingDataReason` içinde `google_sitemap_indexed_field_deprecated` döndürür. [Google Sitemaps referansı](https://developers.google.com/webmaster-tools/v1/sitemaps)
 - Tarih, veri kaynağı, zaman dilimi ve eksiklik nedeni, sağlayıcı bunları sunduğunda rapor zarfında yer alır. Ham CSV/Markdown HTTP yanıtında bulunan bilgiler `X-Report-*` başlıklarında da gelir. Sıralama ve karşılaştırma metrikleri sağlayıcıya özgüdür. Eksik satırlar ve metrikler `null` kalır.
 
 Örnek `analytics.json` dosyası
@@ -220,6 +224,7 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 - IndexNow, URL değişikliğini paylaşım ağına tek istekte gönderir. HTTP 202 anahtar doğrulaması bekliyor demektir. Yandex görev durumundaki `DONE` taramayı doğrular. Başarılı bildirim veya tarama, indeks durumunu belirlemez.
 - Bing URL gönderiminde ve Yandex yeniden taramada işlem öncesi sağlayıcının kalan kotası okunur. Google ve yapılandırılan Naver eşikleri süreç içi sayaçlarla korunur. CLI ve stdio MCP süreçlerinin sayaçları ayrıdır. Birden çok süreç veya replica çalışıyorsa sağlayıcının ortak proje kotasını da izleyin. Belirsiz yazma yanıtları otomatik olarak tekrar gönderilmez.
 - Uzak HTTP için `HOST`, `ALLOWED_HOSTS` ve en az 32 görünür ASCII karakterden oluşan ayrı `API_TOKEN` ayarlayın. `API_TLS_CERT_FILE` ve `API_TLS_KEY_FILE` ile doğrudan TLS veya loopback arkasında TLS sonlandıran ters vekil kullanın. İstemciler `Authorization: Bearer …` gönderir. İstemci ve vekil loglarında yetkilendirme başlıklarını maskeleyin.
+- Teknik SEO'da `url_check`, izlenen yönlendirmeleri sırasıyla gösterir. `robots` içinde kullanıcı aracısı grupları ve düz kural listesi bulunur. Gateway genel IP adreslerine çözümleme yapar, bağlantıyı doğrulanan adrese sabitler ve her yönlendirme hedefini doğrular.
 
 ## Sorun giderme ve doğrulama
 

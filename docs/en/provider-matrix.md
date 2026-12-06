@@ -28,6 +28,8 @@ Public sources were last checked on 2026-12-06. For paid services, check the cur
 
 The six operations match the Webmaster panel on 2026-12-07. The raw Swagger file also lists Seznam’s service monitoring routes `/__healthcheck` and `/metrics`, which sit outside the Webmaster panel. [Official Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
+Successful reads include Seznam's HTTP status in `report.upstreamStatus`. A 204 response has `data: null` and `report.missingDataReason: "provider_data_not_available"`. Check property verification in Seznam Webmaster.
+
 ## Bing Webmaster operations
 
 The gateway exposes 57 Bing methods (33 reads and 24 writes). Use the identifiers below in the CLI or HTTP route. Prefix each with `bing_` in MCP. `GET /providers` lists the permission and destructive flag for each operation.
