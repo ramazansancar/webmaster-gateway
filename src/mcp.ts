@@ -1,26 +1,21 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
+import { describeOperations } from "./discovery.js";
 import { accountId, GatewayError, publicError } from "./core.js";
 import { version } from "./runtime.js";
 import type { Service } from "./service.js";
 
 export function createMcpServer(service: Service) {
   const server = new Server({ name: "webmaster-gateway", version }, { capabilities: { tools: {} } });
-  const tools = new Map<string, { description: Tool; provider: string; operation: string }>();
-  for (const { provider } of service.definitions()) {
-    for (const [name, op] of Object.entries(provider.operations)) {
-      const id = provider.id + "_" + name;
-      if (tools.has(id)) continue;
-      const schema = op.schema.extend({ account: accountId.default("default") });
-      const { $schema: _schema, ...inputSchema } = z.toJSONSchema(schema, { io: "input" });
-      tools.set(id, { provider: provider.id, operation: name, description: {
-        name: id, description: op.summary, inputSchema: inputSchema as Tool["inputSchema"],
-        annotations: { readOnlyHint: !op.write, destructiveHint: Boolean(op.destructive), openWorldHint: true },
-      } });
-    }
-  }
+  const tools = new Map(describeOperations(service).map(({ provider, name, op, mcpInput }) => {
+    const id = provider + "_" + name;
+    const description: Tool = {
+      name: id, description: op.summary, inputSchema: mcpInput as Tool["inputSchema"],
+      annotations: { readOnlyHint: !op.write, destructiveHint: Boolean(op.destructive), openWorldHint: true },
+    };
+    return [id, { description, provider, operation: name, mcpData: op.mcpData }] as const;
+  }));
   const providers: Tool = { name: "providers", description: "List provider capabilities, accounts and connection state",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } };
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [providers, ...[...tools.values()].map(item => item.description)] }));
@@ -41,7 +36,8 @@ export function createMcpServer(service: Service) {
       if (!target) throw new GatewayError(404, "unknown_operation", "Tool does not exist.");
       const { account = "default", ...input } = args;
       if (typeof account !== "string" || !accountId.safeParse(account).success) throw new GatewayError(400, "invalid_input", "Invalid account ID.");
-      return result(await service.run(target.provider, account, target.operation, input));
+      const output = await service.run(target.provider, account, target.operation, input);
+      return result(target.mcpData ? { ...output, data: target.mcpData(output.data) } : output);
     } catch (error) {
       return result(publicError(error).body, true);
     }

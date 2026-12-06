@@ -6,9 +6,10 @@ import { GatewayError, publicError, readLimited } from "./core.js";
 import type { Operation } from "./core.js";
 import type { Service } from "./service.js";
 import { version } from "./runtime.js";
+import { describeOperations } from "./discovery.js";
+import { inputByteLimit, limits } from "./limits.js";
 
 const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]);
-const maxInput = 4 * 1024 * 1024;
 const mime = { csv: "text/csv; charset=utf-8", md: "text/markdown; charset=utf-8" } as const;
 function hash(value: string) { return createHash("sha256").update(value).digest(); }
 
@@ -50,6 +51,7 @@ export function createApp(service: Service) {
   });
 
   app.get("/health", c => c.json({ status: "ok" }));
+  app.get("/limits", c => c.json(limits));
   app.get("/providers", c => c.json({ providers: service.catalog() }));
   app.get("/openapi.json", c => c.json(openApi(service)));
   app.all("/v1/:provider/:account/:operation", async c => {
@@ -65,11 +67,16 @@ export function createApp(service: Service) {
     }
     let input: unknown;
     if (op.method === "GET") {
-      input = queryInput(op, new URL(c.req.url).searchParams);
+      const url = new URL(c.req.url);
+      if (Buffer.byteLength(url.search.slice(1)) > inputByteLimit(provider, operation)) {
+        throw new GatewayError(413, "body_too_large", "Query size limit exceeded.");
+      }
+      input = queryInput(op, url.searchParams);
     } else {
       if (!/^application\/json(?:\s*;|$)/i.test(c.req.header("Content-Type") ?? "")) {
         throw new GatewayError(415, "json_required", "Use application/json for request bodies.");
       }
+      const maxInput = inputByteLimit(provider, operation);
       const contentLength = Number(c.req.header("Content-Length") ?? 0);
       if (contentLength > maxInput) throw new GatewayError(413, "body_too_large", "Request body size limit exceeded.");
       input = parseInput(await readLimited(c.req.raw.body, maxInput, 413));
@@ -125,39 +132,38 @@ function queryInput(op: Operation, search: URLSearchParams) {
 export function openApi(service: Service) {
   const paths: Record<string, Record<string, unknown>> = {
     "/health": { get: { operationId: "health", security: [], responses: { "200": { description: "Server is ready to accept requests" } } } },
+    "/limits": { get: { operationId: "limits", summary: "Submission limits and per-account quota routes", responses: {
+      "200": { description: "Batch counts, decoded content bytes and quota paths", content: { "application/json": { schema: {
+        type: "object", required: Object.keys(limits), properties: Object.fromEntries(Object.entries(limits).map(([name, value]) =>
+          [name, { type: typeof value === "number" ? "integer" : "string", const: value }])) } } } },
+    } } },
     "/providers": { get: { operationId: "providers", responses: { "200": { description: "Provider capabilities and account connection state" } } } },
     "/openapi.json": { get: { operationId: "openapi", responses: { "200": { description: "Generated OpenAPI document" } } } },
   };
-  const covered = new Set<string>();
-  for (const { provider } of service.definitions()) {
-    if (covered.has(provider.id)) continue;
-    covered.add(provider.id);
-    for (const [name, op] of Object.entries(provider.operations)) {
-      const { $schema: _schema, ...schema } = z.toJSONSchema(op.schema, { target: "draft-2020-12", io: "input" });
-      const method = op.method.toLowerCase();
-      const parameters: unknown[] = [{ name: "account", in: "path", required: true, schema: { type: "string", default: "default" } }];
-      if (method === "get") {
-        parameters.push({ name: "input", in: "query", description: "JSON object. Use this parameter by itself.",
-          content: { "application/json": { schema } } });
-        for (const [key, value] of Object.entries(schema.properties ?? {})) {
-          parameters.push({ name: key, in: "query", required: false, schema: value });
-        }
+  for (const { provider, name, op, account, body: schema, properties } of describeOperations(service)) {
+    const method = op.method.toLowerCase();
+    const parameters: unknown[] = [{ name: "account", in: "path", required: true, schema: account }];
+    if (method === "get") {
+      parameters.push({ name: "input", in: "query", description: "JSON object. Use this parameter by itself.",
+        content: { "application/json": { schema } } });
+      for (const [key, value] of Object.entries(properties ?? {})) {
+        parameters.push({ name: key, in: "query", required: false, schema: value });
       }
-      paths["/v1/" + provider.id + "/{account}/" + name] = {
-        [method]: {
-          operationId: provider.id + "_" + name, tags: [provider.id], summary: op.summary, parameters,
-          "x-permission": op.permission, "x-write": Boolean(op.write), "x-destructive": Boolean(op.destructive),
-          ...(method === "get" ? {} : { requestBody: { required: true, content: { "application/json": { schema } } } }),
-          responses: {
-            "200": { description: "Provider response with gateway metadata",
-              content: { "application/json": { schema: { $ref: "#/components/schemas/OperationResult" } },
-                ...(provider.id === "google" && ["analytics", "compare", "queries", "pages", "countries", "devices", "timeseries", "url_analytics"].includes(name) ?
-                  { "text/csv": { schema: { type: "string" } }, "text/markdown": { schema: { type: "string" } } } : {}) } },
-            default: { description: "Gateway or provider error", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          },
-        },
-      };
     }
+    paths["/v1/" + provider + "/{account}/" + name] = {
+      [method]: {
+        operationId: provider + "_" + name, tags: [provider], summary: op.summary, parameters,
+        "x-permission": op.permission, "x-write": Boolean(op.write), "x-destructive": Boolean(op.destructive),
+        ...(method === "get" ? {} : { requestBody: { required: true, content: { "application/json": { schema } } } }),
+        responses: {
+          "200": { description: "Provider response with gateway metadata",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/OperationResult" } },
+              ...(provider === "google" && ["analytics", "compare", "queries", "pages", "countries", "devices", "timeseries", "url_analytics"].includes(name) ?
+                { "text/csv": { schema: { type: "string" } }, "text/markdown": { schema: { type: "string" } } } : {}) } },
+          default: { description: "Gateway or provider error", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+        },
+      },
+    };
   }
   return {
     openapi: "3.1.0", info: { title: "Webmaster Gateway", version }, paths,

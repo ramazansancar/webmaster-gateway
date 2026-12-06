@@ -63,6 +63,7 @@ export interface Operation {
   fresh?: true;
   accountEnabled?: boolean;
   verifiesConnection?: boolean;
+  mcpData?: (data: unknown) => unknown;
   run: (input: unknown) => Promise<Output>;
 }
 

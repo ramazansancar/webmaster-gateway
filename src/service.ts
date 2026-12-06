@@ -22,13 +22,17 @@ export class Service {
       unavailable: provider.unavailable,
       operations: Object.entries(provider.operations).map(([name, op]) => ({
         name, summary: op.summary, method: op.method, permission: op.permission,
-        enabled: provider.state === "configured" && op.accountEnabled !== false && this.allowed(op),
+        enabled: this.enabled(provider, op),
         write: Boolean(op.write), destructive: Boolean(op.destructive),
       })),
     }));
   }
 
   definitions() { return [...this.providers.values()]; }
+
+  enabled(provider: Provider, op: Operation) {
+    return provider.state === "configured" && op.accountEnabled !== false && this.allowed(op);
+  }
 
   private allowed(op: Operation) {
     return (!op.write || this.config.ALLOW_WRITES) && (!op.destructive || this.config.ALLOW_DELETES);
@@ -45,7 +49,6 @@ export class Service {
     }
     if (!this.allowed(op)) throw new GatewayError(403, "writes_disabled", "Enable the matching write and deletion settings for this operation.");
 
-    const cacheKey = stableKey([key, name, input]);
     const bypass = op.write || op.fresh || this.config.CACHE_TTL_SECONDS === 0;
     const resolve = async () => {
       try {
@@ -72,6 +75,7 @@ export class Service {
         if (op.write) { this.cache.clear(); this.pending.clear(); }
       }
     }
+    const cacheKey = stableKey([key, name, input]);
     const hit = this.cache.get(cacheKey);
     if (hit) {
       this.cache.delete(cacheKey);

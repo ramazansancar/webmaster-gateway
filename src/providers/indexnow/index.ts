@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { MAX_INDEXNOW_URL_BATCH } from "../../limits.js";
 import { z } from "zod";
 import { GatewayError, operation, retryAfter, transact, webUrl, writeStatus } from "../../core.js";
 import type { Fetcher, Provider } from "../../core.js";
@@ -32,7 +33,7 @@ export function indexnow(env: Env, fetcher: Fetcher, publicFetch: PublicFetch): 
     operations: {
       verify_key: operation(z.strictObject({}), { method: "GET", permission, fresh: true, summary: "Verify configured IndexNow key file" },
         async () => ({ propertyId: host, data: await check() })),
-      notify: operation(z.strictObject({ urls: z.array(webUrl).min(1).max(10_000) }),
+      notify: operation(z.strictObject({ urls: z.array(webUrl).min(1).max(MAX_INDEXNOW_URL_BATCH) }),
         { method: "POST", permission, write: true, summary: "Notify the IndexNow sharing network about changed URLs" }, async ({ urls }) => {
           const directory = custom?.pathname.slice(0, custom.pathname.lastIndexOf("/") + 1) ?? "/";
           const normalized = urls.map(value => new URL(value));

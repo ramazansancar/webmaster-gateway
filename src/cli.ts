@@ -1,9 +1,10 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { accountId, GatewayError, publicError } from "./core.js";
 import { loadEnv } from "./env.js";
 import { createService } from "./runtime.js";
+import { CONTENT_JSON_BYTES, DEFAULT_JSON_BYTES, inputByteLimit } from "./limits.js";
 import type { Service } from "./service.js";
 
 const usage = [
@@ -11,6 +12,7 @@ const usage = [
   "webmaster-gateway <provider> <operation> [--account ID] [--input JSON | --file PATH] [--raw]",
   "webmaster-gateway <provider,provider,...> <operation> [--account ID] [--input JSON | --file PATH]",
   "webmaster-gateway batch (--input JSON | --file PATH)",
+  "Use --file - to read JSON from stdin.",
 ].join("\n");
 const help = ["--help", "-h", "help"];
 const batchSchema = z.array(z.strictObject({
@@ -22,13 +24,26 @@ const batchSchema = z.array(z.strictObject({
 type Request = z.output<typeof batchSchema>[number];
 type CliResult = { output: string; exitCode?: 1 };
 
-async function readJson(flag: "--file" | "--input", value: string) {
+async function readJson(flag: "--file" | "--input", value: string, limit: number) {
+  let json = value;
+  let bytes = Buffer.byteLength(value);
   try {
-    const json = flag === "--file" ? await readFile(value, "utf8") : value;
-    if (Buffer.byteLength(json) > 4 * 1024 * 1024) throw new Error();
-    return JSON.parse(json.replace(/^\uFEFF/, "")) as unknown;
-  } catch {
-    throw new GatewayError(400, "invalid_json", "Input must be valid JSON of up to 4 MiB.");
+    if (flag === "--file") {
+      const chunks: Buffer[] = [];
+      bytes = 0;
+      for await (const chunk of value === "-" ? process.stdin : createReadStream(value)) {
+        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        bytes += buffer.length;
+        if (bytes > limit) throw new GatewayError(413, "body_too_large", "JSON input exceeds the size limit.");
+        chunks.push(buffer);
+      }
+      json = Buffer.concat(chunks, bytes).toString("utf8");
+    }
+    if (bytes > limit) throw new GatewayError(413, "body_too_large", "JSON input exceeds the size limit.");
+    return { data: JSON.parse(json.replace(/^\uFEFF/, "")) as unknown, bytes };
+  } catch (error) {
+    if (error instanceof GatewayError) throw error;
+    throw new GatewayError(400, "invalid_json", "Could not read valid JSON input.");
   }
 }
 
@@ -56,10 +71,25 @@ async function executeCli(args: string[], service: Service): Promise<CliResult> 
     if ((name !== "--file" && name !== "--input") || flags.length !== 1 || value === undefined) {
       throw new GatewayError(400, "invalid_arguments", usage);
     }
-    const batch = batchSchema.safeParse(await readJson(name, value));
+    const json = await readJson(name, value, CONTENT_JSON_BYTES);
+    const batch = batchSchema.safeParse(json.data);
     if (!batch.success) {
       const fields = [...new Set(batch.error.issues.map(issue => issue.path.join(".") || "batch"))];
       throw new GatewayError(400, "invalid_batch", "Invalid batch fields: " + fields.join(", "));
+    }
+    if (json.bytes > DEFAULT_JSON_BYTES) {
+      // Only encoded Bing content receives the larger allowance in a mixed batch.
+      let ordinaryBytes = json.bytes;
+      for (const request of batch.data) {
+        if (inputByteLimit(request.provider, request.operation) === CONTENT_JSON_BYTES &&
+            request.input && typeof request.input === "object") {
+          const fields = request.input as Record<string, unknown>;
+          for (const key of ["httpMessage", "structuredData"]) {
+            if (typeof fields[key] === "string") ordinaryBytes -= Buffer.byteLength(fields[key]);
+          }
+        }
+      }
+      if (ordinaryBytes > DEFAULT_JSON_BYTES) throw new GatewayError(413, "body_too_large", "Batch JSON exceeds the size limit.");
     }
     return runBatch(batch.data, service);
   }
@@ -77,7 +107,7 @@ async function executeCli(args: string[], service: Service): Promise<CliResult> 
     const value = flags[++i];
     if (flag === "--account" && value && !accountFound) { account = value; accountFound = true; continue; }
     if ((flag === "--input" || flag === "--file") && value && !inputFound) {
-      input = await readJson(flag, value);
+      input = (await readJson(flag, value, inputByteLimit(provider, name))).data;
       inputFound = true;
       continue;
     }

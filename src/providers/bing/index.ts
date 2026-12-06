@@ -3,17 +3,27 @@ import { GatewayError, operation, requireInProperty, upstreamShape, writeStatus 
 import type { Fetcher, Provider } from "../../core.js";
 import type { Env } from "../../config.js";
 import { BingClient } from "./client.js";
-import { operations, inputSchema, webUrl } from "./operations.js";
+import { operations, inputSchema, usesDefaultSite, webUrl } from "./operations.js";
 
 export type Credentials = { mode: "key"; apiKey: string } | { mode: "bearer"; accessToken: string } |
   { mode: "oauth"; clientId: string; clientSecret: string; refreshToken: string };
 
 const performance = new Set([
   "timeseries", "queries", "pages", "query_traffic", "query_pages", "page_queries",
-  "query_page_detail", "url_traffic", "keyword", "related_keywords", "keyword_stats",
+  "query_page_detail", "url_traffic", "url_children_traffic", "keyword", "related_keywords", "keyword_stats",
 ]);
 const quotaSchema = z.object({ DailyQuota: z.int().nonnegative(), MonthlyQuota: z.int().nonnegative().optional() });
 const quota = operations.find(op => op.name === "submission_quota")!;
+const contentQuota = operations.find(op => op.name === "content_quota")!;
+
+const privateMcpFields = new Set(["AuthenticationCode", "DnsVerificationCode", "DelegatedCode"]);
+function omitVerificationCodes(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(omitVerificationCodes);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !privateMcpFields.has(key))
+    .map(([key, item]) => [key, omitVerificationCodes(item)]));
+}
 
 function bingDate(value: unknown) {
   if (typeof value !== "string") return undefined;
@@ -54,21 +64,23 @@ export function bing(env: Env, fetcher: Fetcher): Provider {
   const entries = operations.map(op => [op.name, operation(inputSchema(op, defaultSite), {
     summary: op.summary, method: op.httpMethod, permission: op.write ? "Webmaster.manage" : "Webmaster.read",
     write: op.write, destructive: op.destructive, fresh: op.fresh,
+    mcpData: op.name === "sites" || op.name === "site_roles" ? omitVerificationCodes : undefined,
   }, async fields => {
     if (!client) throw new GatewayError(503, "provider_unavailable", "Bing credentials are unavailable.");
     const input: Record<string, unknown> = { ...fields };
-    if (defaultSite && Object.hasOwn(op.input.shape, "siteUrl")) input.siteUrl ??= defaultSite;
+    if (defaultSite && usesDefaultSite(op)) input.siteUrl ??= defaultSite;
     const site = typeof input.siteUrl === "string" ? input.siteUrl : undefined;
     if (typeof input.startDate === "string" && typeof input.endDate === "string" && input.startDate > input.endDate) {
       throw new GatewayError(400, "invalid_period", "The end date must follow the start date.");
     }
-    const urls = op.name === "submit_urls" ? input.urlList as string[] : op.name === "submit_url" ? [String(input.url)] : [];
+    const content = op.name === "submit_content";
+    const urls = op.name === "submit_urls" ? input.urlList as string[] : op.name === "submit_url" || content ? [String(input.url)] : [];
     let data: unknown;
     if (urls.length && site) {
       for (const url of urls) requireInProperty(site, url);
       if (new Set(urls).size !== urls.length) throw new GatewayError(400, "invalid_input", "Duplicate URLs are not accepted.");
       const current = (submissionQueue.get(site) ?? Promise.resolve()).catch(() => {}).then(async () => {
-        const available = upstreamShape(quotaSchema, await client.call(quota, { siteUrl: site }), "bing");
+        const available = upstreamShape(quotaSchema, await client.call(content ? contentQuota : quota, { siteUrl: site }), "bing");
         if (urls.length > Math.min(available.DailyQuota, available.MonthlyQuota ?? Infinity)) {
           throw new GatewayError(429, "bing_quota", "Bing reports insufficient submission quota.");
         }
@@ -80,6 +92,9 @@ export function bing(env: Env, fetcher: Fetcher): Provider {
       }
     } else {
       if (op.write && site && typeof input.feedUrl === "string") requireInProperty(site, input.feedUrl);
+      if (op.write && site && typeof input.url === "string") requireInProperty(site, input.url);
+      if (op.write && site && input.blockedUrl) requireInProperty(site, (input.blockedUrl as { Url: string }).Url);
+      if (op.write && site && input.settings) requireInProperty(site, (input.settings as { Url: string }).Url);
       data = await client.call(op, input);
     }
 
@@ -100,7 +115,8 @@ export function bing(env: Env, fetcher: Fetcher): Provider {
       : days.length ? { startDate: days[0]!, endDate: days.at(-1)! } : null;
     return {
       data, propertyId: site,
-      lifecycle: urls.length ? { status: writeStatus.notified } : crawledAt ? { status: "crawled", crawledAt } : undefined,
+      lifecycle: urls.length ? { status: writeStatus.notified } : op.name === "fetch_url" ? { status: writeStatus.recrawl }
+        : crawledAt ? { status: "crawled", crawledAt } : undefined,
       report: performance.has(op.name) ? {
         source: op.bingMethod, dateRange, timeZone: zones.size === 1 ? [...zones][0] ?? null : null,
         missingDataReason: Array.isArray(data) && !data.length ? "no_rows_returned" : null,

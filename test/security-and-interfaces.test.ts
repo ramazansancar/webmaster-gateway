@@ -42,7 +42,8 @@ test("HTTP lists providers and OpenAPI exposes operation-specific contracts", as
   assert.equal(doc.openapi, "3.1.0");
   assert.equal(doc.paths["/v1/google/{account}/analytics"].post.operationId, "google_analytics");
   assert.ok(doc.paths["/v1/google/{account}/analytics"].post.requestBody.content["application/json"].schema.properties.filterLists);
-  assert.equal(doc.paths["/v1/bing/{account}/remove_sitemap"].delete["x-destructive"], true);
+  assert.equal(doc.paths["/v1/bing/{account}/remove_sitemap"], undefined);
+  assert.ok(doc.paths["/limits"].get);
 });
 
 test("HTTP, CLI and MCP share inputs and envelopes for a Bing site read", async () => {
@@ -61,7 +62,7 @@ test("HTTP, CLI and MCP share inputs and envelopes for a Bing site read", async 
     await client.connect(b);
     const tools = await client.listTools();
     assert.ok(tools.tools.find(item => item.name === "bing_sites")?.annotations?.readOnlyHint);
-    assert.equal(tools.tools.find(item => item.name === "bing_submit_url")?.annotations?.readOnlyHint, false);
+    assert.ok(!tools.tools.some(item => item.name === "bing_submit_url"));
     const result = await client.callTool({ name: "bing_sites" });
     const body = await http.json();
     assert.equal(http.status, 200);
