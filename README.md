@@ -192,7 +192,9 @@ Requests run concurrently. The JSON `results` array follows the input order and 
 
 ## MCP
 
-Build locally with `pnpm build`. Configure an stdio server in your MCP client. Set a full path to `ENV_FILE` so that credential paths relative to the file work when the client launches from another directory.
+**Local Node.** Run `pnpm build` and open the repository root in a client that supports project-level `.mcp.json`. The included configuration starts the `webmaster` stdio server from that directory and loads the project's `.env`. [Project MCP configuration](.mcp.json)
+
+If your client starts servers from another directory, add the following entry to its `mcpServers` configuration. Replace both paths with absolute paths to your checkout. On Windows you can use forward slashes, for example `C:/Projects/webmaster-gateway/.env`.
 
 ```json
 {
@@ -208,21 +210,7 @@ Build locally with `pnpm build`. Configure an stdio server in your MCP client. S
 }
 ```
 
-For Windows, use paths such as `C:/Projects/webmaster-gateway/dist/src/mcp-stdio.js`. For an existing Compose service, launch stdio through Docker.
-
-```json
-{
-  "mcpServers": {
-    "webmaster-docker": {
-      "command": "docker",
-      "args": [
-        "--project-directory", "/home/user/webmaster-gateway",
-        "compose", "exec", "-T", "gateway", "node", "dist/src/mcp-stdio.js"
-      ]
-    }
-  }
-}
-```
+**Docker Compose.** Start the service with `docker compose up -d --build gateway`. Copy the `webmaster-docker` entry from the example into your client's `mcpServers` and replace `/home/user/webmaster-gateway` with the absolute path to the directory containing `compose.yaml`. The stdio process runs inside the existing container and uses its provider credentials. [Docker MCP configuration](examples/mcp/docker.json)
 
 Start with the `providers` tool, then call a read such as `google_sites`, `bing_sites` or `yandex_sites`.
 

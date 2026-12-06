@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "webmaster-docker": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "--project-directory",
+        "/home/user/webmaster-gateway",
+        "exec",
+        "-T",
+        "gateway",
+        "node",
+        "dist/src/mcp-stdio.js"
+      ]
+    }
+  }
+}

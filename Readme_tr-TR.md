@@ -191,7 +191,9 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 
 ## MCP kurulumu
 
-İstemcide stdio sunucusu olarak doğrudan Node çalıştırın. Önce `pnpm build` komutunu çalıştırın. `ENV_FILE` mutlak yol olarak verilebildiğinden istemcinin çalışma dizinine bağlı kalmazsınız.
+**Yerel Node.** `pnpm build` komutunu çalıştırın ve proje düzeyinde `.mcp.json` destekleyen istemcinizde deponun kök dizinini açın. Hazır yapılandırma, `webmaster` stdio sunucusunu bu dizinden başlatır ve projenin `.env` dosyasını yükler. [Proje MCP yapılandırması](.mcp.json)
+
+İstemciniz sunucuyu başka bir dizinden başlatıyorsa aşağıdaki `webmaster` kaydını istemcinin `mcpServers` ayarına ekleyin. İki yolu da kendi kurulumunuzun mutlak yoluna göre değiştirin. Windows’ta `C:/Projects/webmaster-gateway/.env` biçimini kullanabilirsiniz.
 
 ```json
 {
@@ -207,27 +209,7 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 }
 ```
 
-Windows'ta mutlak yol için `C:/Projects/webmaster-gateway` biçimini kullanabilirsiniz. Docker'da çalışan Compose servisine bağlamak için `docker --project-directory /absolute/path/to/webmaster-gateway compose exec -T gateway node dist/src/mcp-stdio.js` komutunu ayırarak istemciye verin.
-
-```json
-{
-  "mcpServers": {
-    "webmaster-docker": {
-      "command": "docker",
-      "args": [
-        "--project-directory",
-        "/home/user/webmaster-gateway",
-        "compose",
-        "exec",
-        "-T",
-        "gateway",
-        "node",
-        "dist/src/mcp-stdio.js"
-      ]
-    }
-  }
-}
-```
+**Docker Compose.** `docker compose up -d --build gateway` ile servisi başlatın. Örnekteki `webmaster-docker` kaydını istemcinizin `mcpServers` ayarına kopyalayın. `/home/user/webmaster-gateway` yerine `compose.yaml` dosyasının bulunduğu dizinin mutlak yolunu yazın. Stdio süreci çalışan kapsayıcının içinde başlar ve oradaki sağlayıcı kimlik bilgilerini kullanır. [Docker MCP yapılandırması](examples/mcp/docker.json)
 
 İlk MCP çağrısı `providers`, ardından `bing_sites`, `google_sites` veya `yandex_sites` olabilir. MCP süreci hesabın yerel kimlik bilgilerini kullanır. MCP taşıması stdio'dur.
 

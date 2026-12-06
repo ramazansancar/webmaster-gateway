@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "node",
+      "args": ["dist/src/mcp-stdio.js"]
+    }
+  }
+}
