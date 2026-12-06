@@ -1,0 +1,31 @@
+{
+  "name": "webmaster-gateway",
+  "version": "0.1.0",
+  "description": "Self-hosted multi-provider webmaster HTTP, CLI and MCP gateway",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/http-main.js",
+    "cli": "node dist/src/cli.js",
+    "mcp": "node dist/src/mcp-stdio.js",
+    "test": "pnpm run build && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "hono": "4.13.23",
+    "parse5": "8.1.1",
+    "saxes": "6.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2"
+  }
+}

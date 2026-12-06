@@ -1,0 +1,226 @@
+# Webmaster Gateway
+
+[Turkish documentation](Readme_tr-TR.md)
+
+Manage your own sites across search engines from a self-hosted API. Webmaster Gateway exposes the same operations through REST, OpenAPI, a CLI and a stdio MCP server. It ships with Docker Compose and uses TypeScript, Hono and pnpm.
+
+The [provider matrix](docs/provider-matrix.md) records access requirements, endpoint quotas, pricing sources and verification dates. It also covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
+
+## Quick start
+
+Use a current, security-patched Node.js release at or above 22.18 and pnpm 10.34.9.
+
+### Linux and macOS
+
+```sh
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+From a second terminal, list providers and make a public SEO read.
+
+```sh
+curl -fsS http://127.0.0.1:8787/providers
+curl -fsS http://127.0.0.1:8787/v1/seo/default/url_check \
+  -H 'Content-Type: application/json' \
+  --data '{"url":"https://example.com/"}'
+pnpm cli providers
+```
+
+### Windows CMD
+
+```bat
+copy .env.example .env
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+Run the first read from another CMD window.
+
+```bat
+curl.exe -fsS http://127.0.0.1:8787/providers
+curl.exe -fsS http://127.0.0.1:8787/v1/seo/default/url_check ^
+  -H "Content-Type: application/json" ^
+  --data "{\"url\":\"https://example.com/\"}"
+pnpm cli providers
+```
+
+In PowerShell, you can use `Copy-Item .env.example .env` and `pnpm.cmd`. For a simple HTTP read, run `Invoke-RestMethod 'http://127.0.0.1:8787/providers'`.
+
+### Docker Compose
+
+```sh
+docker compose up -d --build
+docker compose logs gateway
+docker compose exec -T gateway node dist/src/cli.js providers
+```
+
+Compose publishes `127.0.0.1:8787` on the host. Set `GATEWAY_HTTP_PORT` to change the host port. Store Google credentials, TLS files and account definitions under `secrets/`. Compose mounts that directory read-only at `/app/secrets`, so `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` works in both environments. On Linux, grant the container's `node` user read access to the files it needs and keep the Compose network dedicated to trusted containers.
+
+### HTTPS deployment
+
+Use the [HTTPS deployment guide](docs/https-deployment.md) for a reverse proxy or native Node TLS, with provider-specific setup for Baidu and Seznam.
+
+## Connect providers
+
+Set the relevant variables from [`.env.example`](.env.example), then run the corresponding read. Replace sample properties with sites you manage.
+
+| Provider | Setup | First read |
+| --- | --- | --- |
+| Google Search Console | Enable the Search Console API in Google Cloud, add your service account to the property and set `GOOGLE_SERVICE_ACCOUNT_FILE`. User OAuth refresh credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`) or `GOOGLE_ACCESS_TOKEN` also work. `GOOGLE_SITE_URL` is optional. For sitemap writes, set `GOOGLE_WRITE_SCOPE=true` and use the `webmasters` scope. | `pnpm cli google sites` |
+| Google Indexing API | Enable the separate Indexing API and give the service account owner access to the Search Console property. Obtain an approved production quota. Set `ENABLE_GOOGLE_INDEXING=true` and `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` or `GOOGLE_INDEXING_ACCESS_TOKEN`. | `pnpm cli google_indexing metadata --file inspection.json` |
+| Bing Webmaster Tools | Generate a key in Bing Webmaster Tools and set `BING_API_KEY`. For OAuth, use `BING_ACCESS_TOKEN` or set `BING_CLIENT_ID`, `BING_CLIENT_SECRET` and `BING_REFRESH_TOKEN`. `BING_SITE_URL` is optional. | `pnpm cli bing sites` |
+| Yandex Webmaster | Register a Yandex OAuth application, obtain `webmaster:hostinfo` for reads and `webmaster:verify` for management, then set `YANDEX_ACCESS_TOKEN`. The gateway discovers the token's user ID. You can supply `YANDEX_USER_ID` explicitly. Verify the property and review the partner conditions in the Yandex documentation. | `pnpm cli yandex sites` |
+| IndexNow | Set `INDEXNOW_HOST` and `INDEXNOW_KEY`. Publish the UTF-8 `<key>.txt` file at the HTTPS root, or configure a same-host `INDEXNOW_KEY_LOCATION`. URLs must fall within the selected key-file directory. | `pnpm cli indexnow verify_key` |
+| Naver Search Advisor | Obtain a Bearer token from an approved Crawl Request API partnership. Set `NAVER_ACCESS_TOKEN`, `NAVER_SITE_URL` and, if available, `NAVER_DAILY_QUOTA`. The verify operation checks submission syntax. | `pnpm cli naver verify --file naver-verify.json` |
+| Seznam Webmaster | Verify the property and generate its API key in Seznam Webmaster. Set `SEZNAM_SITE_URL` and `SEZNAM_API_KEY`. Read the site, URL samples, URL detail and index history. Recrawl requires property write rights. | `pnpm cli seznam site` |
+| Baidu Search Resource Platform | Set `BAIDU_SITE` and `BAIDU_TOKEN` from the verified site's standard submission panel. The gateway supports standard push and account-configured fast push. Check the [provider transport](docs/https-deployment.md#baidu-transport) from your server. | `pnpm cli baidu quota` |
+
+Provider setup references [Google Search Console OAuth](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing), [Google Indexing prerequisites](https://developers.google.com/search/apis/indexing-api/v3/prereqs), [Bing OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2), [Yandex OAuth](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) and [Naver Crawl Request API](https://searchadvisor.naver.com/guide/crawl-request-api).
+
+Baidu `quota` reports the last receipt in the same gateway process. Before any push it reports the configured limits and unknown remaining quota. The credential stays unverified until an approved write succeeds.
+
+A sample `inspection.json` contains `{"siteUrl":"sc-domain:example.com","url":"https://example.com/jobs/1"}`. A sample `naver-verify.json` contains `{"urls":["https://example.com/article"],"type":"update"}`.
+
+### Multiple accounts
+
+Set `ACCOUNTS_FILE=./secrets/accounts.json`. The file maps provider account IDs to environment variable prefixes.
+
+```json
+[
+  { "provider": "bing", "id": "agency", "prefix": "AGENCY" },
+  { "provider": "google", "id": "editorial", "prefix": "EDITORIAL" }
+]
+```
+
+The Bing account uses `AGENCY_BING_API_KEY` and the Google account uses `EDITORIAL_GOOGLE_SERVICE_ACCOUNT_FILE`. The unprefixed account is `default`. Select another account using the HTTP path, CLI `--account agency` or MCP argument `"account":"agency"`. Provider property IDs stay distinct, including Google domain and URL-prefix properties.
+
+## HTTP and reports
+
+`GET /health` checks the service. `GET /providers` lists capabilities, permissions and account status. `GET /openapi.json` describes operation-specific schemas and methods. Run operations under `/v1/{provider}/{account}/{operation}`. GET operations accept query fields or a single JSON `input` parameter. POST and DELETE operations accept an `application/json` body. Structured read operations such as analytics and SEO checks use POST and remain available in read-only mode.
+
+- Google Search Console exposes `analytics`, `queries`, `pages`, `countries`, `devices`, `timeseries`, `url_analytics`, `summary`, `compare` and `export`. Use `rowLimit`, `startRow` and `limit` for pagination and report size.
+- Filters can use `dimensionFilterGroups`, `filterLists` or shorthand such as `["page:contains:/blog/"]`. The `webMultimodal` type covers supported multimodal search. `brandedClassification` is available for eligible top-level properties from February 21, 2026.
+- Compare with the immediately preceding period of the same length, or specify `compareStartDate` and `compareEndDate`. Reports retain provider, property, source, period, time zone and data availability where supplied. Missing observations remain `null`.
+- Use `"format":"csv"` or `"format":"md"` for a text report. On single-table HTTP requests, set `Accept: text/csv` or `Accept: text/markdown` to receive the raw download and `X-Report-*` metadata headers. CLI `--raw` prints the table. Multi-section exports retain the JSON envelope.
+
+Create `analytics.json` with the following input.
+
+```json
+{
+  "siteUrl": "sc-domain:example.com",
+  "days": 28,
+  "dimensions": ["query", "device"],
+  "limit": 100,
+  "format": "json"
+}
+```
+
+```sh
+curl -fsS http://127.0.0.1:8787/v1/google/default/analytics \
+  -H 'Content-Type: application/json' --data-binary @analytics.json
+pnpm cli google analytics --file analytics.json
+```
+
+Windows CMD
+
+```bat
+curl.exe -fsS http://127.0.0.1:8787/v1/google/default/analytics -H "Content-Type: application/json" --data-binary "@analytics.json"
+pnpm cli google analytics --file analytics.json
+```
+
+## Parallel CLI requests
+
+Use a comma-separated provider list to run the same operation and input against multiple providers.
+
+```sh
+pnpm cli "google,bing,yandex" sites
+```
+
+For different accounts, operations or inputs, save a JSON array as `requests.json`.
+
+```json
+[
+  { "provider": "google", "operation": "sites" },
+  {
+    "provider": "bing",
+    "account": "agency",
+    "operation": "backlink_counts",
+    "input": { "siteUrl": "https://example.com/", "page": 0 }
+  },
+  { "provider": "seo", "operation": "robots", "input": { "url": "https://example.com/" } }
+]
+```
+
+```sh
+pnpm cli batch --file requests.json
+```
+
+These commands also work in Windows CMD. Use `pnpm.cmd` in PowerShell. For JSON-only output from pnpm, use `pnpm --silent cli`. Use `--input` to pass a small batch inline. An omitted account uses `default`, and omitted input uses an empty object.
+
+Requests run concurrently. The JSON `results` array follows the input order and contains an `ok` flag and `status` for each request. The CLI prints all results to stdout and exits with code `1` if any request fails, or `0` if they all succeed. Write permissions and provider quotas apply to each operation.
+
+## MCP
+
+Build locally with `pnpm build`. Configure an stdio server in your MCP client. Set a full path to `ENV_FILE` so that credential paths relative to the file work when the client launches from another directory.
+
+```json
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "node",
+      "args": ["/home/user/webmaster-gateway/dist/src/mcp-stdio.js"],
+      "env": {
+        "ENV_FILE": "/home/user/webmaster-gateway/.env"
+      }
+    }
+  }
+}
+```
+
+For Windows, use paths such as `C:/Projects/webmaster-gateway/dist/src/mcp-stdio.js`. For an existing Compose service, launch stdio through Docker.
+
+```json
+{
+  "mcpServers": {
+    "webmaster-docker": {
+      "command": "docker",
+      "args": [
+        "--project-directory", "/home/user/webmaster-gateway",
+        "compose", "exec", "-T", "gateway", "node", "dist/src/mcp-stdio.js"
+      ]
+    }
+  }
+}
+```
+
+Start with the `providers` tool, then call a read such as `google_sites`, `bing_sites` or `yandex_sites`.
+
+## Write access, quotas and network configuration
+
+- Writes require `ALLOW_WRITES=true`. Deletions and sitemap removals also require `ALLOW_DELETES=true`.
+- Google Indexing starts disabled. Updates require supported public JSON-LD for `JobPosting` or a `BroadcastEvent` inside a `VideoObject`. Removal requires `GOOGLE_INDEXING_ELIGIBLE_FILE` with the exact URL mapped to its previously eligible type and a current 404, 410 or `robots noindex` meta tag in the HTML head.
+- IndexNow sends one notification to the sharing network. HTTP 202 indicates pending key verification. A Yandex `DONE` task confirms a crawl. Each operation reports the lifecycle state supported by the provider response.
+- Bing and Yandex check provider quotas before relevant writes. Google and configured Naver limits use process-local counters. The provider's account quota still applies across CLI processes, MCP clients and multiple server replicas. Writes with uncertain outcomes are never retried automatically.
+- Node and Compose publish on loopback by default. For remote HTTP, configure `HOST`, `ALLOWED_HOSTS` and a separate `API_TOKEN` of at least 32 visible ASCII characters. Use `API_TLS_CERT_FILE` and `API_TLS_KEY_FILE` for native TLS, or terminate TLS at a reverse proxy. Send the gateway token in the `Authorization` bearer header.
+- SEO checks read HTTP status, canonical and hreflang declarations, noindex signals, `robots.txt` and XML sitemap indexes. They resolve and pin public addresses and validate redirect targets.
+
+## Verify and troubleshoot
+
+| Signal | Check |
+| --- | --- |
+| `provider_unavailable` | Inspect `/providers` for credentials, account state and prerequisites. |
+| `401` or `403` | Check the gateway bearer token, exact property ID and provider permissions. |
+| `429` | Check `Retry-After` and the provider's current account quota. |
+| `unsafe_target` | Verify the target resolves to public addresses and uses a standard HTTP(S) port. |
+| Docker address pool exhausted | Choose a free subnet and set it under `networks.gateway.ipam.config` in a local Compose override. |
+| MCP fails to connect | Verify the compiled server path, `ENV_FILE`, and that Compose is running when using Docker. Keep stdout reserved for MCP messages. |
+
+Run `pnpm test` for the build, provider fixtures, request validation, quota behavior, security checks and HTTP/CLI/MCP integration tests. Run `pnpm audit --audit-level low` to check the lockfile against npm advisories. The [provider matrix](docs/provider-matrix.md#canlı-doğrulama) records the latest live reads.
+
+## License
+
+[MIT](LICENSE)

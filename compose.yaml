@@ -1,0 +1,31 @@
+services:
+  gateway:
+    image: webmaster-gateway:local
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: ${GATEWAY_ENV_FILE:-.env}
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      COMPOSE_LOOPBACK_ONLY: "true"
+    ports:
+      - "127.0.0.1:${GATEWAY_HTTP_PORT:-8787}:8787"
+    volumes:
+      - type: bind
+        source: ./secrets
+        target: /app/secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - gateway
+networks:
+  gateway:
