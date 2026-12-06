@@ -11,6 +11,7 @@ const bucket = z.object({ count: z.int().nonnegative().optional(), urls: z.array
 const documents = z.record(z.string(), bucket);
 const historyRow = z.object({ date: day, counts: z.record(z.string(), z.int().nonnegative().nullable()).optional() }).passthrough();
 const historySchema = z.array(historyRow);
+const databaseInfo = z.object({ release: z.string() });
 const dayMs = 86400000;
 
 export function seznam(env: Env, fetcher: Fetcher, quota: Quota): Provider {
@@ -18,15 +19,17 @@ export function seznam(env: Env, fetcher: Fetcher, quota: Quota): Provider {
   const site = env.SEZNAM_SITE_URL;
   const valid = key && /^[!-~]{1,512}$/.test(key) && webUrl.safeParse(site).success && !new URL(site!).search;
   const supplied = Boolean(key || site);
-  const scope = "seznam:" + site;
+  const scope = "seznam:" + (site ?? "public");
   const daily = Number(env.SEZNAM_REINDEX_DAILY_LIMIT ?? 500);
   const validLimit = Number.isSafeInteger(daily) && daily >= 1 && daily <= 500;
   const prop = site ?? "";
 
   async function send(path: string, query: Record<string, string | undefined> = {}, write = false) {
-    if (!key) throw new GatewayError(503, "provider_unavailable", "Provide a Seznam property API key.");
     const target = new URL(base + path);
-    target.searchParams.set("key", key);
+    if (path !== "/database-info") {
+      if (!key) throw new GatewayError(503, "provider_unavailable", "Provide a Seznam property API key.");
+      target.searchParams.set("key", key);
+    }
     for (const [name, value] of Object.entries(query)) if (value !== undefined) target.searchParams.set(name, value);
     const rules = [
       { key: scope + ":second", limit: 5, periodMs: 1000 },
@@ -49,9 +52,13 @@ export function seznam(env: Env, fetcher: Fetcher, quota: Quota): Provider {
   }
 
   return {
-    id: "seznam", source: "Seznam Webmaster API", access: readPermission,
+    id: "seznam", source: "Seznam Webmaster API", access: "Public database release, verified property key for site data",
     state: valid && validLimit ? "configured" : supplied || !validLimit ? "invalid_configuration" : "unconfigured",
     operations: {
+      database_info: operation(z.strictObject({}), {
+        method: "GET", permission: "Public Seznam database information", publicRead: true, verifiesConnection: false,
+        summary: "Read the Seznam Webmaster database release",
+      }, async () => ({ data: upstreamShape(databaseInfo, await send("/database-info"), "seznam") })),
       site: operation(z.strictObject({}), { ...read, summary: "Read Seznam Webmaster site overview" }, async () => {
         const data = await send("/web");
         if (data === null) return { data, propertyId: prop, report: report("/web", null) };

@@ -61,6 +61,7 @@ export interface Operation {
   write?: true;
   destructive?: true;
   fresh?: true;
+  publicRead?: true;
   accountEnabled?: boolean;
   verifiesConnection?: boolean;
   mcpData?: (data: unknown) => unknown;

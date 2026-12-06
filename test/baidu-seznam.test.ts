@@ -118,6 +118,50 @@ test("Baidu validates the provider receipt without assigning false lifecycle sta
   await assert.rejects(invalid.run("baidu", "default", "submit_urls", { urls }), code("baidu_invalid_response"));
 });
 
+test("Seznam database_info is a public read and preserves property credential boundaries", async () => {
+  for (const env of [{}, { SEZNAM_API_KEY: "incomplete" }, seznamEnv]) {
+    let calls = 0;
+    const service = createService(readConfig(env), async (target, init) => {
+      calls++;
+      assert.equal(String(target), "https://reporter.seznam.cz/wm-api/database-info");
+      assert.equal(init?.method, "GET");
+      assert.equal(new Headers(init?.headers).has("Authorization"), false);
+      return Response.json({ release: "example-release" });
+    });
+    const state = () => service.catalog().find(p => p.provider === "seznam")!;
+    assert.deepEqual(state().operations.map(op => op.name).sort(),
+      ["database_info", "document", "documents", "index_history", "recrawl", "site"]);
+    assert.ok(state().operations.find(op => op.name === "database_info")?.enabled);
+    if (env !== seznamEnv) {
+      assert.deepEqual(state().operations.filter(op => op.enabled).map(op => op.name), ["database_info"]);
+      for (const op of ["site", "documents", "index_history", "document", "recrawl"]) {
+        await assert.rejects(service.run("seznam", "default", op, {}), code("provider_unavailable"));
+      }
+    }
+    const app = createApp(service);
+    const path = "/v1/seznam/default/database_info";
+    assert.equal((await app.request(path + "?key=unexpected")).status, 400);
+    const res = await app.request(path);
+    assert.equal(res.status, 200);
+    const result = await res.json();
+    assert.deepEqual(result.data, { release: "example-release" });
+    assert.equal(result.propertyId, undefined);
+    assert.equal(state().connection, "not_checked");
+    assert.equal(calls, 1);
+  }
+});
+
+test("Seznam database_info rejects malformed releases and handles provider downtime", async () => {
+  let outage = false;
+  const service = createService(readConfig(seznamEnv), async () => outage
+    ? new Response(null, { status: 503, headers: { "Retry-After": "60" } })
+    : Response.json({ release: 123 }));
+  await assert.rejects(service.run("seznam", "default", "database_info", {}), code("seznam_invalid_response"));
+  outage = true;
+  await assert.rejects(service.run("seznam", "default", "database_info", {}), code("seznam_upstream"));
+  assert.equal(service.catalog().find(p => p.provider === "seznam")?.connection, "not_checked");
+});
+
 test("Seznam uses the live Swagger path and query key with provider-specific timestamps", async () => {
   const seen: string[] = [];
   const service = createService(readConfig(seznamEnv), async (input, init) => {

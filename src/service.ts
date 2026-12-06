@@ -5,6 +5,10 @@ import type { Config } from "./config.js";
 interface Entry { account: string; provider: Provider }
 type Connection = "not_checked" | "verified" | "upstream_error";
 
+function available(provider: Provider, op: Operation) {
+  return provider.state === "configured" || (op.publicRead === true && !op.write && provider.state !== "disabled");
+}
+
 export class Service {
   private readonly providers = new Map<string, Entry>();
   private readonly connections = new Map<string, Connection>();
@@ -31,7 +35,7 @@ export class Service {
   definitions() { return [...this.providers.values()]; }
 
   enabled(provider: Provider, op: Operation) {
-    return provider.state === "configured" && op.accountEnabled !== false && this.allowed(op);
+    return available(provider, op) && op.accountEnabled !== false && this.allowed(op);
   }
 
   private allowed(op: Operation) {
@@ -44,7 +48,7 @@ export class Service {
     if (!provider) throw new GatewayError(404, "unknown_provider_or_account", "Provider or account does not exist.");
     const op = Object.hasOwn(provider.operations, name) ? provider.operations[name] : undefined;
     if (!op && !provider.unavailable) throw new GatewayError(404, "unknown_operation", "Provider operation does not exist.");
-    if (provider.state !== "configured" || !op) {
+    if (!op || !available(provider, op)) {
       throw new GatewayError(503, "provider_unavailable", provider.unavailable ?? "Provider credentials are not configured.");
     }
     if (!this.allowed(op)) throw new GatewayError(403, "writes_disabled", "Enable the matching write and deletion settings for this operation.");
@@ -56,7 +60,7 @@ export class Service {
         if (op.verifiesConnection !== false) this.connections.set(key, "verified");
         return result;
       } catch (error) {
-        if (error instanceof GatewayError && (error.status >= 500 || /_auth$|_rejected$/.test(error.code))) {
+        if (!op.publicRead && error instanceof GatewayError && (error.status >= 500 || /_auth$|_rejected$/.test(error.code))) {
           this.connections.set(key, "upstream_error");
         }
         throw error;
