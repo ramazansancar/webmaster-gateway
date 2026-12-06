@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync, verify } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +22,11 @@ const job = site + "jobs/1";
 const hostId = "https:example.com:443";
 const taskId = "c7fe80c0-36e3-11e6-8b2d-df96aa592c0a";
 const googleEnv = { GOOGLE_ACCESS_TOKEN: "fixture-google", GOOGLE_SITE_URL: site, CACHE_TTL_SECONDS: "0" };
+const googleOAuthEnv = {
+  GOOGLE_CLIENT_ID: "fixture-client", GOOGLE_CLIENT_SECRET: "fixture-secret",
+  GOOGLE_REFRESH_TOKEN: "fixture-refresh", CACHE_TTL_SECONDS: "0",
+};
+const googleTokenEndpoint = "https://oauth2.googleapis.com/token";
 const yandexEnv = { YANDEX_ACCESS_TOKEN: "fixture-yandex" };
 const code = (expected: string) => (error: unknown) => error instanceof GatewayError && error.code === expected;
 const noRequests: Fetcher = async () => { assert.fail("unexpected upstream request"); };
@@ -48,6 +54,112 @@ test("Google lists distinct domain and URL-prefix property IDs", async () => {
   });
   const response = await service.run("google", "default", "sites", {});
   assert.deepEqual((response.data as { propertyId: string }[]).map(item => item.propertyId), ["sc-domain:example.com", site]);
+});
+
+test("Google OAuth shares in-flight refreshes and replaces the bearer before expiry", async t => {
+  const start = Date.now();
+  let now = start;
+  t.mock.method(Date, "now", () => now);
+  let exchanges = 0;
+  const bearers: (string | null)[] = [];
+  const service = harness(googleOAuthEnv, async (target, init) => {
+    if (String(target) === googleTokenEndpoint) {
+      assert.equal(init?.method, "POST");
+      assert.ok(init?.body instanceof URLSearchParams);
+      assert.deepEqual(Object.fromEntries(init.body), {
+        grant_type: "refresh_token", client_id: "fixture-client",
+        client_secret: "fixture-secret", refresh_token: "fixture-refresh",
+      });
+      return Response.json({ access_token: "fixture-access-" + ++exchanges, expires_in: 60 });
+    }
+    assert.match(String(target), /webmasters\/v3\/sites$/);
+    bearers.push(new Headers(init?.headers).get("authorization"));
+    return Response.json({ siteEntry: [] });
+  });
+  const readSites = () => service.run("google", "default", "sites", {});
+
+  await Promise.all([readSites(), readSites()]);
+  now = start + 53_999;
+  await readSites();
+  assert.equal(exchanges, 1);
+  now = start + 54_000;
+  await Promise.all([readSites(), readSites()]);
+
+  assert.equal(exchanges, 2);
+  assert.deepEqual(bearers, [
+    "Bearer fixture-access-1", "Bearer fixture-access-1", "Bearer fixture-access-1",
+    "Bearer fixture-access-2", "Bearer fixture-access-2",
+  ]);
+});
+
+test("Google OAuth sanitizes a failed exchange and allows a later read to retry", async () => {
+  let exchanges = 0;
+  const service = harness(googleOAuthEnv, async (target, init) => {
+    if (String(target) === googleTokenEndpoint) {
+      if (++exchanges === 1) {
+        return Response.json({ error: "invalid_grant", error_description: "fixture private diagnostic" }, { status: 400 });
+      }
+      return Response.json({ access_token: "fixture-recovered", expires_in: 60 });
+    }
+    assert.match(String(target), /webmasters\/v3\/sites$/);
+    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer fixture-recovered");
+    return Response.json({ siteEntry: [] });
+  });
+  const readSites = () => service.run("google", "default", "sites", {});
+
+  await assert.rejects(readSites(), {
+    code: "google_auth", status: 502, message: "Google OAuth token exchange failed.",
+  });
+  assert.deepEqual((await readSites()).data, []);
+  assert.equal(exchanges, 2);
+});
+
+test("Google service accounts sign separate assertions for Search Console and Indexing", async () => {
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const email = "fixture@example.com";
+  const directory = await mkdtemp(join(tmpdir(), "webmaster-google-auth-"));
+  try {
+    const file = join(directory, "account.json");
+    await writeFile(file, JSON.stringify({
+      client_email: email, private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
+    }));
+    const scopes = ["https://www.googleapis.com/auth/webmasters.readonly", "https://www.googleapis.com/auth/indexing"];
+    let exchanges = 0;
+    const service = harness({
+      GOOGLE_SERVICE_ACCOUNT_FILE: file, ENABLE_GOOGLE_INDEXING: "true", GOOGLE_SITE_URL: site,
+    }, async (target, init) => {
+      if (String(target) === googleTokenEndpoint) {
+        assert.equal(init?.method, "POST");
+        assert.ok(init?.body instanceof URLSearchParams);
+        assert.equal(init.body.get("grant_type"), "urn:ietf:params:oauth:grant-type:jwt-bearer");
+        const [header, claims, signature, extra] = init.body.get("assertion")?.split(".") ?? [];
+        assert.ok(header && claims && signature && extra === undefined);
+        assert.deepEqual(JSON.parse(Buffer.from(header, "base64url").toString()), { alg: "RS256", typ: "JWT" });
+        const issued = Math.floor(Date.now() / 1000);
+        assert.deepEqual(JSON.parse(Buffer.from(claims, "base64url").toString()), {
+          iss: email, scope: scopes[exchanges], aud: googleTokenEndpoint, iat: issued, exp: issued + 3600,
+        });
+        assert.ok(verify("RSA-SHA256", Buffer.from(header + "." + claims), publicKey, Buffer.from(signature, "base64url")));
+        return Response.json({ access_token: "fixture-service-" + ++exchanges, expires_in: 3600 });
+      }
+      const url = new URL(String(target));
+      const bearer = new Headers(init?.headers).get("authorization");
+      if (url.pathname === "/webmasters/v3/sites") {
+        assert.equal(bearer, "Bearer fixture-service-1");
+        return Response.json({ siteEntry: [] });
+      }
+      assert.equal(url.origin + url.pathname, "https://indexing.googleapis.com/v3/urlNotifications/metadata");
+      assert.equal(url.searchParams.get("url"), job);
+      assert.equal(bearer, "Bearer fixture-service-2");
+      return Response.json({ url: job });
+    });
+
+    assert.deepEqual((await service.run("google", "default", "sites", {})).data, []);
+    assert.deepEqual((await service.run("google_indexing", "default", "metadata", { url: job })).data, { url: job });
+    assert.equal(exchanges, 2);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("Google Analytics forwards new options and legacy filters, paginates and computes weighted metrics", async () => {
