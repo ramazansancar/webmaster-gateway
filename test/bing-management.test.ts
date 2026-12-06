@@ -128,6 +128,74 @@ async function withMcp(service: Service, run: (client: Client) => Promise<void>)
   finally { await client.close(); await server.close(); }
 }
 
+test("Bing backlink reads accept url and link across REST, CLI and MCP", async () => {
+  let calls = 0;
+  const service = createService(readConfig({ ...access, CACHE_TTL_SECONDS: "0" }), async request => {
+    calls++;
+    const target = new URL(String(request));
+    assert.match(target.pathname, /GetUrlLinks$/);
+    assert.equal(target.searchParams.get("siteUrl"), site);
+    assert.equal(target.searchParams.get("link"), url);
+    assert.equal(target.searchParams.has("url"), false);
+    return Response.json({ d: [] });
+  });
+  const query = new URLSearchParams({ url, page: "0" });
+  assert.equal((await createApp(service).request(prefix + "url_backlinks?" + query)).status, 200);
+  const cli = await runCli(["bing", "url_backlinks", "--input", JSON.stringify({ link: url, page: 0 })], service);
+  assert.deepEqual(JSON.parse(cli).data, []);
+  await withMcp(service, async client => {
+    const result = await client.callTool({ name: "bing_url_backlinks", arguments: { url, page: 0 } });
+    assert.ok(!result.isError);
+  });
+  for (const invalid of [{}, { link: url, url: site }]) {
+    await assert.rejects(service.run("bing", "default", "url_backlinks", { ...invalid, page: 0 }), code("invalid_input"));
+  }
+  assert.equal(calls, 3);
+});
+
+test("Bing read date formatting is opt-in and leaves the upstream request and report dates intact", async () => {
+  const wcf = "/Date(1735689600000-0800)/";
+  const raw = [{
+    Date: wcf, Query: wcf, LastCrawlDate: "/Date(0)/", DiscoveryDate: "/Date(-1000)/",
+    UpdatedDate: "2025-01-01T03:00:00+03:00", StartDate: "2024-12-31",
+    InvalidDate: "/Date(invalid)/", LocalDate: "2025-01-01T00:00:00",
+  }];
+  const service = createService(readConfig(access), async request => {
+    assert.equal(new URL(String(request)).searchParams.has("dateFormat"), false);
+    return Response.json({ d: raw });
+  });
+  const response = await createApp(service).request(prefix + "queries?dateFormat=iso");
+  assert.equal(response.status, 200);
+  const pretty = await response.json();
+  assert.deepEqual(pretty.data, [{
+    ...raw[0], Date: "2025-01-01T00:00:00.000Z", LastCrawlDate: "1970-01-01T00:00:00.000Z",
+    DiscoveryDate: "1969-12-31T23:59:59.000Z", UpdatedDate: "2025-01-01T00:00:00.000Z",
+    InvalidDate: null, LocalDate: null,
+  }]);
+  assert.deepEqual(pretty.report.dateRange, { startDate: "2024-12-31", endDate: "2024-12-31" });
+  assert.equal(pretty.report.timeZone, "-08:00");
+  assert.deepEqual((await service.run("bing", "default", "queries", {})).data, raw);
+});
+
+test("Bing sitemap details format both Microsoft feed dates on request", async () => {
+  const feedUrl = site + "sitemap.xml";
+  const record = { Url: feedUrl, LastCrawled: "/Date(1735689600000-0800)/", Submitted: "/Date(1735776000000)/" };
+  const child = { Url: site + "sitemaps/de.xml", LastCrawled: "/Date(1735689600000)/", Submitted: "/Date(-11644473600000)/" };
+  const service = createService(readConfig(access), async request => {
+    const target = new URL(String(request));
+    assert.match(target.pathname, /GetFeedDetails$/);
+    assert.equal(target.searchParams.get("feedUrl"), feedUrl);
+    assert.equal(target.searchParams.has("dateFormat"), false);
+    return Response.json({ d: [record, child] });
+  });
+  const formatted = await service.run("bing", "default", "sitemap_details", { feedUrl, dateFormat: "iso" });
+  assert.deepEqual(formatted.data, [
+    { ...record, LastCrawled: "2025-01-01T00:00:00.000Z", Submitted: "2025-01-02T00:00:00.000Z" },
+    { ...child, LastCrawled: "2025-01-01T00:00:00.000Z", Submitted: null },
+  ]);
+  assert.deepEqual((await service.run("bing", "default", "sitemap_details", { feedUrl })).data, [record, child]);
+});
+
 test("site ownership and delegation codes are private to HTTP/CLI across shared cache hits", async () => {
   const record = { Url: site, ...role, AuthenticationCode: "fixture-owner", DnsVerificationCode: "fixture-dns",
     DelegatedCode: "fixture-delegate" };

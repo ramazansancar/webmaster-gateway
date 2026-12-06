@@ -15,6 +15,9 @@ const performance = new Set([
 const quotaSchema = z.object({ DailyQuota: z.int().nonnegative(), MonthlyQuota: z.int().nonnegative().optional() });
 const quota = operations.find(op => op.name === "submission_quota")!;
 const contentQuota = operations.find(op => op.name === "content_quota")!;
+const wcfDate = /^\/Date\((-?\d+)(?:([+-])(\d{2})(\d{2}))?\)\/$/;
+const zonedDateTime = z.iso.datetime({ offset: true });
+const windowsFileTimeEpoch = Date.UTC(1601, 0, 1);
 
 const privateMcpFields = new Set(["AuthenticationCode", "DnsVerificationCode", "DelegatedCode"]);
 function omitVerificationCodes(value: unknown): unknown {
@@ -27,13 +30,14 @@ function omitVerificationCodes(value: unknown): unknown {
 
 function bingDate(value: unknown) {
   if (typeof value !== "string") return undefined;
-  const wcf = /^\/Date\((-?\d+)(?:([+-])(\d{2})(\d{2}))?\)\/$/.exec(value);
+  const wcf = wcfDate.exec(value);
   if (wcf) {
     const localOffsetMinutes = (wcf[2] === "-" ? -1 : 1) * (Number(wcf[3] ?? 0) * 60 + Number(wcf[4] ?? 0));
     const time = Number(wcf[1]);
     const local = new Date(time + localOffsetMinutes * 60000);
-    if (time <= 0 || Number.isNaN(local.getTime())) return undefined;
-    return { day: local.toISOString().slice(0, 10), instant: new Date(time).toISOString(),
+    const instant = new Date(time);
+    if (time <= 0 || Number.isNaN(local.getTime()) || Number.isNaN(instant.getTime())) return undefined;
+    return { day: local.toISOString().slice(0, 10), instant: instant.toISOString(),
       zone: wcf[2] ? wcf[2] + wcf[3] + ":" + wcf[4] : null };
   }
   const measured = /^\d{4}-\d{2}-\d{2}(T.*)?$/.test(value) ? Date.parse(value) : NaN;
@@ -45,6 +49,26 @@ function bingDate(value: unknown) {
 function readDate(data: unknown, field: string) {
   return data && typeof data === "object" && Object.hasOwn(data, field)
     ? bingDate((data as Record<string, unknown>)[field]) : undefined;
+}
+
+function isoTimestamp(value: unknown): unknown {
+  if (typeof value !== "string" || (!value.startsWith("/Date(") && !/^\d{4}-\d{2}-\d{2}T/.test(value))) return value;
+  const wcf = wcfDate.exec(value);
+  const time = wcf ? Number(wcf[1]) : zonedDateTime.safeParse(value).success ? Date.parse(value) : NaN;
+  const instant = new Date(time);
+  // Bing can send the Windows FILETIME epoch for an unset sitemap timestamp.
+  return time === windowsFileTimeEpoch || Number.isNaN(instant.getTime()) ? null : instant.toISOString();
+}
+
+function withIsoDates(data: unknown): unknown {
+  const formatRow = (row: unknown) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+    return Object.fromEntries(Object.entries(row).map(([key, value]) => {
+      const isDate = key === "LastCrawled" || key === "Submitted" || /(?:date|time)(?:utc)?$/i.test(key);
+      return [key, isDate ? isoTimestamp(value) : value];
+    }));
+  };
+  return Array.isArray(data) ? data.map(formatRow) : formatRow(data);
 }
 
 export function bing(env: Env, fetcher: Fetcher): Provider {
@@ -67,7 +91,11 @@ export function bing(env: Env, fetcher: Fetcher): Provider {
     mcpData: op.name === "sites" || op.name === "site_roles" ? omitVerificationCodes : undefined,
   }, async fields => {
     if (!client) throw new GatewayError(503, "provider_unavailable", "Bing credentials are unavailable.");
-    const input: Record<string, unknown> = { ...fields };
+    const { dateFormat, ...input }: Record<string, unknown> = fields;
+    if (op.name === "url_backlinks") {
+      input.link ??= input.url;
+      delete input.url;
+    }
     if (defaultSite && usesDefaultSite(op)) input.siteUrl ??= defaultSite;
     const site = typeof input.siteUrl === "string" ? input.siteUrl : undefined;
     if (typeof input.startDate === "string" && typeof input.endDate === "string" && input.startDate > input.endDate) {
@@ -114,7 +142,7 @@ export function bing(env: Env, fetcher: Fetcher): Provider {
       ? { startDate: input.startDate, endDate: input.endDate }
       : days.length ? { startDate: days[0]!, endDate: days.at(-1)! } : null;
     return {
-      data, propertyId: site,
+      data: dateFormat === "iso" ? withIsoDates(data) : data, propertyId: site,
       lifecycle: urls.length ? { status: writeStatus.notified } : op.name === "fetch_url" ? { status: writeStatus.recrawl }
         : crawledAt ? { status: "crawled", crawledAt } : undefined,
       report: performance.has(op.name) ? {

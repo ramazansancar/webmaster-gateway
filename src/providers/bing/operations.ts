@@ -182,8 +182,17 @@ export const operations: readonly Operation[] = [
     { siteUrl, url: explorerUrl, page: directoryPage }, { numeric: ["page"] }),
   read("backlink_counts", "/links", "GetLinkCounts", "Get backlink counts by target URL",
     { siteUrl, page }, { numeric: ["page"] }),
-  read("url_backlinks", "/links/url", "GetUrlLinks", "Get inbound links for a target URL",
-    { siteUrl, link: pageUrl, page }, { numeric: ["page"] }),
+  {
+    ...read("url_backlinks", "/links/url", "GetUrlLinks", "Get inbound links for a target URL",
+      siteInput, { numeric: ["page"] }),
+    input: z.strictObject({
+      siteUrl, page,
+      link: pageUrl.optional().describe("Target URL. Provide link or url."),
+      url: pageUrl.optional().describe("Alias for link. Both fields must match if supplied together."),
+    }).refine(({ link, url }) => (link !== undefined || url !== undefined) &&
+      (link === undefined || url === undefined || link === url),
+    { path: ["link"], message: "Provide a target URL as link or url. Both fields must match if supplied together." }),
+  },
   read("connected_pages", "/links/connected", "GetConnectedPages", "List connected pages in Bing"),
   write("add_connected_page", "/links/connected", "AddConnectedPage", "Register a connected page",
     { siteUrl, masterUrl: pageUrl }),
@@ -246,10 +255,11 @@ export function usesDefaultSite(operation: Operation): boolean {
 }
 
 export function inputSchema(operation: Operation, defaultSite?: string) {
-  if (defaultSite && usesDefaultSite(operation)) {
-    return operation.input.safeExtend({ siteUrl: siteUrl.optional() });
-  }
-  return operation.input;
+  const input = defaultSite && usesDefaultSite(operation)
+    ? operation.input.safeExtend({ siteUrl: siteUrl.optional() }) : operation.input;
+  return operation.write ? input : input.safeExtend({
+    dateFormat: z.enum(["raw", "iso"]).optional().describe("Use iso for Bing timestamps in UTC, with null for unset or unparseable timestamps. Default: raw."),
+  });
 }
 
 export function queryInput(operation: Operation, params: URLSearchParams): Record<string, unknown> {
