@@ -29,3 +29,7 @@ services:
       - gateway
 networks:
   gateway:
+    ipam:
+      driver: default
+      config:
+        - subnet: "${GATEWAY_DOCKER_SUBNET:-}"
