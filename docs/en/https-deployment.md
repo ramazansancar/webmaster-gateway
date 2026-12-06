@@ -1,5 +1,7 @@
 # Deploy Webmaster Gateway over HTTPS
 
+[Documentation index](../Readme.md) · [Türkçe](../tr-TR/https-deployment.md)
+
 Use a public DNS name for the gateway and keep its bearer token separate from provider credentials. Node and Docker Compose are available on loopback by default. The gateway and the provider each have their own network connection.
 
 ## Docker Compose and a reverse proxy

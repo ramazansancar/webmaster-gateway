@@ -1,10 +1,10 @@
 # Webmaster Gateway
 
-[Turkish documentation](Readme_tr-TR.md)
+[Documentation index](docs/Readme.md) · [Türkçe](Readme_tr-TR.md)
 
 Manage your own sites across search engines from a self-hosted API. Webmaster Gateway exposes the same operations through REST, OpenAPI, a CLI and a stdio MCP server. It ships with Docker Compose and uses TypeScript, Hono and pnpm.
 
-The [provider matrix](docs/provider-matrix.md) records access requirements, endpoint quotas, pricing sources and verification dates. It also covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
+The [provider matrix](docs/en/provider-matrix.md) records access requirements, endpoint quotas, pricing sources and verification dates. It also covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
 
 ## Quick start
 
@@ -62,7 +62,7 @@ Compose publishes `127.0.0.1:8787` on the host. Set `GATEWAY_HTTP_PORT` to chang
 
 ### HTTPS deployment
 
-Use the [HTTPS deployment guide](docs/https-deployment.md) for a reverse proxy or native Node TLS, with provider-specific setup for Baidu and Seznam.
+Use the [HTTPS deployment guide](docs/en/https-deployment.md) for a reverse proxy or native Node TLS, with provider-specific setup for Baidu and Seznam.
 
 ## Connect providers
 
@@ -77,7 +77,7 @@ Set the relevant variables from [`.env.example`](.env.example), then run the cor
 | IndexNow | Set `INDEXNOW_HOST` and `INDEXNOW_KEY`. Publish the UTF-8 `<key>.txt` file at the HTTPS root, or configure a same-host `INDEXNOW_KEY_LOCATION`. URLs must fall within the selected key-file directory. | `pnpm cli indexnow verify_key` |
 | Naver Search Advisor | Obtain a Bearer token from an approved Crawl Request API partnership. Set `NAVER_ACCESS_TOKEN`, `NAVER_SITE_URL` and, if available, `NAVER_DAILY_QUOTA`. The verify operation checks submission syntax. | `pnpm cli naver verify --file naver-verify.json` |
 | Seznam Webmaster | Verify the property and generate its API key in Seznam Webmaster. Set `SEZNAM_SITE_URL` and `SEZNAM_API_KEY`. Read the site, URL samples, URL detail and index history. Recrawl requires property write rights. | `pnpm cli seznam site` |
-| Baidu Search Resource Platform | Set `BAIDU_SITE` and `BAIDU_TOKEN` from the verified site's standard submission panel. The gateway supports standard push and account-configured fast push. Check the [provider transport](docs/https-deployment.md#baidu-transport) from your server. | `pnpm cli baidu quota` |
+| Baidu Search Resource Platform | Set `BAIDU_SITE` and `BAIDU_TOKEN` from the verified site's standard submission panel. The gateway supports standard push and account-configured fast push. Check the [provider transport](docs/en/https-deployment.md#baidu-transport) from your server. | `pnpm cli baidu quota` |
 
 Provider setup references [Google Search Console OAuth](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing), [Google Indexing prerequisites](https://developers.google.com/search/apis/indexing-api/v3/prereqs), [Bing OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2), [Yandex OAuth](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) and [Naver Crawl Request API](https://searchadvisor.naver.com/guide/crawl-request-api).
 
@@ -97,6 +97,33 @@ Set `ACCOUNTS_FILE=./secrets/accounts.json`. The file maps provider account IDs 
 ```
 
 The Bing account uses `AGENCY_BING_API_KEY` and the Google account uses `EDITORIAL_GOOGLE_SERVICE_ACCOUNT_FILE`. The unprefixed account is `default`. Select another account using the HTTP path, CLI `--account agency` or MCP argument `"account":"agency"`. Provider property IDs stay distinct, including Google domain and URL-prefix properties.
+
+## Bing Webmaster
+
+The gateway provides 33 reads and 24 writes for Bing. To read crawl settings, save `{"siteUrl":"https://example.com/"}` as `site.json`, using the exact property returned by `bing sites`. In MCP, call `bing_crawl_settings` with the same JSON. [Complete Bing operation list](docs/en/provider-matrix.md#bing-webmaster-operations)
+
+Linux and macOS
+
+```sh
+curl -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings --data-urlencode 'siteUrl=https://example.com/'
+pnpm --silent cli bing crawl_settings --file - < site.json
+curl -fsS http://127.0.0.1:8787/limits
+```
+
+Windows CMD
+
+```bat
+curl.exe -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings --data-urlencode "siteUrl=https://example.com/"
+pnpm --silent cli bing crawl_settings --file - < site.json
+curl.exe -fsS http://127.0.0.1:8787/limits
+```
+
+- Set `BING_SITE_URL` for frequently used site reads and submissions. Site registration, verification, removal and granting or revoking roles always require an explicit `siteUrl`.
+- `GET /providers` shows the full catalog and whether each operation is enabled per account. OpenAPI and MCP list a write operation when at least one configured account has it enabled. Writes require `ALLOW_WRITES=true`. Operations marked `destructive`, including applying URL blocks, also require `ALLOW_DELETES=true`.
+- `url_children` accepts the integer filters `CrawlDateFilter`, `DiscoveredDateFilter`, `DocFlagsFilters` and `HttpCodeFilters`. They default to zero. The gateway sends them in Bing’s nested `filterProperties` object.
+- For ownership verification and delegation codes, use the HTTP or CLI results of `sites` and `site_roles`. The MCP text and structured results omit `AuthenticationCode`, `DnsVerificationCode` and `DelegatedCode`.
+- Read `submission_quota` for URL submissions and `content_quota` for content submissions. For `submit_content`, encode the complete HTTP response in `httpMessage` and optional markup in `structuredData` using Base64. Their combined decoded limit is 10 MiB. HTTP and CLI allow 16 MiB of JSON for this operation and 4 MiB for ordinary requests. Use `--file PATH` or `--file -` for large inputs. A CLI batch also accepts stdin and shares one 16 MiB ceiling, with at most 4 MiB outside the encoded content.
+- A successful `fetch_url` reports `recrawl_requested`. URL and content submissions report `notification_received`. Use `url_info` to read Bing’s subsequent crawl and index information.
 
 ## HTTP and reports
 
@@ -201,7 +228,7 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 
 ## Write access, quotas and network configuration
 
-- Writes require `ALLOW_WRITES=true`. Deletions and sitemap removals also require `ALLOW_DELETES=true`.
+- Writes require `ALLOW_WRITES=true`. Operations marked `destructive` in `/providers`, such as removing a site or sitemap, also require `ALLOW_DELETES=true`. In Bing, lifting a URL, preview or deep-link block requires write access.
 - Google Indexing starts disabled. Updates require supported public JSON-LD for `JobPosting` or a `BroadcastEvent` inside a `VideoObject`. Removal requires `GOOGLE_INDEXING_ELIGIBLE_FILE` with the exact URL mapped to its previously eligible type and a current 404, 410 or `robots noindex` meta tag in the HTML head.
 - IndexNow sends one notification to the sharing network. HTTP 202 indicates pending key verification. A Yandex `DONE` task confirms a crawl. Each operation reports the lifecycle state supported by the provider response.
 - Bing and Yandex check provider quotas before relevant writes. Google and configured Naver limits use process-local counters. The provider's account quota still applies across CLI processes, MCP clients and multiple server replicas. Writes with uncertain outcomes are never retried automatically.
@@ -216,10 +243,10 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 | `401` or `403` | Check the gateway bearer token, exact property ID and provider permissions. |
 | `429` | Check `Retry-After` and the provider's current account quota. |
 | `unsafe_target` | Verify the target resolves to public addresses and uses a standard HTTP(S) port. |
-| Docker address pool exhausted | Choose a free subnet and set it under `networks.gateway.ipam.config` in a local Compose override. |
+| `all predefined address pools have been fully subnetted` | In the project's `.env`, set `GATEWAY_DOCKER_SUBNET` to an unused private CIDR (for example, `10.254.87.0/24` if it is free across Docker, LAN and VPN routes). Rerun `docker compose -f compose.yaml up -d --build gateway`. |
 | MCP fails to connect | Verify the compiled server path, `ENV_FILE`, and that Compose is running when using Docker. Keep stdout reserved for MCP messages. |
 
-Run `pnpm test` for the build, provider fixtures, request validation, quota behavior, security checks and HTTP/CLI/MCP integration tests. Run `pnpm audit --audit-level low` to check the lockfile against npm advisories. The [provider matrix](docs/provider-matrix.md#canlı-doğrulama) records the latest live reads.
+Run `pnpm test` for the build, provider fixtures, request validation, quota behavior, security checks and HTTP/CLI/MCP integration tests. Run `pnpm audit --audit-level low` to check the lockfile against npm advisories. The [provider matrix](docs/en/provider-matrix.md#live-verification) records the latest live reads.
 
 ## License
 

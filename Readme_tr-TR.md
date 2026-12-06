@@ -1,10 +1,10 @@
 # Webmaster Gateway
 
-[English documentation](README.md)
+[Belge dizini](docs/Readme.md) · [English](README.md)
 
 Kendi siteleriniz için aynı servis üzerinden Webmaster API erişimi. Google Search Console, Bing, Yandex, IndexNow ve onaylı Naver iş ortağı işlemleri TypeScript, Hono, REST, OpenAPI, CLI ve stdio MCP ile sunulur. Google Indexing API ayrı ve kapalı başlar. Teknik SEO kontrolleri sağlayıcı kimliği gerektirmez. Lisans MIT.
 
-[Sağlayıcı matrisi](docs/provider-matrix.md) erişimi, uç başına kotaları, ücret kaynaklarını, bölgesel motorları ve eklenti adaylarını gösterir.
+[Sağlayıcı matrisi](docs/tr-TR/provider-matrix.md) erişimi, uç başına kotaları, ücret kaynaklarını, bölgesel motorları ve eklenti adaylarını gösterir.
 
 ## İlk kurulum
 
@@ -62,7 +62,7 @@ Compose, ana makinede `127.0.0.1:8787` adresine yayın yapar. Ana makine portunu
 
 ### HTTPS dağıtımı
 
-Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](docs/https-deployment.md) izleyin. Rehberde Baidu ve Seznam için ayrı bağlantı adımları bulunur.
+Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](docs/tr-TR/https-deployment.md) izleyin. Rehberde Baidu ve Seznam için ayrı bağlantı adımları bulunur.
 
 ## Sağlayıcıları bağlama
 
@@ -75,7 +75,7 @@ Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](d
 | IndexNow | `INDEXNOW_HOST` ve `INDEXNOW_KEY` değerlerini verin. Varsayılan anahtar dosyasını hostun HTTPS kök dizininde `<key>.txt` olarak yayınlayın. Farklı konum için `INDEXNOW_KEY_LOCATION` kullanın. Bildirilecek URL'ler bu konumun dizin kapsamı içinde olmalı. | `pnpm cli indexnow verify_key` |
 | Naver | Onaylanmış iş ortağı hesabında Sözleşme/API ekranından Bearer token alın. `NAVER_ACCESS_TOKEN`, bildirime yetkili `NAVER_SITE_URL` ve varsa hesabın `NAVER_DAILY_QUOTA` değerini verin. Verify sadece istek gövdesini kontrol eder. | `pnpm cli naver verify --file naver-verify.json` |
 | Seznam | Mülkü doğrulayın, panelde API anahtarı oluşturun ve `SEZNAM_SITE_URL` ile `SEZNAM_API_KEY` verin. Site özeti, URL örnekleri, tek URL, indeks geçmişi ve yazma yetkisi olan hesaplarda yeniden tarama sağlanır. | `pnpm cli seznam site` |
-| Baidu | Doğrulanmış mülkün standart gönderim panelinden `BAIDU_SITE` ve `BAIDU_TOKEN` değerlerini alın. Standart ve hesapta etkinleştirilmiş hızlı gönderim desteklenir. [Baidu taşıma ayarını](docs/https-deployment.md#baidu-transport) sunucunuzdan doğrulayın. | `pnpm cli baidu quota` |
+| Baidu | Doğrulanmış mülkün standart gönderim panelinden `BAIDU_SITE` ve `BAIDU_TOKEN` değerlerini alın. Standart ve hesapta etkinleştirilmiş hızlı gönderim desteklenir. [Baidu taşıma ayarını](docs/tr-TR/https-deployment.md#baidu-bağlantısı) sunucunuzdan doğrulayın. | `pnpm cli baidu quota` |
 
 OAuth ve panel kaynakları [Google Search Console](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing), [Google Indexing](https://developers.google.com/search/apis/indexing-api/v3/prereqs), [Bing OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2), [Yandex OAuth](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) ve [Naver](https://searchadvisor.naver.com/guide/crawl-request-api) belgelerindedir.
 
@@ -95,6 +95,33 @@ Baidu `quota` işlemi aynı gateway sürecindeki son gönderim yanıtını göst
 ```
 
 Bing örneğinde `AGENCY_BING_API_KEY`, Google örneğinde `EDITORIAL_GOOGLE_SERVICE_ACCOUNT_FILE` kullanılır. Ek hesaplar kendi öneklerinin değişkenlerini kullanır. Varsayılan hesap `default`, HTTP yolunda hesap ayrı bölüm, CLI'da `--account agency`, MCP araç girdisinde `"account":"agency"`. Google alan adı ve URL-prefix mülkleri ayrı mülk kimlikleridir.
+
+## Bing Webmaster
+
+Gateway, Bing için 33 okuma ve 24 yazma işlemi sunar. Tarama ayarlarını okumak için `bing sites` çıktısındaki mülk adresini aynen kullanarak `site.json` dosyasına `{"siteUrl":"https://example.com/"}` yazın. MCP’de aynı JSON ile `bing_crawl_settings` aracını çağırın. [Bing işlemlerinin tamamı](docs/tr-TR/provider-matrix.md#bing-webmaster-işlemleri)
+
+Linux ve macOS
+
+```sh
+curl -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings --data-urlencode 'siteUrl=https://example.com/'
+pnpm --silent cli bing crawl_settings --file - < site.json
+curl -fsS http://127.0.0.1:8787/limits
+```
+
+Windows CMD
+
+```bat
+curl.exe -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings --data-urlencode "siteUrl=https://example.com/"
+pnpm --silent cli bing crawl_settings --file - < site.json
+curl.exe -fsS http://127.0.0.1:8787/limits
+```
+
+- Sık kullandığınız mülkü okuma ve gönderim işlemleri için `BING_SITE_URL` ile tanımlayabilirsiniz. Site eklerken, doğrularken, kaldırırken veya rol atayıp geri alırken her istekte `siteUrl` vermek gerekir.
+- `GET /providers`, tüm işlemleri ve hesap bazında hangilerinin etkin olduğunu gösterir. OpenAPI ve MCP, en az bir yapılandırılmış hesapta etkin olan yazma işlemlerini listeler. Yazma için `ALLOW_WRITES=true` gerekir. URL engelleme dahil `destructive` işaretli işlemler ayrıca `ALLOW_DELETES=true` gerektirir.
+- `url_children`, tam sayı olarak `CrawlDateFilter`, `DiscoveredDateFilter`, `DocFlagsFilters` ve `HttpCodeFilters` filtrelerini kabul eder. Varsayılan değerleri sıfırdır. Gateway bunları Bing’e `filterProperties` nesnesi içinde iletir.
+- Sahiplik doğrulama ve yetki devri kodları için `sites` ve `site_roles` işlemlerinin HTTP veya CLI çıktısını kullanın. MCP’nin hem metin hem yapılandırılmış çıktısından `AuthenticationCode`, `DnsVerificationCode` ve `DelegatedCode` alanları çıkarılır.
+- URL gönderimleri için `submission_quota`, içerik gönderimleri için `content_quota` işlemini kullanın. `submit_content` işleminde HTTP yanıtının tamamını `httpMessage`, varsa ek işaretlemeyi `structuredData` alanında Base64 olarak verin. Çözülmüş toplam boyut en fazla 10 MiB olabilir. HTTP ve CLI, bu işlemde en fazla 16 MiB, olağan isteklerde 4 MiB JSON kabul eder. Büyük girdiler için `--file DOSYA` veya `--file -` kullanın. CLI toplu istekleri de standart girdiden okuyabilir. Bir toplu isteğin toplam sınırı 16 MiB, kodlanmış içerik dışındaki kısmın sınırı 4 MiB’dir.
+- Başarılı `fetch_url` çağrısı `recrawl_requested`, URL ve içerik gönderimleri `notification_received` döndürür. Bing’in sonraki tarama ve indeks bilgilerini `url_info` ile okuyabilirsiniz.
 
 ## HTTP, OpenAPI ve raporlar
 
@@ -206,7 +233,7 @@ Windows'ta mutlak yol için `C:/Projects/webmaster-gateway` biçimini kullanabil
 
 ## Yazma, kotalar ve uzak HTTP
 
-- `ALLOW_WRITES=true` yazmayı açar. Silme ve sitemap kaldırma ayrıca `ALLOW_DELETES=true` ister. Google sitemap yazması ayrıca geniş OAuth kapsamına ihtiyaç duyar.
+- `ALLOW_WRITES=true` yazmayı açar. Site veya sitemap kaldırma gibi `/providers` çıktısında `destructive` işaretli işlemler ayrıca `ALLOW_DELETES=true` ister. Bing’de URL, önizleme veya derin bağlantı engelini kaldırmak için yazma izni gerekir. Google’da sitemap değiştirmek için OAuth kapsamı da yazmaya izin vermelidir.
 - Google Indexing, desteklenen JSON-LD gördüğü uygun sayfalar için tekli yayın yapar. Silmede `GOOGLE_INDEXING_ELIGIBLE_FILE` ile önceden uygun olduğu kaydedilen URL'yi ve şu anki 404, 410 veya `robots noindex` meta etiketi koşulunu denetler. Dosya anahtarları tam URL, değerleri `JobPosting` veya `BroadcastEvent` olmalı.
 - IndexNow, URL değişikliğini paylaşım ağına tek istekte gönderir. HTTP 202 anahtar doğrulaması bekliyor demektir. Yandex görev durumundaki `DONE` taramayı doğrular. Başarılı bildirim veya tarama, indeks durumunu belirlemez.
 - Bing URL gönderiminde ve Yandex yeniden taramada işlem öncesi sağlayıcının kalan kotası okunur. Google ve yapılandırılan Naver eşikleri süreç içi sayaçlarla korunur. CLI ve stdio MCP süreçlerinin sayaçları ayrıdır. Birden çok süreç veya replica çalışıyorsa sağlayıcının ortak proje kotasını da izleyin. Belirsiz yazma yanıtları otomatik olarak tekrar gönderilmez.
@@ -221,7 +248,7 @@ Windows'ta mutlak yol için `C:/Projects/webmaster-gateway` biçimini kullanabil
 | `403` | Mülkün tam kimliğini ve sağlayıcı yetkisini kontrol edin. Yazma ve silme için ayrı ayarlar bulunur. |
 | `429` | Varsa `Retry-After` başlığına ve sağlayıcı panelindeki kotaya bakın. |
 | `unsafe_target` | Teknik SEO ve anahtar kontrolleri yalnızca genel IP adreslerine çözümlenen standart HTTP(S) portlarına bağlanır. |
-| Docker adres havuzu dolu | Makinedeki diğer ağlarla çakışmayan bir alt ağ seçip yerel bir Compose override dosyasında `networks.gateway.ipam.config` altında tanımlayın. |
+| `all predefined address pools have been fully subnetted` | Projenin `.env` dosyasında `GATEWAY_DOCKER_SUBNET` değerini Docker, yerel ağ ve VPN rotalarıyla çakışmayan bir özel alt ağa ayarlayın. Örneğin boşsa `10.254.87.0/24` kullanabilirsiniz. Ardından `docker compose -f compose.yaml up -d --build gateway` komutunu yeniden çalıştırın. |
 | `MCP bağlantısı açılmıyor` | Yapı çıktısını, mutlak `ENV_FILE` değerini ve Compose servisinin ayakta olduğunu kontrol edin. İstemci stdio için stdout'u MCP'ye ayırmalı. |
 
 `pnpm test` TypeScript'i derler ve sağlayıcı örnekleri, izinler, kota, SSRF koruması, ayrıştırıcılar, HTTP, CLI ve gerçek stdio akışıyla ilgili testleri çalıştırır. `pnpm audit --audit-level low` kilitli npm paketlerini tarar. Windows CMD'de aynı komutlar çalışır. PowerShell'de `pnpm.cmd` kullanabilirsiniz.

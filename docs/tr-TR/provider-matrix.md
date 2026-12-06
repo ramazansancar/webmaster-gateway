@@ -1,5 +1,7 @@
 # Sağlayıcı matrisi
 
+[Belge dizini](../Readme.md) · [English](../en/provider-matrix.md)
+
 Kamuya açık kaynakların son doğrulama tarihi 2026-12-06. Ücretli servislerde kullanımdan önce fiyat sayfasını ve hesabınızın sözleşmesini tekrar kontrol edin. Canlı hesap doğrulaması ayrıca kaydedilir.
 
 | Sağlayıcı ve işlem | Kimlik doğrulama ve erişim | Ücret | Endpoint kotası ve periyot | Resmî kaynak |
@@ -12,6 +14,26 @@ Kamuya açık kaynakların son doğrulama tarihi 2026-12-06. Ücretli servislerd
 | Seznam Webmaster, site özeti, URL örnekleri, URL ayrıntısı, indeks geçmişi ve yeniden tarama | Doğrulanmış mülke özel API anahtarı, `key` sorgu parametresi. `/web/document/reindex` için yazma yetkisi. Çalışan HTTPS kökü `https://reporter.seznam.cz/wm-api`. | Kamuya açık birim tarife bulunamadı. | Kullanıcı ve site başına 5 istek/saniye, 100 istek/dakika, 500 yeniden tarama isteği/gün. `GET /web/documents` kategori başına 1.000 URL örneği. Günlük yenilenme saati yorumlanmadı. | [Swagger](https://reporter.seznam.cz/wm-api/swagger.json), [Webmaster yardımı](https://o-seznam.cz/napoveda/vyhledavani/seznam-webmaster/) |
 | Naver Search Advisor, doğrulama, güncelleme ve silme | Onaylı iş ortağı Bearer tokenı. Standart site bildiriminde IndexNow. Performans panelde. | Ortaklık ücret ve koşulları teyit bekliyor. | `submit.json` en çok 1.000 URL/istek ve 2 MB gövde. İş ortağına günlük URL kotası tanımlanır, `402`/`1005` aşımı gösterir. `verify.json` ön kontrol. | [Crawl Request](https://searchadvisor.naver.com/guide/crawl-request-api), [IndexNow](https://searchadvisor.naver.com/guide/indexnow-request) |
 | Baidu, standart gönderim ve hesap koşullu hızlı tarama | Doğrulanmış site, site tokenı ve sabit `/urls` ucu. Hızlı modun `type` ve kota değerleri doğrulanmış hesabın kılavuzundan alınır. HTTPS varsayılan. 2026-12-06 probunda sağlayıcı HTTPS sertifika adı doğrulanamadı. Resmî HTTP taşıması ayrı açık ayar ister. | Kamuya açık birim tarife doğrulanamadı. | Standart `POST /urls` en çok 2.000 URL/istek. `remain` kalan günlük URL sayısı, `400 over quota` kota aşımı. Günlük tahsis mülke göre. Hızlı mod sınırı hesap bazlı. | [Standart gönderim ve limitler](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2), [hızlı gönderim](https://so.baidu.com/m/wiki/help/3325.html), [panel](https://ziyuan.baidu.com/linksubmit/index) |
+
+## Bing Webmaster işlemleri
+
+Gateway 57 Bing metodu sunar (33 okuma ve 24 yazma). Aşağıdaki adları CLI komutunda veya HTTP yolunda kullanın. MCP araçlarında adın başına `bing_` ekleyin. `GET /providers` her işlemin gereken iznini ve yıkıcı işlem işaretini gösterir.
+
+| Alan | Gateway işlemleri |
+| --- | --- |
+| Siteler ve erişim | `sites`, `site_roles`, `add_site`, `verify_site`, `remove_site`, `add_site_role`, `remove_site_role` |
+| Arama trafiği | `timeseries`, `queries`, `pages`, `query_traffic`, `query_pages`, `page_queries`, `query_page_detail` |
+| Tarama ve Site Explorer | `crawl_stats`, `crawl_issues`, `crawl_settings`, `save_crawl_settings`, `fetched_urls`, `fetched_url_details`, `fetch_url`, `url_info`, `url_traffic`, `url_children`, `url_children_traffic` |
+| Bağlantılar ve bağlı sayfalar | `backlink_counts`, `url_backlinks`, `connected_pages`, `add_connected_page` |
+| Sitemap yönetimi | `sitemaps`, `sitemap_details`, `submit_sitemap`, `remove_sitemap` |
+| Anahtar kelime araştırması | `keyword`, `related_keywords`, `keyword_stats` |
+| URL ve içerik gönderimi | `submission_quota`, `submit_url`, `submit_urls`, `content_quota`, `submit_content` |
+| Engelleme | `blocked_urls`, `block_url`, `unblock_url`, `page_preview_blocks`, `block_page_preview`, `unblock_page_preview`, `deep_link_blocks`, `block_deep_link`, `unblock_deep_link` |
+| URL parametreleri ve bölge hedefleri | `query_parameters`, `add_query_parameter`, `remove_query_parameter`, `toggle_query_parameter`, `country_settings`, `add_country_setting`, `remove_country_setting` |
+
+`submission_quota` ve `content_quota`, mülkün güncel kotalarını doğrudan Bing’den okur. Gateway gönderimden önce ilgili günlük ve varsa aylık bakiyeyi kontrol eder. Bir grupta en fazla 500 URL gönderilebilir. `submit_content` için `httpMessage` ve `structuredData` alanlarının Base64 çözümünden sonraki toplam boyutu en fazla 10 MiB olabilir. IndexNow’un ayrı `indexnow notify` işlemi istek başına en fazla 10.000 URL kabul eder. [İçerik kotası](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcontentsubmissionquota?view=bing-webmaster-dotnet) · [İçerik gönderim biçimi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.submitcontent?view=bing-webmaster-dotnet) · [IndexNow protokolü](https://www.indexnow.org/documentation)
+
+Site taşımak için hesabınızda açıksa Bing Webmaster Tools panelini kullanın. Referans projede iki site taşıma metodunun JSON ucunda HTTP 404 döndürdüğü kaydedildi. [Referans sürüm](https://github.com/ramazansancar/bing-webmaster-api/commit/a71f802)
 
 ## Bölgesel, açık kaynak ve ticari seçenekler
 
@@ -77,8 +99,10 @@ Wayback Availability ucu 2026-12-06 tarihinde anahtarsız, salt okunur bir istek
 
 - Google Search Console referansında 28 günlük varsayılan pencere, filtre kısaltması, sayfalama, ağırlıklı konum, dönem karşılaştırması ve JSON/CSV/Markdown raporları bulunuyor. Eksik karşılaştırma tarafları gateway'de `null` olur.
 - Indexing Docker referansında sitemap indeks gezintisi, URL Inspection ve kota akışı bulunuyor. Sitemap okumak veya Inspection hatası almak URL yayını tetiklemez.
-- Bing referansında 24 operasyon, WCF zarfı, ham GET parametreleri, OAuth yenilemesi, önbellek, boş yazma yanıtları ve okuma tekrarı var.
+- Bing kataloğu `a71f802` sürümündeki 57 Bing işlem adının tamamıyla eşleşir. Ortak istemci WCF zarflarını, ham GET parametrelerini, OAuth yenilemesini, boş yazma yanıtlarını ve okuma tekrarlarını destekler. IndexNow mevcut gateway adaptörünü kullanır.
 
 ## Canlı doğrulama
+
+2026-12-06 tarihinde taşınan 13 Bing okuma işleminin 12’si doğrulanmış bir mülkte başarılı oldu. `crawl_settings` REST, derlenmiş CLI ve stdio MCP üzerinden çalıştı. Mülk, `fetched_url_details` için kullanılabilecek bir tarama kaydı döndürmedi. Bu okuma ve taşınan 20 yazma işlemi örnek yanıtlarla doğrulandı. Canlı gönderim veya silme yapılmadı.
 
 2026-12-06 tarihinde yerel referans hesapları kullanılarak Google Search Console'da mülk listesi, Search Analytics, sitemap ve URL Inspection ile Bing'de site listesi, sorgu istatistikleri ve günlük/aylık URL kotası başarıyla okundu. Sağlayıcı yanıtları ve hesap bilgileri doğrulama kaydına alınmadı. Yandex, IndexNow, Google Indexing API ve Naver örnek yanıtlarla doğrulandı. Seznam'ın resmî Swagger belgesi ve anahtarsız HTTPS yolu doğrulandı. Baidu sözleşmesi resmî kılavuzdan doğrulandı, anahtarsız taşıma denemesi HTTP yanıtı ve HTTPS sertifika adı uyuşmazlığı gösterdi. İki adaptörün kimlik doğrulamalı canlı kullanımı site anahtarı ve Baidu yazma onayı bekliyor.
