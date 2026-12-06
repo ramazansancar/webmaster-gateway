@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { runCli } from "../src/cli.js";
 import { readConfig } from "../src/config.js";
 import { GatewayError } from "../src/core.js";
 import { createApp } from "../src/http.js";
@@ -145,6 +146,7 @@ test("Seznam database_info is a public read and preserves property credential bo
     assert.equal(res.status, 200);
     const result = await res.json();
     assert.deepEqual(result.data, { release: "example-release" });
+    assert.equal(result.report.upstreamStatus, 200);
     assert.equal(result.propertyId, undefined);
     assert.equal(state().connection, "not_checked");
     assert.equal(calls, 1);
@@ -181,10 +183,13 @@ test("Seznam uses the live Swagger path and query key with provider-specific tim
   });
   const site = await service.run("seznam", "default", "site", {});
   assert.equal(site.propertyId, root);
+  assert.equal(site.report?.upstreamStatus, 200);
   const docs = await service.run("seznam", "default", "documents", {});
   assert.deepEqual((docs.data as { doc_count: unknown }).doc_count, { count: 100, urls: [] });
+  assert.equal(docs.report?.upstreamStatus, 200);
   const doc = await service.run("seznam", "default", "document", { url: urls[1] });
   assert.equal(doc.lifecycle?.indexed, false);
+  assert.equal(doc.report?.upstreamStatus, 200);
   assert.equal(doc.lifecycle?.crawledAt, new Date(1775001600 * 1000).toISOString());
   assert.doesNotMatch(JSON.stringify(doc), /fixture-seznam/);
   assert.deepEqual(seen, ["/wm-api/web", "/wm-api/web/documents", "/wm-api/web/document"]);
@@ -201,9 +206,28 @@ test("Seznam 204 preserves unavailable data and validates history date range", a
   });
   const reply = await service.run("seznam", "default", "index_history", { dateFrom: "2026-11-01", dateTo: "2026-11-30" });
   assert.equal(reply.data, null);
+  assert.equal(reply.report?.upstreamStatus, 204);
   assert.equal(reply.report?.missingDataReason, "provider_data_not_available");
   await assert.rejects(service.run("seznam", "default", "index_history", { dateFrom: "2026-11-30", dateTo: "2026-11-01" }), code("invalid_period"));
   await assert.rejects(service.run("seznam", "default", "document", { url: "https://outside.example.com/" }), code("property_mismatch"));
+});
+
+test("Seznam CLI keeps the provider status for missing data and an empty result", async () => {
+  let noContent = true;
+  const service = createService(readConfig({ ...seznamEnv, CACHE_TTL_SECONDS: "0" }), async () =>
+    noContent ? new Response(null, { status: 204 }) : Response.json([]));
+  for (const operation of ["site", "documents", "document", "index_history"]) {
+    const input = operation === "document" ? { url: urls[0] } : {};
+    const output = JSON.parse(await runCli(["seznam", operation, "--input", JSON.stringify(input), "--raw"], service));
+    assert.equal(output.data, null);
+    assert.equal(output.report.upstreamStatus, 204);
+    assert.equal(output.report.missingDataReason, "provider_data_not_available");
+  }
+  noContent = false;
+  const empty = await service.run("seznam", "default", "index_history", {});
+  assert.deepEqual(empty.data, []);
+  assert.equal(empty.report?.upstreamStatus, 200);
+  assert.equal(empty.report?.missingDataReason, "no_rows_returned");
 });
 
 test("Seznam returns daily counts with provider date range and no implicit zeroes", async () => {

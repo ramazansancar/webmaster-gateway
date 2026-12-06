@@ -42,6 +42,7 @@ export interface ReportInfo {
   source: string;
   dateRange: { startDate: string; endDate: string } | null;
   timeZone: string | null;
+  upstreamStatus?: number;
   missingDataReason?: string | null;
   comparisonRange?: { startDate: string; endDate: string };
 }
@@ -148,14 +149,20 @@ export async function transact(fetcher: Fetcher, url: string | URL, init: Reques
 }
 
 export async function upstreamJson(fetcher: Fetcher, url: URL | string, init: RequestInit, provider: string, write = false, beforeAttempt?: () => void) {
+  return (await upstreamJsonResponse(fetcher, url, init, provider, write, beforeAttempt)).data;
+}
+
+export async function upstreamJsonResponse(
+  fetcher: Fetcher, url: URL | string, init: RequestInit, provider: string, write = false, beforeAttempt?: () => void,
+) {
   for (let attempt = 0; ; attempt++) {
     try {
       beforeAttempt?.();
       const { response, data, empty } = await transact(fetcher, url, init, provider);
       if (!response.ok) throw httpFailure(response.status, provider, retryAfter(response.headers.get("Retry-After")));
-      if (empty && (write || response.status === 204)) return null;
+      if (empty && (write || response.status === 204)) return { data: null, status: response.status };
       if (data === undefined) throw new GatewayError(502, provider + "_invalid_response", "Provider returned invalid JSON.");
-      return data;
+      return { data, status: response.status };
     } catch (error) {
       if (!(error instanceof GatewayError) || write || attempt >= 2 ||
           !["_throttled", "_upstream", "_unreachable", "_timeout"].some(suffix => error.code.endsWith(suffix))) throw error;
