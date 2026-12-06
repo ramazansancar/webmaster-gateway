@@ -197,6 +197,27 @@ test("Google Analytics preserves missing metrics and reports missing eligibility
   assert.equal((reply.data as { totals: { impressions: unknown } }).totals.impressions, null);
 });
 
+test("Google Analytics distinguishes exact limits from omitted rows", async () => {
+  for (const available of [3, 4]) {
+    const rows = Array.from({ length: available }, (_, index) => ({ keys: ["row-" + index], clicks: 1 }));
+    for (const rowLimit of [3, 25_000]) {
+      const requests: [number, number][] = [];
+      const service = harness(googleEnv, async (_target, init) => {
+        const { startRow, rowLimit: size } = JSON.parse(String(init?.body));
+        requests.push([startRow, size]);
+        return Response.json({ rows: rows.slice(startRow, startRow + size) });
+      });
+      const { data } = await service.run("google", "default", "analytics", { ...validPeriod, rowLimit, limit: 3 });
+      assert.deepEqual(requests, rowLimit === 3 ? [[0, 3], [3, 1]] : [[0, 4]]);
+      const result = data as { rows: unknown[]; totals: { clicks: number }; truncated: boolean; nextStartRow: number | null };
+      assert.equal(result.rows.length, 3);
+      assert.equal(result.totals.clicks, 3);
+      assert.equal(result.truncated, available > 3);
+      assert.equal(result.nextStartRow, available > 3 ? 3 : null);
+    }
+  }
+});
+
 const invalidAnalytics = [
   { dimensions: ["date", "date"] },
   { dimensions: ["searchAppearance", "date"] },
@@ -232,12 +253,26 @@ test("Google comparison keeps unreported rows null and computes compatible delta
 });
 
 test("Google Analytics format escapes spreadsheet formulas and unsafe Markdown", async () => {
-  const service = harness(googleEnv, async () => Response.json({ rows: [{ keys: [" =A1|<b>"], clicks: 1, impressions: 3 }] }));
+  const position = 8.030856346043322;
+  const service = harness(googleEnv, async () => Response.json({
+    rows: [{ keys: [" =A1|<b>"], clicks: 1, impressions: 3, ctr: 1 / 3, position }],
+  }));
   const csv = await service.run("google", "default", "analytics", { ...validPeriod, format: "csv" });
   assert.match(String(csv.data), /"' =A1\|<b>"/);
+  assert.match(String(csv.data), /"0\.3333333333333333"/);
+  assert.ok(String(csv.data).includes(String(position)));
+  assert.doesNotMatch(String(csv.data), /Returned rows total/);
+  const json = await service.run("google", "default", "analytics", validPeriod);
+  assert.equal((json.data as { rows: { position: number }[] }).rows[0]?.position, position);
   const md = await service.run("google", "default", "analytics", { ...validPeriod, format: "md" });
   assert.match(String(md.data), /\\\|&lt;b&gt;/);
   assert.doesNotMatch(String(md.data), /<b>/);
+  const [, , mdTotal, mdData] = String(md.data).split("\n");
+  assert.equal(mdTotal, "| Returned rows total | 1 | 3 | 33.33% | 8.03 |");
+  assert.match(mdData ?? "", /\| 8\.03 \|$/);
+  const compare = await service.run("google", "default", "compare", { ...validPeriod, format: "md" });
+  const [, , compareTotal] = String(compare.data).split("\n");
+  assert.equal(compareTotal, "| Returned rows total | 1 | 3 | 33.33% | 8.03 | 1 | 3 | 33.33% | 8.03 | 0 | 0 | 0.00 pp | 0.00 |");
   const exp = await service.run("google", "default", "export", { ...validPeriod, exportDimensions: ["query", "device"] });
   assert.equal((exp.data as { sections: unknown[] }).sections.length, 2);
 });
@@ -253,6 +288,20 @@ test("Google Inspection separates crawl evidence and index coverage", async () =
   assert.equal(reply.lifecycle?.crawledAt, "2026-03-01T00:00:00Z");
   assert.notEqual(reply.lifecycle?.indexed, true);
   await assert.rejects(service.run("google", "default", "inspect", { inspectionUrl: "https://other.example.com/" }), code("property_mismatch"));
+});
+
+test("Google sitemap reads explain the deprecated count and retain provider fields", async () => {
+  const sitemapUrl = site + "sitemap.xml";
+  const entry = { path: sitemapUrl, contents: [{ type: "web", submitted: "12", indexed: "0" }] };
+  const service = harness(googleEnv, async target =>
+    Response.json(String(target).endsWith("/sitemaps") ? { sitemap: [entry] } : entry));
+  const list = await service.run("google", "default", "sitemaps", {});
+  const detail = await service.run("google", "default", "sitemap", { sitemapUrl });
+  assert.deepEqual(list.data, { sitemap: [entry] });
+  assert.deepEqual(detail.data, entry);
+  for (const reply of [list, detail]) {
+    assert.equal(reply.report?.missingDataReason, "google_sitemap_indexed_field_deprecated");
+  }
 });
 
 test("Google sitemaps require independent write and deletion controls", async () => {
@@ -274,7 +323,11 @@ test("Google sitemaps require independent write and deletion controls", async ()
 test("Google Indexing blocks ordinary HTML and accepts a supported notification only once", async () => {
   const input = { url: job, eligibility: "JobPosting" };
   const env = { ...googleEnv, ALLOW_WRITES: "true", ENABLE_GOOGLE_INDEXING: "true", GOOGLE_INDEXING_ACCESS_TOKEN: "fixture-indexing", GOOGLE_INDEXING_DAILY_LIMIT: "1" };
-  await assert.rejects(harness(googleEnv).run("google_indexing", "default", "notify", input), code("provider_unavailable"));
+  const disabled = harness({ ...googleEnv, GOOGLE_INDEXING_ACCESS_TOKEN: env.GOOGLE_INDEXING_ACCESS_TOKEN });
+  await assert.rejects(disabled.run("google_indexing", "default", "notify", input), code("provider_unavailable"));
+  await assert.rejects(disabled.run("google_indexing", "default", "metadata", { url: job }), {
+    code: "provider_unavailable", message: "Google Indexing API is disabled in the gateway configuration.",
+  });
   await assert.rejects(harness(env, noRequests, page("<h1>JobPosting</h1>")).run("google_indexing", "default", "notify", input),
     code("ineligible_indexing_page"));
   let calls = 0;
@@ -534,11 +587,15 @@ test("Google summary sources totals independently of its top-row limit", async (
       assert.equal(body.startRow, 0);
       return Response.json({ rows: [{ keys: [validPeriod.startDate], clicks: 55, impressions: 100, position: 1 }] });
     }
-    assert.equal(body.rowLimit, 1);
-    return Response.json({ rows: [{ keys: ["top"], clicks: 3, impressions: 4, position: 1 }] });
+    assert.equal(body.rowLimit, 2);
+    return Response.json({ rows: [{ keys: ["top"], clicks: 3, impressions: 4, position: 1 },
+      { keys: ["other"], clicks: 1, impressions: 10, position: 8 }] });
   });
   const reply = await service.run("google", "default", "summary", { ...validPeriod, limit: 1 });
-  assert.equal((reply.data as { totals: { clicks: number } }).totals.clicks, 55);
+  const data = reply.data as { totals: { clicks: number }; queries: { data: { truncated: boolean; rows: unknown[] } } };
+  assert.equal(data.totals.clicks, 55);
+  assert.equal(data.queries.data.truncated, true);
+  assert.equal(data.queries.data.rows.length, 1);
 });
 
 test("Google Indexing recognizes only a livestream nested inside a video", () => {

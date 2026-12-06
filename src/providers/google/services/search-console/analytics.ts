@@ -104,7 +104,9 @@ type Page = (body: Record<string, unknown>) => Promise<unknown>;
 export async function analytics(input: Analytics, period: Period, site: string, page: Page) {
   const unique = new Set(input.dimensions);
   if (unique.size !== input.dimensions.length) invalid("Duplicate dimensions.");
-  if (unique.has("searchAppearance") && unique.size > 1) invalid("Search appearance must be the only grouping dimension.");
+  if (unique.has("searchAppearance") && unique.size > 1) {
+    invalid("Group by searchAppearance alone. To use other groupings, filter by a searchAppearance value.");
+  }
   if (unique.has("hour") && input.dataState !== "hourly_all") invalid("The hour dimension requires hourly_all.");
   const { filters, groups } = requestFilters(input);
   const branded = unique.has("brandedClassification") || filters.some(item => item.dimension === "brandedClassification");
@@ -121,8 +123,7 @@ export async function analytics(input: Analytics, period: Period, site: string, 
   let truncated = false;
   let metadata: z.output<typeof response>["metadata"];
   let aggregation: string | undefined;
-  for (let i = 0; i < 100; i++) {
-    const rowLimit = Math.min(input.rowLimit, (input.limit ?? 1_000_000) - all.length);
+  const fetchRows = async (rowLimit: number) => {
     const payload = upstreamShape(response, await page({
       ...period, dimensions: input.dimensions, type: input.type, dataState: input.dataState, startRow, rowLimit,
       ...(input.aggregationType === "auto" ? {} : { aggregationType: input.aggregationType }),
@@ -137,10 +138,26 @@ export async function analytics(input: Analytics, period: Period, site: string, 
     }
     aggregation ??= payload.responseAggregationType;
     metadata ??= payload.metadata;
-    all.push(...rows);
-    startRow += rows.length;
-    truncated = rows.length === rowLimit;
-    if (!truncated || all.length >= (input.limit ?? 1_000_000)) break;
+    return rows;
+  };
+  const limit = input.limit ?? 1_000_000;
+  const maxPages = 100;
+  for (let i = 0; i < maxPages; i++) {
+    const remaining = limit - all.length;
+    const rowLimit = Math.min(input.rowLimit, remaining + 1);
+    const rows = await fetchRows(rowLimit);
+    const included = rows.slice(0, remaining);
+    all.push(...included);
+    startRow += included.length;
+    if (rows.length > remaining) {
+      truncated = true;
+      break;
+    }
+    if (rows.length < rowLimit) break;
+    if (all.length === limit || i === maxPages - 1) {
+      truncated = (await fetchRows(1)).length > 0;
+      break;
+    }
   }
   const missingDataReason = all.length === 0
     ? branded ? "no_rows_returned_property_eligibility_or_query_volume" : "no_rows_returned"
@@ -212,12 +229,23 @@ function renderTable(header: string[], rows: Cell[][], output: "csv" | "md") {
 
 export function render(result: Result | Awaited<ReturnType<typeof compare>>, output: Analytics["format"]) {
   if (output === "json") return result;
+  const cells = (row: Partial<Metrics> | null, delta = false) => metrics.map(metric => {
+    const value = row?.[metric];
+    if (output !== "md" || typeof value !== "number") return value;
+    if (metric === "ctr") return (value * 100).toFixed(2) + (delta ? " pp" : "%");
+    return metric === "position" ? value.toFixed(2) : value;
+  });
+  const totalLabel = result.dimensions.map((_, index) => index === 0 ? "Returned rows total" : "");
+  const showTotal = output === "md" && totalLabel.length > 0 && result.rows.length > 0;
   if ("current" in result) {
     const columns = ["current", "previous", "delta"] as const;
-    return renderTable([...result.dimensions, ...columns.flatMap(col => metrics.map(metric => col + " " + metric))],
-      result.rows.map(row => [...row.keys, ...columns.flatMap(col => metrics.map(metric => row[col]?.[metric]))]), output);
+    const rows = result.rows.map(row => [...row.keys, ...columns.flatMap(col => cells(row[col], col === "delta"))]);
+    if (showTotal) rows.unshift([...totalLabel, ...cells(result.current.totals), ...cells(result.previous.totals), ...cells(result.delta, true)]);
+    return renderTable([...result.dimensions, ...columns.flatMap(col => metrics.map(metric => col + " " + metric))], rows, output);
   }
-  return renderTable([...result.dimensions, ...metrics], result.rows.map(row => [...row.keys, ...metrics.map(metric => row[metric])]), output);
+  const rows = result.rows.map(row => [...row.keys, ...cells(row)]);
+  if (showTotal) rows.unshift([...totalLabel, ...cells(result.totals)]);
+  return renderTable([...result.dimensions, ...metrics], rows, output);
 }
 
 export async function exportAnalytics(input: Analytics & { exportDimensions: Dimension[] }, current: Period, site: string, page: Page) {

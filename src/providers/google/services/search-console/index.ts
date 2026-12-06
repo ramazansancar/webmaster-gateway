@@ -55,6 +55,8 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
     operation(z.strictObject({ siteUrl, ...analyticsFields }), { ...query, summary: "Query Search Analytics grouped by " + dimension },
       input => runAnalytics({ ...input, dimensions: [dimension] }))]));
   const sitemapLocation = z.strictObject({ siteUrl, sitemapUrl: webUrl });
+  const sitemapReport = { source: "sitemaps", dateRange: null, timeZone: null,
+    missingDataReason: "google_sitemap_indexed_field_deprecated" };
 
   const operations = {
     sites: operation(z.strictObject({}), { ...read, summary: "List Search Console properties" }, async () => {
@@ -104,11 +106,12 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
         requireInProperty(input.siteUrl, input.sitemapIndex);
         url.searchParams.set("sitemapIndex", input.sitemapIndex);
       }
-      return { propertyId: input.siteUrl, data: await send(url) };
+      return { propertyId: input.siteUrl, data: await send(url), report: sitemapReport };
     }),
     sitemap: operation(sitemapLocation, { ...read, summary: "Get a sitemap entry" }, async input => {
       requireInProperty(input.siteUrl, input.sitemapUrl);
-      return { propertyId: input.siteUrl, data: await send(sitePath(input.siteUrl) + "/sitemaps/" + encodeURIComponent(input.sitemapUrl)) };
+      return { propertyId: input.siteUrl, data: await send(sitePath(input.siteUrl) + "/sitemaps/" + encodeURIComponent(input.sitemapUrl)),
+        report: sitemapReport };
     }),
     submit_sitemap: operation(sitemapLocation, { ...write, summary: "Register a sitemap with Search Console" }, async input => {
       if (!canWrite) throw new GatewayError(403, "scope_required", "Enable GOOGLE_WRITE_SCOPE with credentials authorized for sitemap writes.");

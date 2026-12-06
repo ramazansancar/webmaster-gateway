@@ -49,7 +49,9 @@ export class Service {
     const op = Object.hasOwn(provider.operations, name) ? provider.operations[name] : undefined;
     if (!op && !provider.unavailable) throw new GatewayError(404, "unknown_operation", "Provider operation does not exist.");
     if (!op || !available(provider, op)) {
-      throw new GatewayError(503, "provider_unavailable", provider.unavailable ?? "Provider credentials are not configured.");
+      const reason = provider.state === "disabled" ? provider.source + " is disabled in the gateway configuration."
+        : "Provider credentials are not configured.";
+      throw new GatewayError(503, "provider_unavailable", provider.unavailable ?? reason);
     }
     if (!this.allowed(op)) throw new GatewayError(403, "writes_disabled", "Enable the matching write and deletion settings for this operation.");
 
