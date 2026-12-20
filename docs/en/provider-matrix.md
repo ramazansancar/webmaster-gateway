@@ -30,6 +30,8 @@ The six operations match the Webmaster panel on 2026-12-07. The raw Swagger file
 
 Successful reads include Seznam's HTTP status in `report.upstreamStatus`. A 204 response has `data: null` and `report.missingDataReason: "provider_data_not_available"`. Check property verification in Seznam Webmaster.
 
+For `document`, Swagger documents HTTP 404 as "web page not found". The gateway returns `data: null`, `report.upstreamStatus: 404`, `report.missingDataReason: "document_not_found"` and `lifecycle.indexed: false`. Other provider rejections return an error with `upstreamStatus`.
+
 ## Bing Webmaster operations
 
 The gateway exposes 57 Bing methods (33 reads and 24 writes). Use the identifiers below in the CLI or HTTP route. Prefix each with `bing_` in MCP. `GET /providers` lists the permission and destructive flag for each operation.
@@ -119,6 +121,8 @@ A separate read-only, keyless test of the Wayback Availability endpoint on 2026-
 ## Live verification
 
 On 2026-12-07, the public Seznam database read returned HTTP 200 with a string release. All four property reads were called with the configured key and returned HTTP 204 (data unavailable). The gateway preserved the missing data as `null`. Populated responses and the recrawl request were tested with fixtures. No live recrawl was requested.
+
+On 2026-12-20, after panel verification, `site`, `documents`, `index_history` and `document` for an indexed URL returned HTTP 200 with populated data. `document` returned HTTP 404 for two URLs absent from Seznam's database, reported as `document_not_found`. No live recrawl was requested.
 
 On 2026-12-06, 12 of the 13 newly ported Bing reads succeeded on a verified property. `crawl_settings` succeeded via REST, the compiled CLI and stdio MCP. The property returned no fetch record for `fetched_url_details`. That read and the 20 newly ported writes were verified with fixtures. No live submission or deletion was made.
 

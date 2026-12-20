@@ -136,6 +136,8 @@ curl.exe -fsS http://127.0.0.1:8787/limits
 - Use `"format":"csv"` or `"format":"md"` for a text report. On single-table HTTP requests, set `Accept: text/csv` or `Accept: text/markdown` to receive the raw download and `X-Report-*` metadata headers. CLI `--raw` prints the table. Multi-section exports retain the JSON envelope.
 - Markdown tables show CTR as a percentage, CTR differences in percentage points, and positions to two decimal places. Grouped tables show the returned rows' total first. JSON and CSV keep raw numeric values. `truncated` indicates that an additional row was available beyond the gateway's returned rows.
 - Group by `searchAppearance` alone. To use other groupings, filter by one of the search appearance values. [Google's Search Analytics guide](https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data#getting_search_appearance_data)
+- `date` and `hour` are grouping dimensions only. Select days with `startDate` and `endDate`. A filter on either returns `invalid_analytics` before any Google request. [Google's query reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+- `queries`, `pages`, `countries`, `devices` and `timeseries` group by their own dimension. `summary` and `export` use fixed groupings. A different `dimensions` value returns `invalid_analytics`. Use `analytics` for other groupings.
 - Google deprecated `contents[].indexed` in sitemap responses. Treat the indexed count as unavailable regardless of the value. The gateway retains the upstream field and reports `google_sitemap_indexed_field_deprecated` in `report.missingDataReason`. [Google's Sitemaps reference](https://developers.google.com/webmaster-tools/v1/sitemaps)
 
 Create `analytics.json` with the following input.
@@ -233,6 +235,7 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 | --- | --- |
 | `provider_unavailable` | Inspect `/providers` for credentials, account state and prerequisites. |
 | `401` or `403` | Check the gateway bearer token, exact property ID and provider permissions. |
+| `upstreamStatus` in an error | The provider's HTTP status. `400` and `422` describe the input, `404` means the provider has no record of the resource. Only provider `403`, authentication and server errors set the account's `/providers` connection to `upstream_error`. |
 | `429` | Check `Retry-After` and the provider's current account quota. |
 | `unsafe_target` | Verify the target resolves to public addresses and uses a standard HTTP(S) port. |
 | `all predefined address pools have been fully subnetted` | In the project's `.env`, set `GATEWAY_DOCKER_SUBNET` to an unused private CIDR (for example, `10.254.87.0/24` if it is free across Docker, LAN and VPN routes). Rerun `docker compose -f compose.yaml up -d --build gateway`. |

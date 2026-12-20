@@ -30,6 +30,8 @@ Altı işlem 2026-12-07 tarihinde Webmaster paneliyle karşılaştırıldı. Ham
 
 Başarılı okumalarda Seznam'ın HTTP durumu `report.upstreamStatus` alanında görünür. HTTP 204 yanıtında `data: null` ve `report.missingDataReason: "provider_data_not_available"` döner. Mülk doğrulamasının durumunu Seznam Webmaster panelinden kontrol edin.
 
+Swagger, `document` için HTTP 404'ü "web sayfası bulunamadı" olarak tanımlar. Gateway bu durumda `data: null`, `report.upstreamStatus: 404`, `report.missingDataReason: "document_not_found"` ve `lifecycle.indexed: false` döndürür. Sağlayıcının diğer retleri `upstreamStatus` içeren bir hata döndürür.
+
 ## Bing Webmaster işlemleri
 
 Gateway 57 Bing metodu sunar (33 okuma ve 24 yazma). Aşağıdaki adları CLI komutunda veya HTTP yolunda kullanın. MCP araçlarında adın başına `bing_` ekleyin. `GET /providers` her işlemin gereken iznini ve yıkıcı işlem işaretini gösterir.
@@ -119,6 +121,8 @@ Wayback Availability ucu 2026-12-06 tarihinde anahtarsız, salt okunur bir istek
 ## Canlı doğrulama
 
 2026-12-07 tarihinde Seznam veritabanı sorgusu anahtarsız HTTP 200 ve metin türünde bir sürüm döndürdü. Mülke özel dört okuma, yapılandırılmış anahtarla çağrıldı. Dördü de HTTP 204 (veri henüz yok) döndürdü. Gateway eksik veriyi `null` olarak korudu. Veri içeren yanıtlar ve yeniden tarama isteği örnek yanıtlarla sınandı. Gerçek yeniden tarama isteği gönderilmedi.
+
+2026-12-20 tarihinde panel doğrulamasından sonra `site`, `documents`, `index_history` ve dizindeki bir adres için `document` HTTP 200 ve dolu veri döndürdü. Seznam veritabanında bulunmayan iki adres için `document` HTTP 404 döndürdü ve `document_not_found` olarak raporlandı. Gerçek yeniden tarama isteği gönderilmedi.
 
 2026-12-06 tarihinde taşınan 13 Bing okuma işleminin 12’si doğrulanmış bir mülkte başarılı oldu. `crawl_settings` REST, derlenmiş CLI ve stdio MCP üzerinden çalıştı. Mülk, `fetched_url_details` için kullanılabilecek bir tarama kaydı döndürmedi. Bu okuma ve taşınan 20 yazma işlemi örnek yanıtlarla doğrulandı. Canlı gönderim veya silme yapılmadı.
 
