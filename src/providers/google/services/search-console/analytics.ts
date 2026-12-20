@@ -30,6 +30,13 @@ export const analyticsFields = {
   format,
 };
 export const analyticsSchema = z.strictObject(analyticsFields);
+/** Fields for operations with a fixed grouping: an explicit dimensions list is checked instead of silently replaced. */
+export const fixedGroupingFields = { ...analyticsFields, dimensions: z.array(dimension).max(8).optional() };
+export function requireGrouping(operation: string, requested: readonly string[] | undefined, fixed: readonly string[] | null) {
+  if (requested === undefined || (fixed && requested.length === fixed.length && requested.every((item, index) => item === fixed[index]))) return;
+  invalid(fixed ? operation + " groups by " + fixed.join(", ") + " only. Use analytics with dimensions for other groupings."
+    : operation + " uses fixed groupings. Use analytics with dimensions" + (operation === "export" ? " or exportDimensions." : "."));
+}
 export const comparisonFields = { compareStartDate: day.optional(), compareEndDate: day.optional() };
 export const exportDimensions = z.array(dimension).min(1).max(8).default(["query", "page", "date", "country", "device"]);
 type Analytics = z.output<typeof analyticsSchema>;
@@ -69,6 +76,9 @@ function requestFilters(input: Analytics) {
   }
   if (groups.some(item => !item.filters?.length && !item.filterLists?.length)) invalid("Each filter group requires filters or filterLists.");
   const filters = groups.flatMap(item => item.filters ?? []);
+  if (filters.some(item => item.dimension === "date" || item.dimension === "hour")) {
+    invalid("Search Console groups by date and hour but cannot filter them. Use startDate and endDate to select days.");
+  }
   const lists = groups.flatMap(item => item.filterLists ?? []);
   if (lists.some(item => filters.some(single => single.dimension === item.dimension))) invalid("A dimension cannot occur in both filters and filterLists.");
   if (filters.some(item => item.dimension === "brandedClassification" &&

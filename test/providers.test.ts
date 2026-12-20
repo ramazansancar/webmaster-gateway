@@ -580,6 +580,34 @@ test("Google exact URL analytics keeps a query string inside the filter expressi
   await service.run("google", "default", "url_analytics", { url, ...validPeriod });
 });
 
+test("Google rejects date filters and grouping overrides before any request", async () => {
+  const service = harness(googleEnv);
+  const invalid = (message: RegExp) => (error: unknown) =>
+    error instanceof GatewayError && error.code === "invalid_analytics" && message.test(error.message);
+  await assert.rejects(service.run("google", "default", "analytics", { ...validPeriod, dimensions: ["date"],
+    dimensionFilterGroups: [{ filters: [{ dimension: "date", operator: "includingRegex", expression: "^2026-03" }] }] }), invalid(/startDate and endDate/));
+  await assert.rejects(service.run("google", "default", "queries", { ...validPeriod, filter: ["hour:equals:2026-03-01T10"] }), invalid(/cannot filter/));
+  await assert.rejects(service.run("google", "default", "timeseries", { ...validPeriod, dimensions: ["date", "country"] }),
+    invalid(/timeseries groups by date only/));
+  await assert.rejects(service.run("google", "default", "timeseries", { ...validPeriod, dimensions: ["searchAppearance"] }), invalid(/Use analytics/));
+  await assert.rejects(service.run("google", "default", "summary", { ...validPeriod, dimensions: ["query"] }), invalid(/fixed groupings/));
+  await assert.rejects(service.run("google", "default", "export", { ...validPeriod, dimensions: ["page"] }), invalid(/exportDimensions/));
+});
+
+test("Google fixed groupings accept their own dimension and a rejected request keeps the connection", async () => {
+  let reject = false;
+  const service = harness(googleEnv, async (_target, init) => {
+    if (reject) return Response.json({ error: { message: "fixture-google-detail" } }, { status: 400 });
+    assert.deepEqual(JSON.parse(String(init?.body)).dimensions, ["date"]);
+    return Response.json({ rows: [] });
+  });
+  await service.run("google", "default", "timeseries", { ...validPeriod, dimensions: ["date"] });
+  reject = true;
+  await assert.rejects(service.run("google", "default", "analytics", validPeriod), (error: unknown) =>
+    error instanceof GatewayError && error.code === "google_rejected" && error.upstreamStatus === 400 && !/fixture/.test(error.message));
+  assert.equal(service.catalog().find(entry => entry.provider === "google")?.connection, "verified");
+});
+
 test("Google summary sources totals independently of its top-row limit", async () => {
   const service = harness(googleEnv, async (_target, init) => {
     const body = JSON.parse(String(init?.body));

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GatewayError, jsonBody, operation, requireInProperty, upstreamJson, upstreamShape, webUrl } from "../../../../core.js";
 import type { Fetcher, Provider, Quota } from "../../../../core.js";
 import type { Env } from "../../../../config.js";
-import { analytics, analyticsFields, compare, comparisonFields, exportAnalytics, exportDimensions, range, render } from "./analytics.js";
+import { analytics, analyticsFields, compare, comparisonFields, exportAnalytics, exportDimensions, fixedGroupingFields, range, render, requireGrouping } from "./analytics.js";
 import { credentials, property, propertyField } from "../../credentials.js";
 
 const SC = "https://www.googleapis.com/webmasters/v3/sites";
@@ -52,8 +52,11 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
   };
   const dimensions = [["queries", "query"], ["pages", "page"], ["countries", "country"], ["devices", "device"], ["timeseries", "date"]] as const;
   const views = Object.fromEntries(dimensions.map(([name, dimension]) => [name,
-    operation(z.strictObject({ siteUrl, ...analyticsFields }), { ...query, summary: "Query Search Analytics grouped by " + dimension },
-      input => runAnalytics({ ...input, dimensions: [dimension] }))]));
+    operation(z.strictObject({ siteUrl, ...fixedGroupingFields }), { ...query, summary: "Query Search Analytics grouped by " + dimension },
+      input => {
+        requireGrouping(name, input.dimensions, [dimension]);
+        return runAnalytics({ ...input, dimensions: [dimension] });
+      })]));
   const sitemapLocation = z.strictObject({ siteUrl, sitemapUrl: webUrl });
   const sitemapReport = { source: "sitemaps", dateRange: null, timeZone: null,
     missingDataReason: "google_sitemap_indexed_field_deprecated" };
@@ -72,7 +75,8 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
       requireInProperty(input.siteUrl, input.url);
       return runAnalytics({ ...input, filter: [...(input.filter ?? []), "page:equals:" + input.url] });
     }),
-    summary: operation(z.strictObject({ siteUrl, ...analyticsFields }), { ...query, summary: "Read property totals, time series and top Search Analytics rows" }, async input => {
+    summary: operation(z.strictObject({ siteUrl, ...fixedGroupingFields }), { ...query, summary: "Read property totals, time series and top Search Analytics rows" }, async input => {
+      requireGrouping("summary", input.dimensions, null);
       const period = range(input);
       const page = fetchPage(input.siteUrl);
       const daily = await analytics({ ...input, dimensions: ["date"], startRow: 0, limit: undefined }, period, input.siteUrl, page);
@@ -95,9 +99,10 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
         comparisonRange: result.previous.period,
       } };
     }),
-    export: operation(z.strictObject({ siteUrl, ...analyticsFields, exportDimensions }), { ...query, summary: "Export multi-section Search Analytics report" }, async input => {
+    export: operation(z.strictObject({ siteUrl, ...fixedGroupingFields, exportDimensions }), { ...query, summary: "Export multi-section Search Analytics report" }, async input => {
+      requireGrouping("export", input.dimensions, null);
       const period = range(input);
-      return { propertyId: input.siteUrl, data: await exportAnalytics(input, period, input.siteUrl, fetchPage(input.siteUrl)),
+      return { propertyId: input.siteUrl, data: await exportAnalytics({ ...input, dimensions: [] }, period, input.siteUrl, fetchPage(input.siteUrl)),
         report: { source: "searchAnalytics.query", dateRange: period, timeZone: "America/Los_Angeles", missingDataReason: "see_report_sections" } };
     }),
     sitemaps: operation(z.strictObject({ siteUrl, sitemapIndex: webUrl.optional() }), { ...read, summary: "List property sitemaps" }, async input => {
