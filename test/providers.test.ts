@@ -608,6 +608,31 @@ test("Google fixed groupings accept their own dimension and a rejected request k
   assert.equal(service.catalog().find(entry => entry.provider === "google")?.connection, "verified");
 });
 
+test("Google 400 passes the provider's field violation without credentials, other statuses do not", async () => {
+  // Body shape recorded from a live searchAnalytics.query call with a date filter on 2026-12-20.
+  const violation = "Invalid value at 'dimension_filter_group[0].filter[0].dimension' " +
+    "(type.googleapis.com/google.searchconsole.v1.searchanalytics.filters.ApiFilterDimension), \"date\"";
+  let status = 400;
+  let message = violation;
+  const service = harness(googleEnv, async () => Response.json({ error: { code: status, message, status: "INVALID_ARGUMENT",
+    details: [{ "@type": "type.googleapis.com/google.rpc.BadRequest", fieldViolations: [{ field: "x", description: message }] }] } }, { status }));
+  const failure = async () => {
+    try { await service.run("google", "default", "queries", validPeriod); } catch (error) { return error as GatewayError; }
+    assert.fail("expected a rejection");
+  };
+  const first = await failure();
+  assert.equal(first.code, "google_rejected");
+  assert.equal(first.upstreamStatus, 400);
+  assert.equal(first.upstreamMessage, violation);
+  message = "bad\nvalue Bearer fixture-google ya29.fixture-token key=fixture-key";
+  assert.equal((await failure()).upstreamMessage, "bad value Bearer [redacted] [redacted] key=[redacted]");
+  status = 403;
+  message = "User does not have sufficient permission for site fixture-property";
+  const denied = await failure();
+  assert.equal(denied.upstreamStatus, 403);
+  assert.equal(denied.upstreamMessage, undefined);
+});
+
 test("Google summary sources totals independently of its top-row limit", async () => {
   const service = harness(googleEnv, async (_target, init) => {
     const body = JSON.parse(String(init?.body));

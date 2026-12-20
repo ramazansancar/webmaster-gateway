@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GatewayError, jsonBody, operation, requireInProperty, upstreamJson, upstreamShape, webUrl } from "../../../../core.js";
+import { GatewayError, jsonBody, operation, requireInProperty, safeUpstreamMessage, upstreamJson, upstreamShape, webUrl } from "../../../../core.js";
 import type { Fetcher, Provider, Quota } from "../../../../core.js";
 import type { Env } from "../../../../config.js";
 import { analytics, analyticsFields, compare, comparisonFields, exportAnalytics, exportDimensions, fixedGroupingFields, range, render, requireGrouping } from "./analytics.js";
@@ -11,6 +11,9 @@ const readScope = "https://www.googleapis.com/auth/webmasters.readonly";
 const writeScope = "https://www.googleapis.com/auth/webmasters";
 const minute = 60_000;
 const day = 86_400_000;
+// Google's 400 body names the invalid field and value (google.rpc.BadRequest). Other statuses keep the gateway message only.
+const describeRejection = (status: number, data: unknown) => status === 400 && data && typeof data === "object" && "error" in data &&
+  data.error && typeof data.error === "object" && "message" in data.error ? safeUpstreamMessage(data.error.message) : undefined;
 export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
   const canWrite = env.GOOGLE_WRITE_SCOPE === "true";
   const { auth, state } = credentials(env, fetcher, canWrite ? writeScope : readScope);
@@ -36,7 +39,7 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
       { key: prefix + "user_minute:" + auth.identity, limit: 200, periodMs: minute },
       { key: prefix + "project_day:" + project, limit: 100_000_000, periodMs: day },
     ];
-    return upstreamJson(fetcher, url, { ...init, headers }, "google", write, () => quota.take(rules));
+    return upstreamJson(fetcher, url, { ...init, headers }, "google", write, () => quota.take(rules), describeRejection);
   };
   const sitePath = (site: string) => SC + "/" + encodeURIComponent(site);
   const fetchPage = (site: string) => (body: Record<string, unknown>) => send(sitePath(site) + "/searchAnalytics/query", { method: "POST", ...jsonBody(body) }, "analytics", site);

@@ -9,6 +9,7 @@ export class GatewayError extends Error {
     readonly retryAfter?: string,
     readonly upstreamCode?: number,
     readonly upstreamStatus?: number,
+    readonly upstreamMessage?: string,
   ) { super(message); }
 }
 
@@ -20,6 +21,7 @@ export function publicError(error: unknown) {
       code: known.code, message: known.message,
       ...(known.upstreamCode === undefined ? {} : { upstreamCode: known.upstreamCode }),
       ...(known.upstreamStatus === undefined ? {} : { upstreamStatus: known.upstreamStatus }),
+      ...(known.upstreamMessage === undefined ? {} : { upstreamMessage: known.upstreamMessage }),
     } },
   };
 }
@@ -134,11 +136,26 @@ const rejections: Record<number, string> = {
   422: "Provider could not process the request.",
 };
 
-export function httpFailure(status: number, provider: string, wait?: string) {
+export function httpFailure(status: number, provider: string, wait?: string, upstreamMessage?: string) {
   if (status === 429) return new GatewayError(429, provider + "_throttled", "Provider quota or rate limit reached.", wait, undefined, status);
   if (status === 401) return new GatewayError(502, provider + "_auth", "Provider rejected the configured credentials.", undefined, undefined, status);
-  if (Object.hasOwn(rejections, status)) return new GatewayError(status, provider + "_rejected", rejections[status]!, undefined, undefined, status);
+  if (Object.hasOwn(rejections, status)) {
+    return new GatewayError(status, provider + "_rejected", rejections[status]!, undefined, undefined, status, upstreamMessage);
+  }
   return new GatewayError(502, provider + "_upstream", "Provider returned an upstream error.", wait, undefined, status);
+}
+
+/** Bounded, single-line provider text with anything shaped like a credential removed. */
+export function safeUpstreamMessage(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value
+    .replace(/[\x00-\x1f\x7f]+/g, " ")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/\bya29\.[\w.-]+/g, "[redacted]")
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, "[redacted]")
+    .replace(/\b(key|token|access_token|client_secret|refresh_token)=[^&\s]+/gi, "$1=[redacted]")
+    .replace(/\s+/g, " ").trim();
+  return text ? text.slice(0, 500) : undefined;
 }
 
 export async function transact(fetcher: Fetcher, url: string | URL, init: RequestInit, provider: string) {
@@ -156,18 +173,27 @@ export async function transact(fetcher: Fetcher, url: string | URL, init: Reques
   }
 }
 
-export async function upstreamJson(fetcher: Fetcher, url: URL | string, init: RequestInit, provider: string, write = false, beforeAttempt?: () => void) {
-  return (await upstreamJsonResponse(fetcher, url, init, provider, write, beforeAttempt)).data;
+/** Returns provider text that is safe to show for a rejected request, or undefined to keep the gateway message only. */
+export type DescribeRejection = (status: number, data: unknown) => string | undefined;
+
+export async function upstreamJson(
+  fetcher: Fetcher, url: URL | string, init: RequestInit, provider: string, write = false, beforeAttempt?: () => void,
+  describe?: DescribeRejection,
+) {
+  return (await upstreamJsonResponse(fetcher, url, init, provider, write, beforeAttempt, describe)).data;
 }
 
 export async function upstreamJsonResponse(
   fetcher: Fetcher, url: URL | string, init: RequestInit, provider: string, write = false, beforeAttempt?: () => void,
+  describe?: DescribeRejection,
 ) {
   for (let attempt = 0; ; attempt++) {
     try {
       beforeAttempt?.();
       const { response, data, empty } = await transact(fetcher, url, init, provider);
-      if (!response.ok) throw httpFailure(response.status, provider, retryAfter(response.headers.get("Retry-After")));
+      if (!response.ok) {
+        throw httpFailure(response.status, provider, retryAfter(response.headers.get("Retry-After")), describe?.(response.status, data));
+      }
       if (empty && (write || response.status === 204)) return { data: null, status: response.status };
       if (data === undefined) throw new GatewayError(502, provider + "_invalid_response", "Provider returned invalid JSON.");
       return { data, status: response.status };

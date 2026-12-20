@@ -235,7 +235,7 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 | `provider_unavailable` | `/providers` hesabın durumunu ve beklenen izni gösterir. Önekleri, dosya yollarını ve etkinleştirme ayarlarını doğrulayın. |
 | `401` | HTTP gateway tokenını kontrol edin. Sağlayıcı tokenı hesabın ortam değişkeninde kalır. |
 | `403` | Mülkün tam kimliğini ve sağlayıcı yetkisini kontrol edin. Yazma ve silme için ayrı ayarlar bulunur. |
-| Hatada `upstreamStatus` | Sağlayıcının HTTP durumudur. `400` ve `422` girdiyle ilgilidir, `404` sağlayıcıda kaydın bulunmadığını gösterir. `/providers` bağlantı durumunu yalnız sağlayıcı `403`, kimlik doğrulama ve sunucu hataları `upstream_error` yapar. |
+| Hatada `upstreamStatus` | Sağlayıcının HTTP durumudur. `400` ve `422` girdiyle ilgilidir, `404` sağlayıcıda kaydın bulunmadığını gösterir. `/providers` bağlantı durumunu yalnız sağlayıcı `403`, kimlik doğrulama ve sunucu hataları `upstream_error` yapar. Google `400` yanıtında `upstreamMessage`, kimlik bilgisine benzeyen değerler çıkarılmış Google alan ihlalini taşır. |
 | `429` | Varsa `Retry-After` başlığına ve sağlayıcı panelindeki kotaya bakın. |
 | `unsafe_target` | Teknik SEO ve anahtar kontrolleri yalnızca genel IP adreslerine çözümlenen standart HTTP(S) portlarına bağlanır. |
 | `all predefined address pools have been fully subnetted` | Projenin `.env` dosyasında `GATEWAY_DOCKER_SUBNET` değerini Docker, yerel ağ ve VPN rotalarıyla çakışmayan bir özel alt ağa ayarlayın. Örneğin boşsa `10.254.87.0/24` kullanabilirsiniz. Ardından `docker compose -f compose.yaml up -d --build gateway` komutunu yeniden çalıştırın. |

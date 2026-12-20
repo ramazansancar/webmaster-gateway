@@ -235,7 +235,7 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 | --- | --- |
 | `provider_unavailable` | Inspect `/providers` for credentials, account state and prerequisites. |
 | `401` or `403` | Check the gateway bearer token, exact property ID and provider permissions. |
-| `upstreamStatus` in an error | The provider's HTTP status. `400` and `422` describe the input, `404` means the provider has no record of the resource. Only provider `403`, authentication and server errors set the account's `/providers` connection to `upstream_error`. |
+| `upstreamStatus` in an error | The provider's HTTP status. `400` and `422` describe the input, `404` means the provider has no record of the resource. Only provider `403`, authentication and server errors set the account's `/providers` connection to `upstream_error`. On a Google `400`, `upstreamMessage` carries Google's field violation with credential-like values removed. |
 | `429` | Check `Retry-After` and the provider's current account quota. |
 | `unsafe_target` | Verify the target resolves to public addresses and uses a standard HTTP(S) port. |
 | `all predefined address pools have been fully subnetted` | In the project's `.env`, set `GATEWAY_DOCKER_SUBNET` to an unused private CIDR (for example, `10.254.87.0/24` if it is free across Docker, LAN and VPN routes). Rerun `docker compose -f compose.yaml up -d --build gateway`. |
