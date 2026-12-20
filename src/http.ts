@@ -176,7 +176,7 @@ export function openApi(service: Service) {
             propertyId: { type: "string" }, operation: { type: "string" }, cache: { type: "string", enum: ["HIT", "MISS", "BYPASS"] },
             report: { type: "object" }, lifecycle: { type: "object" } } },
         Error: { type: "object", required: ["error"], properties: { error: { type: "object", required: ["code", "message"],
-          properties: { code: { type: "string" }, message: { type: "string" }, upstreamCode: { type: "integer" } } } } },
+          properties: { code: { type: "string" }, message: { type: "string" }, upstreamCode: { type: "integer" }, upstreamStatus: { type: "integer" } } } } },
       },
     },
   };

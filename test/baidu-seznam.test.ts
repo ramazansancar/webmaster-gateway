@@ -230,6 +230,31 @@ test("Seznam CLI keeps the provider status for missing data and an empty result"
   assert.equal(empty.report?.missingDataReason, "no_rows_returned");
 });
 
+test("Seznam document 404 means no record and other rejections keep their provider status", async () => {
+  let status = 404;
+  const service = createService(readConfig({ ...seznamEnv, CACHE_TTL_SECONDS: "0" }), async raw => {
+    assert.equal(new URL(String(raw)).pathname, status === 404 ? "/wm-api/web/document" : "/wm-api/web/documents");
+    return Response.json({ message: "fixture-seznam-detail" }, { status });
+  });
+  const missing = await service.run("seznam", "default", "document", { url: urls[0] });
+  assert.equal(missing.data, null);
+  assert.equal(missing.report?.upstreamStatus, 404);
+  assert.equal(missing.report?.missingDataReason, "document_not_found");
+  assert.deepEqual(missing.lifecycle, { crawledAt: null, indexed: false });
+  assert.equal(service.catalog().find(entry => entry.provider === "seznam")?.connection, "verified");
+
+  const app = createApp(service);
+  status = 403;
+  const denied = await app.request("http://127.0.0.1:8787/v1/seznam/default/documents");
+  assert.equal(denied.status, 403);
+  const body = await denied.text();
+  assert.doesNotMatch(body, /fixture-seznam/);
+  assert.deepEqual(JSON.parse(body).error, {
+    code: "seznam_rejected", message: "Provider denied access to the requested resource.", upstreamStatus: 403,
+  });
+  assert.equal(service.catalog().find(entry => entry.provider === "seznam")?.connection, "upstream_error");
+});
+
 test("Seznam returns daily counts with provider date range and no implicit zeroes", async () => {
   const service = createService(readConfig(seznamEnv), async () =>
     Response.json([{ date: "2026-11-02", counts: { indexed: 12 } }]));

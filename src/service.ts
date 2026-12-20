@@ -62,7 +62,9 @@ export class Service {
         if (op.verifiesConnection !== false) this.connections.set(key, "verified");
         return result;
       } catch (error) {
-        if (!op.publicRead && error instanceof GatewayError && (error.status >= 500 || /_auth$|_rejected$/.test(error.code))) {
+        // Invalid requests and missing records describe the input, not the provider connection.
+        if (!op.publicRead && error instanceof GatewayError &&
+            (error.status >= 500 || /_auth$/.test(error.code) || (/_rejected$/.test(error.code) && error.status === 403))) {
           this.connections.set(key, "upstream_error");
         }
         throw error;

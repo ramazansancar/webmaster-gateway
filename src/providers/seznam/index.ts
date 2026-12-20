@@ -77,7 +77,16 @@ export function seznam(env: Env, fetcher: Fetcher, quota: Quota): Provider {
       }),
       document: operation(z.strictObject({ url: webUrl }), { ...read, summary: "Read Seznam's recorded crawl and index state for one URL" }, async ({ url }) => {
         requireInProperty(prop, url);
-        const { data: result, status } = await send("/web/document", { url });
+        let response;
+        try {
+          response = await send("/web/document", { url });
+        } catch (error) {
+          // Seznam documents 404 on /web/document as "web page not found": the URL has no record in its database.
+          if (!(error instanceof GatewayError) || error.upstreamStatus !== 404) throw error;
+          return { data: null, propertyId: prop, report: { ...report("/web/document", 404), missingDataReason: "document_not_found" },
+            lifecycle: { crawledAt: null, indexed: false } };
+        }
+        const { data: result, status } = response;
         if (result === null) return { data: null, propertyId: prop, report: report("/web/document", status, null) };
         const data = upstreamShape(z.object({
           url: webUrl.optional(), isIndexed: z.boolean().optional(), isError: z.boolean().optional(),

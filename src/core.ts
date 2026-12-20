@@ -8,6 +8,7 @@ export class GatewayError extends Error {
     message: string,
     readonly retryAfter?: string,
     readonly upstreamCode?: number,
+    readonly upstreamStatus?: number,
   ) { super(message); }
 }
 
@@ -18,6 +19,7 @@ export function publicError(error: unknown) {
     body: { error: {
       code: known.code, message: known.message,
       ...(known.upstreamCode === undefined ? {} : { upstreamCode: known.upstreamCode }),
+      ...(known.upstreamStatus === undefined ? {} : { upstreamStatus: known.upstreamStatus }),
     } },
   };
 }
@@ -124,13 +126,19 @@ export function retryAfter(value: string | null): string | undefined {
   return Number.isSafeInteger(seconds) ? String(Math.max(0, seconds)) : undefined;
 }
 
+const rejections: Record<number, string> = {
+  400: "Provider rejected the request as invalid.",
+  403: "Provider denied access to the requested resource.",
+  404: "Provider has no record of the requested resource.",
+  409: "Provider reported a conflict with the resource state.",
+  422: "Provider could not process the request.",
+};
+
 export function httpFailure(status: number, provider: string, wait?: string) {
-  if (status === 429) return new GatewayError(429, provider + "_throttled", "Provider quota or rate limit reached.", wait);
-  if (status === 401) return new GatewayError(502, provider + "_auth", "Provider rejected the configured credentials.");
-  if ([400, 403, 404, 409, 422].includes(status)) {
-    return new GatewayError(status, provider + "_rejected", "Provider rejected the request.");
-  }
-  return new GatewayError(502, provider + "_upstream", "Provider returned an upstream error.", wait);
+  if (status === 429) return new GatewayError(429, provider + "_throttled", "Provider quota or rate limit reached.", wait, undefined, status);
+  if (status === 401) return new GatewayError(502, provider + "_auth", "Provider rejected the configured credentials.", undefined, undefined, status);
+  if (Object.hasOwn(rejections, status)) return new GatewayError(status, provider + "_rejected", rejections[status]!, undefined, undefined, status);
+  return new GatewayError(502, provider + "_upstream", "Provider returned an upstream error.", wait, undefined, status);
 }
 
 export async function transact(fetcher: Fetcher, url: string | URL, init: RequestInit, provider: string) {
