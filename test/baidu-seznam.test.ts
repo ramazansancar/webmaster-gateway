@@ -253,6 +253,12 @@ test("Seznam document 404 means no record and other rejections keep their provid
     code: "seznam_rejected", message: "Provider denied access to the requested resource.", upstreamStatus: 403,
   });
   assert.equal(service.catalog().find(entry => entry.provider === "seznam")?.connection, "upstream_error");
+
+  const fresh = createService(readConfig({ ...seznamEnv, CACHE_TTL_SECONDS: "0" }), async () =>
+    Response.json({ message: "fixture-seznam-detail" }, { status: 401 }));
+  await assert.rejects(fresh.run("seznam", "default", "documents", {}), (error: unknown) =>
+    error instanceof GatewayError && error.code === "seznam_auth" && error.status === 502 && error.upstreamStatus === 401);
+  assert.equal(fresh.catalog().find(entry => entry.provider === "seznam")?.connection, "upstream_error");
 });
 
 test("Seznam returns daily counts with provider date range and no implicit zeroes", async () => {
