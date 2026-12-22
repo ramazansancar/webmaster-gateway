@@ -58,17 +58,17 @@
     "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && pnpm run build"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@modelcontextprotocol/server": "2.6.0",
-    "hono": "4.13.26",
+    "hono": "5.0.5",
     "parse5": "8.1.1",
     "saxes": "6.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "22.20.7",
-    "typescript": "7.0.2"
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
   },
   "publishConfig": {
     "access": "public"
