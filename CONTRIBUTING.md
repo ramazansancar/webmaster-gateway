@@ -19,6 +19,7 @@ Every pull request must pass these, locally and in CI (Linux, Windows and macOS 
 | --- | --- |
 | `pnpm typecheck` | TypeScript in strict mode, no errors |
 | `pnpm test` | Build and the full test suite (`node --test`) |
+| `pnpm test:coverage` | The same with Node.js coverage of `dist/src`; fails below 80% branches, 90% lines or 90% functions (CI runs it on Linux with Node.js 26) |
 | `pnpm audit --audit-level low` | No known vulnerable dependency |
 
 CI also packs the npm package, installs it into an empty project and runs `e2e/smoke.mjs` against the installed `webmaster-gateway` command.

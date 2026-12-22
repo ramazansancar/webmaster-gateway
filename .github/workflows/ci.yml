@@ -43,7 +43,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm test
+
+      # one cell also measures coverage of the compiled sources and fails below
+      # 80% branches, 90% lines and 90% functions (OpenSSF Best Practices counts
+      # a test suite with at least 80% branch coverage as dynamic analysis)
+      - name: Tests
+        if: ${{ !(matrix.os == 'ubuntu-latest' && matrix.node == '26.x') }}
+        run: pnpm test
+      - name: Tests with coverage
+        if: ${{ matrix.os == 'ubuntu-latest' && matrix.node == '26.x' }}
+        run: pnpm test:coverage
 
   audit:
     name: Audit

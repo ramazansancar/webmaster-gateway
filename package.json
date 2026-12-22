@@ -55,6 +55,7 @@
     "cli": "node dist/src/cli.js",
     "mcp": "node dist/src/mcp-stdio.js",
     "test": "pnpm run build && node --test dist/test/*.test.js",
+    "test:coverage": "pnpm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/src/**\" --test-coverage-branches=80 --test-coverage-lines=90 --test-coverage-functions=90 dist/test/*.test.js",
     "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && pnpm run build"
   },
   "dependencies": {
