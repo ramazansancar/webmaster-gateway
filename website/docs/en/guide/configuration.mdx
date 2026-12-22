@@ -16,7 +16,6 @@ All settings are environment variables. The gateway loads `.env` from the workin
 | `API_TLS_CERT_FILE`, `API_TLS_KEY_FILE` | none | Native HTTPS. Both or neither. |
 | `ACCOUNTS_FILE` | none | JSON file with extra provider accounts. |
 
-Source: [`src/config.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/config.ts).
 
 ## Provider credentials
 
@@ -58,3 +57,7 @@ The full list with comments is in [`.env.example`](https://github.com/ramazansan
 | Destructive (remove, block) | `ALLOW_WRITES=true` and `ALLOW_DELETES=true` |
 
 A disabled write returns `writes_disabled` (HTTP 403). `GET /providers` shows `enabled` for every operation and account. Writes with an uncertain outcome (timeout after sending) are not retried.
+
+## Sources
+
+[Node.js `process.loadEnvFile`](https://nodejs.org/api/process.html) · [RFC 6750 Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750) · [Google service accounts](https://developers.google.com/identity/protocols/oauth2/service-account)

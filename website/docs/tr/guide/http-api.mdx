@@ -50,4 +50,8 @@ curl -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings \
 | `API_TOKEN` | `/health` dışındaki her istekte `Authorization: Bearer <token>`. |
 | `API_TLS_CERT_FILE` + `API_TLS_KEY_FILE` | Doğrudan HTTPS; veya TLS'i ters vekilde sonlandırın. |
 
-Tokensız istek HTTP 401 alır. Ayrıntı: [Dağıtım](./deployment). Kaynak: [`src/http.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/http.ts).
+Tokensız istek HTTP 401 alır. Ayrıntı: [Dağıtım](./deployment).
+
+## Kaynaklar
+
+[OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) · [RFC 9110 HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110) · [RFC 6750 Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750)

@@ -21,7 +21,7 @@ Kaynak koddan çalışırken `webmaster-gateway` yerine `pnpm cli` (yalnız JSON
 | `--account ID` | `ACCOUNTS_FILE` içindeki hesap; varsayılan `default`. |
 | `--raw` | CSV veya Markdown raporu JSON zarfı yerine düz metin yazar. |
 
-Girdi sınırı 4 MiB; `bing submit_content` için 16 MiB. Kaynak: [`src/cli.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/cli.ts), [`src/limits.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/limits.ts).
+Girdi sınırı 4 MiB; `bing submit_content` için 16 MiB.
 
 ## Aynı işlem, birden fazla sağlayıcı
 
@@ -80,3 +80,7 @@ webmaster-gateway "seo,bing" robots --input '{"url":"https://example.com/"}'
 | `1` | En az bir istek başarısız veya argümanlar geçersiz. Tüm sonuçlar yine stdout'a yazılır. |
 
 Tek bir isteğin hatası stderr'e `{"error":{"code":"...","message":"..."}}` olarak yazılır.
+
+## Kaynaklar
+
+[npm install](https://docs.npmjs.com/cli/commands/npm-install) · [npx](https://docs.npmjs.com/cli/commands/npx)

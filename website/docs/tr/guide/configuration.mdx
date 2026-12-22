@@ -16,7 +16,6 @@ Tüm ayarlar ortam değişkenidir. Gateway çalışma dizinindeki `.env` dosyas�
 | `API_TLS_CERT_FILE`, `API_TLS_KEY_FILE` | yok | Doğrudan HTTPS. İkisi birlikte verilir. |
 | `ACCOUNTS_FILE` | yok | Ek sağlayıcı hesaplarını tanımlayan JSON dosyası. |
 
-Kaynak: [`src/config.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/config.ts).
 
 ## Sağlayıcı kimlik bilgileri
 
@@ -58,3 +57,7 @@ Açıklamalı tam liste: [`.env.example`](https://github.com/ramazansancar/webma
 | Yıkıcı (kaldırma, engelleme) | `ALLOW_WRITES=true` ve `ALLOW_DELETES=true` |
 
 Kapalı bir yazma `writes_disabled` (HTTP 403) döndürür. `GET /providers` her işlem ve hesap için `enabled` değerini gösterir. Sonucu belirsiz yazmalar (gönderildikten sonra zaman aşımı) tekrarlanmaz.
+
+## Kaynaklar
+
+[Node.js `process.loadEnvFile`](https://nodejs.org/api/process.html) · [RFC 6750 Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750) · [Google service accounts](https://developers.google.com/identity/protocols/oauth2/service-account)

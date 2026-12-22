@@ -50,4 +50,8 @@ Multi-section `export` reports always stay JSON.
 | `API_TOKEN` | `Authorization: Bearer <token>` on every request except `/health`. |
 | `API_TLS_CERT_FILE` + `API_TLS_KEY_FILE` | Native HTTPS, or terminate TLS at a reverse proxy. |
 
-Requests without the token get HTTP 401. See [Deployment](./deployment). Source: [`src/http.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/http.ts).
+Requests without the token get HTTP 401. See [Deployment](./deployment).
+
+## Sources
+
+[OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) · [RFC 9110 HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110) · [RFC 6750 Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750)

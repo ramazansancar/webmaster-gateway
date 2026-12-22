@@ -1,17 +1,15 @@
 # Providers
 
-| Provider ID | Service | Reads | Writes | Credential | Page |
-| --- | --- | --- | --- | --- | --- |
-| `google` | Google Search Console | properties, Search Analytics, sitemaps, URL Inspection | sitemap submit/remove | service account or OAuth | [Google Search Console](./google/search-console) |
-| `google_indexing` | Google Indexing API | notification metadata | notify, remove | service account (owner) | [Google Indexing API](./google/indexing) |
-| `bing` | Bing Webmaster Tools | 33 | 24 | API key or OAuth | [Bing](./bing) |
-| `yandex` | Yandex Webmaster API v4 | sites, queries, index history, sitemaps, recrawl tasks | sitemaps, recrawl | OAuth token | [Yandex](./yandex) |
-| `indexnow` | IndexNow | key file check | notify | key file | [IndexNow](./indexnow) |
-| `naver` | Naver Search Advisor Crawl Request | payload check | update, delete | partner token | [Naver](./naver) |
-| `seznam` | Seznam Webmaster API | database release, site, URLs, history | recrawl | property API key | [Seznam](./seznam) |
-| `baidu` | Baidu Search Resource Platform | last quota receipt | standard and fast push | site token | [Baidu](./baidu) |
-| `seo` | Public website HTTP | URL, robots.txt, sitemap checks | none | none | [Technical SEO](./seo) |
+| Provider ID | Service | Reads | Writes | Credential | Page | Official docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| `google` | Google Search Console | properties, Search Analytics, sitemaps, URL Inspection | sitemap submit/remove | service account or OAuth | [Google Search Console](./google/search-console) | [API](https://developers.google.com/webmaster-tools) |
+| `google_indexing` | Google Indexing API | notification metadata | notify, remove | service account (owner) | [Google Indexing API](./google/indexing) | [API](https://developers.google.com/search/apis/indexing-api/v3/quickstart) |
+| `bing` | Bing Webmaster Tools | 33 | 24 | API key or OAuth | [Bing](./bing) | [API](https://learn.microsoft.com/en-us/bingwebmaster/) |
+| `yandex` | Yandex Webmaster API v4 | sites, queries, index history, sitemaps, recrawl tasks | sitemaps, recrawl | OAuth token | [Yandex](./yandex) | [API](https://yandex.ru/dev/webmaster/doc/en/concepts/getting-started) |
+| `indexnow` | IndexNow | key file check | notify | key file | [IndexNow](./indexnow) | [Protocol](https://www.indexnow.org/documentation) |
+| `naver` | Naver Search Advisor Crawl Request | payload check | update, delete | partner token | [Naver](./naver) | [API](https://searchadvisor.naver.com/guide/crawl-request-api) |
+| `seznam` | Seznam Webmaster API | database release, site, URLs, history | recrawl | property API key | [Seznam](./seznam) | [Swagger](https://reporter.seznam.cz/wm-api/swagger.json) |
+| `baidu` | Baidu Search Resource Platform | last quota receipt | standard and fast push | site token | [Baidu](./baidu) | [Guide](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2) |
+| `seo` | Public website HTTP | URL, robots.txt, sitemap checks | none | none | [Technical SEO](./seo) | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309), [Sitemaps](https://www.sitemaps.org/protocol.html) |
 
 Each provider page lists the operations generated from the gateway catalog, so names, HTTP methods and access levels match the installed version.
-
-Access requirements, quotas, prices and verification dates for these and 23 other engines are tracked in the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md).

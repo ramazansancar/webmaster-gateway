@@ -15,7 +15,6 @@ curl -fsS http://127.0.0.1:8787/health
 | Gizli dosyalar | `./secrets` → `/app/secrets` (salt okunur) | `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` hem ana makinede hem kapsayıcıda çalışır. |
 | Ağ | Docker varsayılan havuzu | Docker adres havuzunun dolduğunu bildirirse `GATEWAY_DOCKER_SUBNET` (örneğin `10.254.87.0/24`) verin. |
 
-Kaynak: [`compose.yaml`](https://github.com/ramazansancar/webmaster-gateway/blob/main/compose.yaml), [`Dockerfile`](https://github.com/ramazansancar/webmaster-gateway/blob/main/Dockerfile).
 
 ## HTTPS
 
@@ -32,3 +31,7 @@ Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. 
 | --- | --- |
 | Sağlayıcı API'leri | Her sağlayıcı için sabit HTTPS adresleri. |
 | SEO denetimleri, IndexNow anahtarı, sitemap'ler | Yalnız genel IP adresleri ve standart portlar; her yönlendirme hedefi yeniden çözülüp denetlenir (aksi halde `unsafe_target`). |
+
+## Kaynaklar
+
+[Docker Compose](https://docs.docker.com/compose/) · [Compose networks](https://docs.docker.com/reference/compose-file/networks/) · [Node.js HTTPS](https://nodejs.org/api/https.html)

@@ -21,7 +21,7 @@ From a source checkout, replace `webmaster-gateway` with `pnpm cli` (or `pnpm --
 | `--account ID` | Account from `ACCOUNTS_FILE`; default `default`. |
 | `--raw` | Print a CSV or Markdown report as plain text instead of the JSON envelope. |
 
-Input limit: 4 MiB, or 16 MiB for `bing submit_content`. Source: [`src/cli.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/cli.ts), [`src/limits.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/limits.ts).
+Input limit: 4 MiB, or 16 MiB for `bing submit_content`.
 
 ## Same operation on several providers
 
@@ -80,3 +80,7 @@ webmaster-gateway "seo,bing" robots --input '{"url":"https://example.com/"}'
 | `1` | At least one request failed, or the arguments were invalid. All results are still printed to stdout. |
 
 Errors of a single request go to stderr as `{"error":{"code":"...","message":"..."}}`.
+
+## Sources
+
+[npm install](https://docs.npmjs.com/cli/commands/npm-install) · [npx](https://docs.npmjs.com/cli/commands/npx)

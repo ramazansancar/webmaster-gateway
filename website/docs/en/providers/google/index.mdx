@@ -11,6 +11,8 @@ The gateway talks to two separate Google APIs. They use different credentials, s
 | --- | --- |
 | Credentials | Service account JSON or user OAuth; the token is cached and refreshed before expiry. |
 | Property IDs | Domain properties `sc-domain:example.com`, URL-prefix properties `https://example.com/`. |
-| Not covered | Search Console platform properties (`sc-creator-profile:`), BigQuery bulk export, PageSpeed, CrUX, GA4. See the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md#ai-reports-and-optional-extensions). |
+| Not covered | Search Console platform properties (`sc-creator-profile:`), BigQuery bulk export, PageSpeed, CrUX, GA4. |
 
-Source: [`src/providers/google/`](https://github.com/ramazansancar/webmaster-gateway/tree/main/src/providers/google).
+## Sources
+
+[Search Console API](https://developers.google.com/webmaster-tools) · [Indexing API](https://developers.google.com/search/apis/indexing-api/v3/quickstart) · [Service accounts](https://developers.google.com/identity/protocols/oauth2/service-account) · [Platform properties, 2026-12](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) · [Bulk data export](https://developers.google.com/search/blog/2023/02/bulk-data-export)

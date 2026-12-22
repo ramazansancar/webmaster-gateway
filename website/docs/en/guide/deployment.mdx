@@ -15,7 +15,6 @@ curl -fsS http://127.0.0.1:8787/health
 | Secrets | `./secrets` → `/app/secrets` (read-only) | `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` works on host and in the container. |
 | Network | Docker default pool | Set `GATEWAY_DOCKER_SUBNET` (for example `10.254.87.0/24`) if Docker reports exhausted address pools. |
 
-Source: [`compose.yaml`](https://github.com/ramazansancar/webmaster-gateway/blob/main/compose.yaml), [`Dockerfile`](https://github.com/ramazansancar/webmaster-gateway/blob/main/Dockerfile).
 
 ## HTTPS
 
@@ -32,3 +31,7 @@ Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. The step-by-step g
 | --- | --- |
 | Provider APIs | Fixed HTTPS hosts per provider. |
 | SEO checks, IndexNow key, sitemaps | Public IP addresses and standard ports only; every redirect target is resolved and checked again (`unsafe_target` otherwise). |
+
+## Sources
+
+[Docker Compose](https://docs.docker.com/compose/) · [Compose networks](https://docs.docker.com/reference/compose-file/networks/) · [Node.js HTTPS](https://nodejs.org/api/https.html)
