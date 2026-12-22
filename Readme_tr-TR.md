@@ -8,6 +8,9 @@
 [![Bundlephobia](https://img.shields.io/bundlephobia/minzip/webmaster-gateway?style=flat-square)](https://bundlephobia.com/package/webmaster-gateway)
 [![Snyk](https://snyk.io/test/npm/webmaster-gateway/badge.svg)](https://security.snyk.io/package/npm/webmaster-gateway)
 [![npmgraph](https://img.shields.io/badge/npmgraph-dependency%20graph-cb3837?style=flat-square&logo=npm)](https://npmgraph.js.org/?q=webmaster-gateway)
+[![GitHub stars](https://img.shields.io/github/stars/ramazansancar/webmaster-gateway?style=flat-square)](https://github.com/ramazansancar/webmaster-gateway/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/ramazansancar/webmaster-gateway?style=flat-square)](https://github.com/ramazansancar/webmaster-gateway/commits/main)
+[![Platforms](https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-4493F8?style=flat-square)](#npm-paketi)
 [![MCP](https://img.shields.io/badge/MCP-stdio-6e56cf?style=flat-square)](#mcp-kurulumu)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-openapi-ve-raporlar)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
@@ -283,3 +286,19 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 | `MCP bağlantısı açılmıyor` | Yapı çıktısını, mutlak `ENV_FILE` değerini ve Compose servisinin ayakta olduğunu kontrol edin. İstemci stdio için stdout'u MCP'ye ayırmalı. |
 
 `pnpm test` TypeScript'i derler ve sağlayıcı örnekleri, izinler, kota, SSRF koruması, ayrıştırıcılar, HTTP, CLI ve gerçek stdio akışıyla ilgili testleri çalıştırır. `pnpm audit --audit-level low` kilitli npm paketlerini tarar. Windows CMD'de aynı komutlar çalışır. PowerShell'de `pnpm.cmd` kullanabilirsiniz.
+
+## Katkıda bulunanlar
+
+<a href="https://github.com/ramazansancar/webmaster-gateway/graphs/contributors">
+  <img alt="Webmaster Gateway katkıda bulunanları" src="https://contrib.rocks/image?repo=ramazansancar/webmaster-gateway" />
+</a>
+
+## Yıldız geçmişi
+
+<a href="https://www.star-history.com/#ramazansancar/webmaster-gateway&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ramazansancar/webmaster-gateway&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ramazansancar/webmaster-gateway&type=Date" />
+    <img alt="ramazansancar/webmaster-gateway için GitHub yıldız geçmişi grafiği" src="https://api.star-history.com/svg?repos=ramazansancar/webmaster-gateway&type=Date" />
+  </picture>
+</a>
