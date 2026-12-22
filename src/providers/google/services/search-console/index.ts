@@ -85,7 +85,7 @@ export function google(env: Env, fetcher: Fetcher, quota: Quota): Provider {
       const daily = await analytics({ ...input, dimensions: ["date"], startRow: 0, limit: undefined }, period, input.siteUrl, page);
       const breakdowns: Record<string, unknown> = {};
       for (const [name, dimension] of dimensions) {
-        if (dimension === "date") continue;
+        if (dimension === "date" || (dimension === "query" && input.scope === "generativeAi")) continue;
         const result = await analytics({ ...input, dimensions: [dimension], limit: input.limit ?? 10 }, period, input.siteUrl, page);
         breakdowns[name] = { data: render(result, input.format), totals: result.totals, reason: result.missingDataReason };
       }

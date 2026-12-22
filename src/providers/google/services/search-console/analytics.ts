@@ -18,6 +18,7 @@ export const analyticsFields = {
   startDate: day.optional(), endDate: day.optional(), days: z.int().min(1).max(500).optional(),
   dimensions: z.array(dimension).max(8).default(["query"]),
   type: z.enum(["web", "image", "video", "news", "discover", "googleNews", "webMultimodal"]).default("web"),
+  scope: z.enum(["overall", "generativeAi"]).default("overall"),
   aggregationType: z.enum(["auto", "byPage", "byProperty", "byNewsShowcasePanel"]).default("auto"),
   dataState: z.enum(["final", "all", "hourly_all"]).default("final"),
   dimensionFilterGroups: z.array(group).max(20).optional(),
@@ -38,7 +39,14 @@ export function requireGrouping(operation: string, requested: readonly string[] 
     : operation + " uses fixed groupings. Use analytics with dimensions" + (operation === "export" ? " or exportDimensions." : "."));
 }
 export const comparisonFields = { compareStartDate: day.optional(), compareEndDate: day.optional() };
-export const exportDimensions = z.array(dimension).min(1).max(8).default(["query", "page", "date", "country", "device"]);
+export const exportDimensions = z.array(dimension).min(1).max(8).optional();
+/** Default export sections. Generative AI scope has no query breakdown, so its default omits query. */
+export const defaultExportDimensions = (scope: Analytics["scope"]): Dimension[] =>
+  scope === "generativeAi" ? ["page", "date", "country", "device"] : ["query", "page", "date", "country", "device"];
+/** Generative AI performance (scope=generativeAi) starts on this Pacific day. */
+export const generativeAiStart = "2026-05-18";
+const generativeAiTypes: readonly string[] = ["web", "webMultimodal", "discover"];
+const generativeAiExcluded: readonly string[] = ["query", "searchAppearance", "brandedClassification"];
 type Analytics = z.output<typeof analyticsSchema>;
 type Dimension = z.output<typeof dimension>;
 type Period = { startDate: string; endDate: string };
@@ -119,6 +127,13 @@ export async function analytics(input: Analytics, period: Period, site: string, 
   }
   if (unique.has("hour") && input.dataState !== "hourly_all") invalid("The hour dimension requires hourly_all.");
   const { filters, groups } = requestFilters(input);
+  const generativeAi = input.scope === "generativeAi";
+  if (generativeAi) {
+    if (!generativeAiTypes.includes(input.type)) invalid("scope generativeAi supports type web, webMultimodal or discover.");
+    const excluded = [...unique, ...filters.map(item => item.dimension)].find(item => generativeAiExcluded.includes(item));
+    if (excluded) invalid("scope generativeAi cannot group or filter by " + excluded + ". Use page, country, device, date or hour.");
+    if (period.endDate < generativeAiStart) invalid("Generative AI performance starts on " + generativeAiStart + ".");
+  }
   const branded = unique.has("brandedClassification") || filters.some(item => item.dimension === "brandedClassification");
   if (branded && filters.some(item => item.dimension === "query")) invalid("Branded classification cannot be combined with a query filter.");
   if (branded && period.endDate < "2026-02-21") invalid("Branded classification starts on 2026-02-21.");
@@ -136,6 +151,7 @@ export async function analytics(input: Analytics, period: Period, site: string, 
   const fetchRows = async (rowLimit: number) => {
     const payload = upstreamShape(response, await page({
       ...period, dimensions: input.dimensions, type: input.type, dataState: input.dataState, startRow, rowLimit,
+      ...(input.scope === "overall" ? {} : { scope: input.scope }),
       ...(input.aggregationType === "auto" ? {} : { aggregationType: input.aggregationType }),
       ...(groups.length ? { dimensionFilterGroups: groups } : {}),
     }), "google");
@@ -170,14 +186,17 @@ export async function analytics(input: Analytics, period: Period, site: string, 
     }
   }
   const missingDataReason = all.length === 0
-    ? branded ? "no_rows_returned_property_eligibility_or_query_volume" : "no_rows_returned"
+    ? generativeAi ? "no_rows_returned_no_generative_ai_impressions"
+    : branded ? "no_rows_returned_property_eligibility_or_query_volume" : "no_rows_returned"
     : truncated ? "gateway_pagination_limit"
     : input.startRow > 0 ? "offset_skips_earlier_rows"
     : metadata ? "upstream_metadata_may_mark_incomplete_data"
     : branded && period.startDate < "2026-02-21" ? "branded_classification_starts_2026_02_21"
+    : generativeAi && period.startDate < generativeAiStart ? "generative_ai_starts_2026_05_18"
+    : generativeAi ? "generative_ai_scope_has_no_position"
     : "upstream_may_omit_low_volume_rows";
   return {
-    period, dimensions: input.dimensions, type: input.type, timeZone, aggregationType: aggregation ?? null,
+    period, dimensions: input.dimensions, type: input.type, scope: input.scope, timeZone, aggregationType: aggregation ?? null,
     rows: all, totals: totals(all), truncated, nextStartRow: truncated ? startRow : null, metadata,
     missingDataReason,
   };
@@ -239,7 +258,10 @@ function renderTable(header: string[], rows: Cell[][], output: "csv" | "md") {
 
 export function render(result: Result | Awaited<ReturnType<typeof compare>>, output: Analytics["format"]) {
   if (output === "json") return result;
-  const cells = (row: Partial<Metrics> | null, delta = false) => metrics.map(metric => {
+  // Generative AI scope returns no position, so text reports drop that column.
+  const scope = "current" in result ? result.current.scope : result.scope;
+  const columns = scope === "generativeAi" ? metrics.filter(metric => metric !== "position") : metrics;
+  const cells = (row: Partial<Metrics> | null, delta = false) => columns.map(metric => {
     const value = row?.[metric];
     if (output !== "md" || typeof value !== "number") return value;
     if (metric === "ctr") return (value * 100).toFixed(2) + (delta ? " pp" : "%");
@@ -248,19 +270,19 @@ export function render(result: Result | Awaited<ReturnType<typeof compare>>, out
   const totalLabel = result.dimensions.map((_, index) => index === 0 ? "Returned rows total" : "");
   const showTotal = output === "md" && totalLabel.length > 0 && result.rows.length > 0;
   if ("current" in result) {
-    const columns = ["current", "previous", "delta"] as const;
-    const rows = result.rows.map(row => [...row.keys, ...columns.flatMap(col => cells(row[col], col === "delta"))]);
+    const periods = ["current", "previous", "delta"] as const;
+    const rows = result.rows.map(row => [...row.keys, ...periods.flatMap(col => cells(row[col], col === "delta"))]);
     if (showTotal) rows.unshift([...totalLabel, ...cells(result.current.totals), ...cells(result.previous.totals), ...cells(result.delta, true)]);
-    return renderTable([...result.dimensions, ...columns.flatMap(col => metrics.map(metric => col + " " + metric))], rows, output);
+    return renderTable([...result.dimensions, ...periods.flatMap(col => columns.map(metric => col + " " + metric))], rows, output);
   }
   const rows = result.rows.map(row => [...row.keys, ...cells(row)]);
   if (showTotal) rows.unshift([...totalLabel, ...cells(result.totals)]);
-  return renderTable([...result.dimensions, ...metrics], rows, output);
+  return renderTable([...result.dimensions, ...columns], rows, output);
 }
 
-export async function exportAnalytics(input: Analytics & { exportDimensions: Dimension[] }, current: Period, site: string, page: Page) {
+export async function exportAnalytics(input: Analytics & { exportDimensions?: Dimension[] }, current: Period, site: string, page: Page) {
   const sections = [];
-  for (const dimension of new Set(input.exportDimensions)) {
+  for (const dimension of new Set(input.exportDimensions ?? defaultExportDimensions(input.scope))) {
     const result = await analytics({ ...input, dimensions: [dimension] }, current, site, page);
     sections.push({ dimension, data: render(result, input.format), missingDataReason: result.missingDataReason,
       aggregationType: result.aggregationType, truncated: result.truncated });

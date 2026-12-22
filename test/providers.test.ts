@@ -697,3 +697,61 @@ test("Naver rejects oversized serialized payload before sending credentials", as
   const longUrls = Array.from({ length: 1000 }, (_, idx) => site + "p/" + "x".repeat(2050) + idx);
   await assert.rejects(service.run("naver", "default", "update", { urls: longUrls }), code("naver_body_limit"));
 });
+
+test("Google generative AI scope forwards scope, omits position and adapts summary and export", async () => {
+  // Constraints recorded from live searchAnalytics.query calls with scope=generativeAi on 2026-12-23.
+  const aiPeriod = { startDate: "2026-11-01", endDate: "2026-11-03" };
+  const bodies: Record<string, unknown>[] = [];
+  const service = harness(googleEnv, async (_target, init) => {
+    const body = JSON.parse(String(init?.body));
+    bodies.push(body);
+    return Response.json({ responseAggregationType: "byProperty", rows: body.dimensions[0] === "date"
+      ? [{ keys: ["2026-11-01"], clicks: 2, impressions: 200, ctr: 0.01 }] : [] });
+  });
+  const reply = await service.run("google", "default", "timeseries", { ...aiPeriod, scope: "generativeAi" });
+  assert.equal(bodies[0]!.scope, "generativeAi");
+  const data = reply.data as { scope: string; totals: { clicks: number; position: number | null } };
+  assert.equal(data.scope, "generativeAi");
+  assert.equal(data.totals.clicks, 2);
+  assert.equal(data.totals.position, null);
+  assert.equal(reply.report?.missingDataReason, "generative_ai_scope_has_no_position");
+  const table = await service.run("google", "default", "timeseries", { ...aiPeriod, scope: "generativeAi", format: "csv" });
+  assert.equal(String(table.data).split("\n")[0], '"date","clicks","impressions","ctr"');
+
+  bodies.length = 0;
+  await service.run("google", "default", "analytics", { ...aiPeriod, dimensions: ["date"] });
+  assert.equal("scope" in bodies[0]!, false);
+
+  bodies.length = 0;
+  const empty = await service.run("google", "default", "analytics", { ...aiPeriod, scope: "generativeAi", dimensions: ["page"] });
+  assert.equal(empty.report?.missingDataReason, "no_rows_returned_no_generative_ai_impressions");
+  const early = await service.run("google", "default", "timeseries", { startDate: "2026-05-10", endDate: "2026-05-20", scope: "generativeAi" });
+  assert.equal(early.report?.missingDataReason, "generative_ai_starts_2026_05_18");
+
+  bodies.length = 0;
+  await service.run("google", "default", "summary", { ...aiPeriod, scope: "generativeAi" });
+  assert.deepEqual(bodies.map(body => (body.dimensions as string[])[0]), ["date", "page", "country", "device"]);
+  bodies.length = 0;
+  await service.run("google", "default", "export", { ...aiPeriod, scope: "generativeAi" });
+  assert.deepEqual(bodies.map(body => (body.dimensions as string[])[0]), ["page", "date", "country", "device"]);
+  bodies.length = 0;
+  await service.run("google", "default", "export", aiPeriod);
+  assert.deepEqual(bodies.map(body => (body.dimensions as string[])[0]), ["query", "page", "date", "country", "device"]);
+});
+
+test("Google generative AI scope rejects unsupported types, dimensions, filters and dates before any request", async () => {
+  const service = harness(googleEnv);
+  const aiPeriod = { startDate: "2026-11-01", endDate: "2026-11-03", scope: "generativeAi" };
+  const invalid = (message: RegExp) => (error: unknown) =>
+    error instanceof GatewayError && error.code === "invalid_analytics" && message.test(error.message);
+  for (const type of ["image", "video", "news", "googleNews"]) {
+    await assert.rejects(service.run("google", "default", "analytics", { ...aiPeriod, type, dimensions: ["date"] }), invalid(/web, webMultimodal or discover/));
+  }
+  await assert.rejects(service.run("google", "default", "queries", aiPeriod), invalid(/cannot group or filter by query/));
+  await assert.rejects(service.run("google", "default", "analytics", { ...aiPeriod, dimensions: ["searchAppearance"] }), invalid(/by searchAppearance/));
+  await assert.rejects(service.run("google", "default", "analytics", { ...aiPeriod, dimensions: ["brandedClassification"] }), invalid(/by brandedClassification/));
+  await assert.rejects(service.run("google", "default", "timeseries", { ...aiPeriod, filter: ["query:contains:cards"] }), invalid(/by query/));
+  await assert.rejects(service.run("google", "default", "export", { ...aiPeriod, exportDimensions: ["query"] }), invalid(/by query/));
+  await assert.rejects(service.run("google", "default", "timeseries", { ...aiPeriod, startDate: "2026-05-01", endDate: "2026-05-17" }), invalid(/starts on 2026-05-18/));
+  await assert.rejects(service.run("google", "default", "analytics", { ...validPeriod, scope: "aiMode" }));
+});
