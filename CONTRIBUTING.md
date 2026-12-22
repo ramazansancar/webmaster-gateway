@@ -29,6 +29,7 @@ CI also packs the npm package, installs it into an empty project and runs `e2e/s
 - A bug fix comes with a test that fails without the fix.
 - A new operation, option or provider comes with tests for valid input, rejected input and the provider's error responses.
 - Tests never call a provider: they use the fetcher fixtures in `test/`. Live checks with real accounts are done by hand and recorded in the provider matrix.
+- Code that handles untrusted data (report escaping, request handling, URL and address checks, provider messages) also has property-based tests with [fast-check](https://fast-check.dev/) in `test/properties.test.ts`. A failure prints the smallest counterexample and the seed to replay it.
 
 ## Commits and pull requests
 
