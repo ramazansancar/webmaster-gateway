@@ -1,3 +1,5 @@
+# webmaster-gateway
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/ramazansancar/webmaster-gateway/main/docs/assets/hero.tr.svg" alt="Webmaster Gateway: yapay zekâ ajanları, CLI ve uygulamalar Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam, Baidu ve teknik SEO denetimlerine kendi sunucunuzdaki tek bir geçitten ulaşır" width="100%">
 </p>

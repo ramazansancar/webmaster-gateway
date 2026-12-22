@@ -1,3 +1,5 @@
+# webmaster-gateway
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/ramazansancar/webmaster-gateway/main/docs/assets/hero.svg" alt="Webmaster Gateway: AI agents, the CLI and apps reach Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam, Baidu and technical SEO checks through one self-hosted gateway" width="100%">
 </p>
