@@ -14,7 +14,7 @@ import { yandex } from "./providers/yandex/index.js";
 import { seznam } from "./providers/seznam/index.js";
 import { baidu } from "./providers/baidu/index.js";
 
-export const version = "0.2.0";
+export const version = "0.3.0";
 export function createService(config: Config = readConfig(), fetcher: Fetcher = fetch, publicFetch: PublicFetch = createPublicFetch()) {
   const quota = new Quota();
   const entries = config.accounts.map(({ id, provider, prefix }) => {
