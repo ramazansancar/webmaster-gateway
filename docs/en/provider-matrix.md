@@ -126,4 +126,6 @@ On 2026-12-20, after panel verification, `site`, `documents`, `index_history` an
 
 On 2026-12-06, 12 of the 13 newly ported Bing reads succeeded on a verified property. `crawl_settings` succeeded via REST, the compiled CLI and stdio MCP. The property returned no fetch record for `fetched_url_details`. That read and the 20 newly ported writes were verified with fixtures. No live submission or deletion was made.
 
+On 2026-12-23, Bing `keyword`, `related_keywords` and `keyword_stats` returned HTTP 200 with populated data via stdio MCP. `fetched_urls` returned an empty list, so `fetched_url_details` still awaits a fetch record.
+
 On 2026-12-06, the local reference accounts successfully returned properties, Search Analytics, sitemaps and URL Inspection data from Google Search Console, and sites, query statistics and daily/monthly URL quotas from Bing. The verification log omits provider responses and account details. Yandex, IndexNow, Google Indexing API and Naver were verified with sample responses. Seznam's official Swagger document and keyless HTTPS route were verified. Baidu's official guide confirmed the API contract. A keyless probe received an HTTP response and found a certificate hostname mismatch over HTTPS. An authenticated live Baidu submission still requires site credentials and explicit approval.

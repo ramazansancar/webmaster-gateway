@@ -126,4 +126,6 @@ Wayback Availability ucu 2026-12-06 tarihinde anahtarsız, salt okunur bir istek
 
 2026-12-06 tarihinde taşınan 13 Bing okuma işleminin 12’si doğrulanmış bir mülkte başarılı oldu. `crawl_settings` REST, derlenmiş CLI ve stdio MCP üzerinden çalıştı. Mülk, `fetched_url_details` için kullanılabilecek bir tarama kaydı döndürmedi. Bu okuma ve taşınan 20 yazma işlemi örnek yanıtlarla doğrulandı. Canlı gönderim veya silme yapılmadı.
 
+2026-12-23 tarihinde Bing `keyword`, `related_keywords` ve `keyword_stats` stdio MCP üzerinden HTTP 200 ve dolu veri döndürdü. `fetched_urls` boş liste döndürdüğü için `fetched_url_details` hâlâ bir tarama kaydı bekliyor.
+
 2026-12-06 tarihinde yerel referans hesapları kullanılarak Google Search Console'da mülk listesi, Search Analytics, sitemap ve URL Inspection ile Bing'de site listesi, sorgu istatistikleri ve günlük/aylık URL kotası başarıyla okundu. Sağlayıcı yanıtları ve hesap bilgileri doğrulama kaydına alınmadı. Yandex, IndexNow, Google Indexing API ve Naver örnek yanıtlarla doğrulandı. Seznam'ın resmî Swagger belgesi ve anahtarsız HTTPS yolu doğrulandı. Baidu sözleşmesi resmî kılavuzdan doğrulandı, anahtarsız taşıma denemesi HTTP yanıtı ve HTTPS sertifika adı uyuşmazlığı gösterdi. Baidu’da kimlik doğrulamalı canlı gönderim için mülk anahtarı ve açık yazma onayı gerekiyor.
