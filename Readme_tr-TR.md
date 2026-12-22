@@ -102,6 +102,20 @@ docker compose exec -T gateway node dist/src/cli.js providers
 
 Compose, ana makinede `127.0.0.1:8787` adresine yayın yapar. Ana makine portunu `GATEWAY_HTTP_PORT` ile değiştirebilirsiniz. Compose'un oluşturduğu özel dağıtım ağına sadece güvendiğiniz container'ları bağlayın. Google JSON, sertifika ve hesap eşleme dosyalarını `secrets/` altına koyun. Compose bu klasörü `/app/secrets` altında salt okunur bağlar. `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` hem yerel hem container çalışma dizininde çalışır. Linux'ta dosya izinlerini container'daki `node` kullanıcısının okuyabileceği şekilde düzenleyin.
 
+### Hazır imaj
+
+`main` dalına her push `ghcr.io/ramazansancar/webmaster-gateway:edge` imajını, her `v*` etiketi sürüm etiketlerini ve `latest` imajını `linux/amd64` ve `linux/arm64` için yayımlar.
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -e HOST=0.0.0.0 -e COMPOSE_LOOPBACK_ONLY=true \
+  --env-file .env -v "$PWD/secrets:/app/secrets:ro" \
+  --read-only --cap-drop ALL \
+  ghcr.io/ramazansancar/webmaster-gateway:latest
+```
+
+`COMPOSE_LOOPBACK_ONLY=true`, ana makine portu `127.0.0.1` üzerinde kaldığı sürece kapsayıcının `API_TOKEN` olmadan `0.0.0.0` adresinde dinlemesine izin verir. CLI veya MCP için aynı imajda `-i` ile `node dist/src/cli.js <argümanlar>` veya `node dist/src/cli.js mcp` çalıştırın.
+
 ### HTTPS dağıtımı
 
 Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](docs/tr-TR/https-deployment.md) izleyin. Rehberde Baidu ve Seznam için ayrı bağlantı adımları bulunur.

@@ -16,6 +16,36 @@ curl -fsS http://127.0.0.1:8787/health
 | Ağ | Docker varsayılan havuzu | Docker adres havuzunun dolduğunu bildirirse `GATEWAY_DOCKER_SUBNET` (örneğin `10.254.87.0/24`) verin. |
 
 
+## Hazır imaj
+
+| Etiket | Yayımlandığı an |
+| --- | --- |
+| `edge` | `main` dalına her push |
+| `0.2.0`, `0.2`, `latest` | `v0.2.0` etiketi (1.0'dan itibaren ana sürüm de) |
+| `sha-<kısa>` | her derleme |
+
+Platformlar: `linux/amd64`, `linux/arm64`. Temel imaj `node:26-trixie-slim`, `node` kullanıcısıyla çalışır. Her imajda SBOM ve derleme kökeni (provenance) onayı bulunur.
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -e HOST=0.0.0.0 -e COMPOSE_LOOPBACK_ONLY=true \
+  --env-file .env -v "$PWD/secrets:/app/secrets:ro" \
+  --read-only --cap-drop ALL \
+  ghcr.io/ramazansancar/webmaster-gateway:latest
+```
+
+| Ayar | Neden |
+| --- | --- |
+| `-p 127.0.0.1:8787:8787` | Yalnız loopback üzerinde yayın. |
+| `HOST=0.0.0.0`, `COMPOSE_LOOPBACK_ONLY=true` | Kapsayıcı `API_TOKEN` olmadan tüm arayüzlerde dinler; yalnız loopback port eşlemesiyle güvenlidir. Aksi halde `API_TOKEN` ve `ALLOWED_HOSTS` verin. |
+| `-v ./secrets:/app/secrets:ro` | Kimlik bilgisi dosyaları, salt okunur. |
+
+İmajdan MCP:
+
+```json
+{ "command": "docker", "args": ["run", "-i", "--rm", "--env-file", "/yol/.env", "ghcr.io/ramazansancar/webmaster-gateway:latest", "node", "dist/src/cli.js", "mcp"] }
+```
+
 ## HTTPS
 
 | Seçenek | Nasıl |
@@ -37,3 +67,5 @@ Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. 
 - [Docker Compose](https://docs.docker.com/compose/)
 - [Compose networks](https://docs.docker.com/reference/compose-file/networks/)
 - [Node.js HTTPS](https://nodejs.org/api/https.html)
+- [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+- [Docker build attestations](https://docs.docker.com/build/metadata/attestations/)

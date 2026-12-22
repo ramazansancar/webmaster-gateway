@@ -16,6 +16,36 @@ curl -fsS http://127.0.0.1:8787/health
 | Network | Docker default pool | Set `GATEWAY_DOCKER_SUBNET` (for example `10.254.87.0/24`) if Docker reports exhausted address pools. |
 
 
+## Prebuilt image
+
+| Tag | Published when |
+| --- | --- |
+| `edge` | every push to `main` |
+| `0.2.0`, `0.2`, `latest` | a `v0.2.0` tag (from 1.0, also the major version) |
+| `sha-<short>` | every build |
+
+Platforms: `linux/amd64`, `linux/arm64`. Base image: `node:26-trixie-slim`, runs as the `node` user. Each image has an SBOM and a build provenance attestation.
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -e HOST=0.0.0.0 -e COMPOSE_LOOPBACK_ONLY=true \
+  --env-file .env -v "$PWD/secrets:/app/secrets:ro" \
+  --read-only --cap-drop ALL \
+  ghcr.io/ramazansancar/webmaster-gateway:latest
+```
+
+| Setting | Why |
+| --- | --- |
+| `-p 127.0.0.1:8787:8787` | Publishes on loopback only. |
+| `HOST=0.0.0.0`, `COMPOSE_LOOPBACK_ONLY=true` | The container listens on all interfaces without `API_TOKEN`; only safe with the loopback port mapping. Otherwise set `API_TOKEN` and `ALLOWED_HOSTS`. |
+| `-v ./secrets:/app/secrets:ro` | Credential files, read-only. |
+
+MCP from the image:
+
+```json
+{ "command": "docker", "args": ["run", "-i", "--rm", "--env-file", "/path/.env", "ghcr.io/ramazansancar/webmaster-gateway:latest", "node", "dist/src/cli.js", "mcp"] }
+```
+
 ## HTTPS
 
 | Option | How |
@@ -37,3 +67,5 @@ Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. The step-by-step g
 - [Docker Compose](https://docs.docker.com/compose/)
 - [Compose networks](https://docs.docker.com/reference/compose-file/networks/)
 - [Node.js HTTPS](https://nodejs.org/api/https.html)
+- [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+- [Docker build attestations](https://docs.docker.com/build/metadata/attestations/)

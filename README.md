@@ -102,6 +102,20 @@ docker compose exec -T gateway node dist/src/cli.js providers
 
 Compose publishes `127.0.0.1:8787` on the host. Set `GATEWAY_HTTP_PORT` to change the host port. Store Google credentials, TLS files and account definitions under `secrets/`. Compose mounts that directory read-only at `/app/secrets`, so `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` works in both environments. On Linux, grant the container's `node` user read access to the files it needs and keep the Compose network dedicated to trusted containers.
 
+### Prebuilt image
+
+Every push to `main` publishes `ghcr.io/ramazansancar/webmaster-gateway:edge`, and every `v*` tag publishes the version tags and `latest`, for `linux/amd64` and `linux/arm64`.
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -e HOST=0.0.0.0 -e COMPOSE_LOOPBACK_ONLY=true \
+  --env-file .env -v "$PWD/secrets:/app/secrets:ro" \
+  --read-only --cap-drop ALL \
+  ghcr.io/ramazansancar/webmaster-gateway:latest
+```
+
+`COMPOSE_LOOPBACK_ONLY=true` lets the container listen on `0.0.0.0` without `API_TOKEN` only while the host port stays on `127.0.0.1`. For CLI or MCP, run `node dist/src/cli.js <args>` or `node dist/src/cli.js mcp` in the same image with `-i`.
+
 ### HTTPS deployment
 
 Use the [HTTPS deployment guide](docs/en/https-deployment.md) for a reverse proxy or native Node TLS, with provider-specific setup for Baidu and Seznam.
