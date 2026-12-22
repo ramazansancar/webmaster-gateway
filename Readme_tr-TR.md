@@ -1,5 +1,14 @@
 # Webmaster Gateway
 
+[![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
+[![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
+[![Node.js](https://img.shields.io/node/v/webmaster-gateway?style=flat-square)](https://nodejs.org/)
+[![License](https://img.shields.io/npm/l/webmaster-gateway?style=flat-square)](./LICENSE)
+[![Socket](https://socket.dev/api/badge/npm/package/webmaster-gateway)](https://socket.dev/npm/package/webmaster-gateway)
+[![MCP](https://img.shields.io/badge/MCP-stdio-6e56cf?style=flat-square)](#mcp-kurulumu)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-openapi-ve-raporlar)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
+
 [Belge dizini](docs/Readme.md) · [English](README.md)
 
 Kendi siteleriniz için aynı servis üzerinden Webmaster API erişimi. Google Search Console, Bing, Yandex, IndexNow ve onaylı Naver iş ortağı işlemleri TypeScript, Hono, REST, OpenAPI, CLI ve stdio MCP ile sunulur. Google Indexing API ayrı ve kapalı başlar. Teknik SEO kontrolleri sağlayıcı kimliği gerektirmez. Lisans MIT.

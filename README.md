@@ -1,5 +1,14 @@
 # Webmaster Gateway
 
+[![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
+[![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
+[![Node.js](https://img.shields.io/node/v/webmaster-gateway?style=flat-square)](https://nodejs.org/)
+[![License](https://img.shields.io/npm/l/webmaster-gateway?style=flat-square)](./LICENSE)
+[![Socket](https://socket.dev/api/badge/npm/package/webmaster-gateway)](https://socket.dev/npm/package/webmaster-gateway)
+[![MCP](https://img.shields.io/badge/MCP-stdio-6e56cf?style=flat-square)](#mcp)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-and-reports)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
+
 [Documentation index](docs/Readme.md) · [Türkçe](Readme_tr-TR.md)
 
 Manage your own sites across search engines from a self-hosted API. Webmaster Gateway exposes the same operations through REST, OpenAPI, a CLI and a stdio MCP server. It ships with Docker Compose and uses TypeScript, Hono and pnpm.
