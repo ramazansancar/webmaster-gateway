@@ -1,0 +1,29 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "section-header",
+    "label": "Search engines"
+  },
+  {
+    "type": "dir",
+    "name": "google",
+    "label": "Google",
+    "collapsible": true,
+    "collapsed": false
+  },
+  "bing",
+  "yandex",
+  "naver",
+  "seznam",
+  "baidu",
+  {
+    "type": "section-header",
+    "label": "Protocols and checks"
+  },
+  "indexnow",
+  "seo"
+]

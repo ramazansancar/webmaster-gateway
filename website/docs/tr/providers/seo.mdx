@@ -1,0 +1,73 @@
+# Teknik SEO
+
+Genel sayfaları HTTP(S) üzerinden denetler. Kimlik bilgisi gerekmez.
+
+## İşlemler
+
+{/* operations:seo:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`url_check`](#url_check) | `seo_url_check` | `POST` | okuma | Check HTTP, canonical, robots noindex and hreflang |
+| [`robots`](#robots) | `seo_robots` | `POST` | okuma | Read robots.txt and sitemap directives |
+| [`sitemap`](#sitemap) | `seo_sitemap` | `POST` | okuma | Read XML sitemaps and follow same-origin sitemap indexes |
+{/* operations:seo:end */}
+
+| İşlem | Raporladığı |
+| --- | --- |
+| `url_check` | HTTP durumu, izlenen yönlendirmeler, son URL, `canonical`, `hreflang`, robots meta, `X-Robots-Tag`, noindex. |
+| `robots` | `robots.txt` durumu, kurallar, kullanıcı aracısına göre gruplanmış kurallar, sitemap satırları. |
+| `sitemap` | XML sitemap URL'leri; aynı kökenli sitemap dizinlerini izler. |
+
+Hedefler standart portlarda genel IP adreslerine çözülmelidir. Her yönlendirme hedefi yeniden denetlenir; özel veya loopback adres `unsafe_target` döndürür.
+
+## Örnek
+
+```sh
+webmaster-gateway seo robots --input '{"url":"https://example.com/"}'
+```
+
+```json
+{
+  "provider": "seo",
+  "operation": "robots",
+  "data": { "url": "https://example.com/robots.txt", "status": 404, "rules": [], "groups": [], "sitemaps": [] }
+}
+```
+
+Gerçek yanıt, 2026-12-23 (example.com'da robots.txt yok).
+
+## Parametreler
+
+{/* parameters:seo:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `url_check`
+
+`POST /v1/seo/{account}/url_check` · okuma · sağlayıcı izni: `public HTTP read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `url` | `string` | evet |  |
+
+### `robots`
+
+`POST /v1/seo/{account}/robots` · okuma · sağlayıcı izni: `public HTTP read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `url` | `string` | evet |  |
+
+### `sitemap`
+
+`POST /v1/seo/{account}/sitemap` · okuma · sağlayıcı izni: `public HTTP read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `url` | `string` | evet |  |
+| `maxDocuments` | `integer 1–30` | hayır | `10` |
+| `limit` | `integer 1–50000` | hayır | `1000` |
+{/* parameters:seo:end */}
+
+## Kaynaklar
+
+[RFC 9309 Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309) · [Sitemaps protokolü](https://www.sitemaps.org/protocol.html) · [Google: kanonik URL'ler](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) · [Google: hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)

@@ -1,0 +1,7 @@
+{
+  "$comment": "Restarts the dev server when the config, the page generator, the UI text or the compiled gateway changes. Page edits under docs/ reload through rspress itself.",
+  "watch": ["rspress.config.ts", "i18n.json", "scripts", "../dist/src", "../docs/assets"],
+  "ext": "ts,mjs,js,json,svg",
+  "exec": "node scripts/catalog.mjs && rspress dev",
+  "delay": 500
+}

@@ -1,0 +1,53 @@
+# HTTP API
+
+Sunucuyu `webmaster-gateway serve` (kaynaktan `pnpm start`) ile başlatın. Varsayılan adres `127.0.0.1:8787`.
+
+## Uç noktalar
+
+| Yöntem | Yol | Döndürdüğü |
+| --- | --- | --- |
+| `GET` | `/health` | `{"status":"ok"}` |
+| `GET` | `/providers` | Sağlayıcılar, hesaplar, bağlantı durumu ve her işlem için `enabled`, `write`, `destructive`. |
+| `GET` | `/limits` | Toplu gönderim ve içerik boyutu sınırları, kota yolları. |
+| `GET` | `/openapi.json` | İşlem şemalarından üretilen OpenAPI 3.1 belgesi. |
+| `GET`/`POST`/`DELETE` | `/v1/{provider}/{account}/{operation}` | Bir işlemi çalıştırır. Her işlemin yöntemi sağlayıcı sayfalarında. |
+
+## Girdi gönderme
+
+| Yöntem | Girdi |
+| --- | --- |
+| `GET` | Sorgu alanları (`?siteUrl=...`) veya JSON içeren tek bir `input` parametresi. |
+| `POST`, `DELETE` | `application/json` gövde, 4 MiB (`bing/submit_content` için 16 MiB). |
+
+Analitik ve SEO denetimleri gibi yapılandırılmış okumalar `POST` kullanır; yazma kapalıyken de çalışır.
+
+```sh
+curl -fsS http://127.0.0.1:8787/v1/google/default/analytics \
+  -H 'Content-Type: application/json' \
+  --data '{"siteUrl":"sc-domain:example.com","days":28,"dimensions":["query","device"],"limit":100}'
+```
+
+```sh
+curl -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings \
+  --data-urlencode 'siteUrl=https://example.com/'
+```
+
+## Metin raporları
+
+| İstek | Yanıt |
+| --- | --- |
+| Gövdede `"format":"csv"` veya `"md"` | Tablo `data` içinde, JSON zarfıyla. |
+| Ayrıca `Accept: text/csv` veya `Accept: text/markdown` | Doğrudan tablo; kaynak, dönem, saat dilimi ve eksik veri nedeni `X-Report-*` başlıklarında. |
+
+Çok bölümlü `export` raporları JSON kalır.
+
+## Uzak erişim
+
+| Ayar | Gerektiği durum |
+| --- | --- |
+| `HOST` | Loopback dışı adreste dinlemek. |
+| `ALLOWED_HOSTS` | Kendi alan adınıza gelen istekleri kabul etmek (`Host` denetimi). |
+| `API_TOKEN` | `/health` dışındaki her istekte `Authorization: Bearer <token>`. |
+| `API_TLS_CERT_FILE` + `API_TLS_KEY_FILE` | Doğrudan HTTPS; veya TLS'i ters vekilde sonlandırın. |
+
+Tokensız istek HTTP 401 alır. Ayrıntı: [Dağıtım](./deployment). Kaynak: [`src/http.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/http.ts).

@@ -1,0 +1,53 @@
+# HTTP API
+
+Start the server with `webmaster-gateway serve` (or `pnpm start` from source). It listens on `127.0.0.1:8787` by default.
+
+## Endpoints
+
+| Method | Path | Returns |
+| --- | --- | --- |
+| `GET` | `/health` | `{"status":"ok"}` |
+| `GET` | `/providers` | Providers, accounts, connection state and every operation with `enabled`, `write`, `destructive`. |
+| `GET` | `/limits` | Batch and content size limits and the quota routes. |
+| `GET` | `/openapi.json` | OpenAPI 3.1 document generated from the operation schemas. |
+| `GET`/`POST`/`DELETE` | `/v1/{provider}/{account}/{operation}` | Runs one operation. The method is listed per operation on the provider pages. |
+
+## Sending input
+
+| Method | Input |
+| --- | --- |
+| `GET` | Query fields (`?siteUrl=...`) or one `input` query parameter holding JSON. |
+| `POST`, `DELETE` | `application/json` body, 4 MiB (16 MiB for `bing/submit_content`). |
+
+Structured reads such as analytics and SEO checks use `POST`; they remain available when writes are disabled.
+
+```sh
+curl -fsS http://127.0.0.1:8787/v1/google/default/analytics \
+  -H 'Content-Type: application/json' \
+  --data '{"siteUrl":"sc-domain:example.com","days":28,"dimensions":["query","device"],"limit":100}'
+```
+
+```sh
+curl -fsS -G http://127.0.0.1:8787/v1/bing/default/crawl_settings \
+  --data-urlencode 'siteUrl=https://example.com/'
+```
+
+## Text reports
+
+| Request | Response |
+| --- | --- |
+| `"format":"csv"` or `"md"` in the body | JSON envelope with the table in `data`. |
+| plus `Accept: text/csv` or `Accept: text/markdown` | The table itself, with `X-Report-*` headers carrying source, period, time zone and missing-data reason. |
+
+Multi-section `export` reports always stay JSON.
+
+## Remote access
+
+| Setting | Needed for |
+| --- | --- |
+| `HOST` | Listening on a non-loopback address. |
+| `ALLOWED_HOSTS` | Accepting requests for your host name (`Host` header check). |
+| `API_TOKEN` | `Authorization: Bearer <token>` on every request except `/health`. |
+| `API_TLS_CERT_FILE` + `API_TLS_KEY_FILE` | Native HTTPS, or terminate TLS at a reverse proxy. |
+
+Requests without the token get HTTP 401. See [Deployment](./deployment). Source: [`src/http.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/http.ts).

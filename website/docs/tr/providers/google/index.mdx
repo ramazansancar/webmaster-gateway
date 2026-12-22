@@ -1,0 +1,16 @@
+# Google
+
+Gateway iki ayrı Google API'si ile konuşur. Kimlik bilgileri, kapsamları ve kotaları farklı olduğu için her birinin kendi sağlayıcı kimliği ve sayfası vardır.
+
+| Servis | Sağlayıcı kimliği | İşlemler | Kapsam | Başlangıç | Sayfa |
+| --- | --- | --- | --- | --- | --- |
+| Search Console API | `google` | 17: mülkler, Search Analytics, sitemap, URL Inspection | `webmasters.readonly`, sitemap yazması için `webmasters` | açık | [Search Console](./search-console) |
+| Indexing API | `google_indexing` | 3: bildirim geçmişi, bildirim, kaldırma | `indexing` | kapalı | [Indexing API](./indexing) |
+
+| Ortak | Ayrıntı |
+| --- | --- |
+| Kimlik bilgisi | Servis hesabı JSON'u veya kullanıcı OAuth'u; token önbellekte tutulur ve süresi dolmadan yenilenir. |
+| Mülk kimlikleri | Alan mülkü `sc-domain:example.com`, URL öneki mülkü `https://example.com/`. |
+| Kapsam dışı | Search Console platform mülkleri (`sc-creator-profile:`), BigQuery toplu dışa aktarma, PageSpeed, CrUX, GA4. Bkz. [sağlayıcı matrisi](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/provider-matrix.md). |
+
+Kaynak: [`src/providers/google/`](https://github.com/ramazansancar/webmaster-gateway/tree/main/src/providers/google).

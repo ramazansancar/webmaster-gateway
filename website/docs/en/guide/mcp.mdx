@@ -1,0 +1,65 @@
+# MCP
+
+`webmaster-gateway mcp` starts an MCP server on stdio. It uses the official [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server) v2 SDK and negotiates protocol versions 2024-10-07 to 2025-11-25.
+
+## Client configuration
+
+| Setup | `command` | `args` |
+| --- | --- | --- |
+| npx (no install) | `npx` | `["-y", "webmaster-gateway", "mcp"]` |
+| Global install | `webmaster-gateway` | `["mcp"]` |
+| Source checkout | `node` | `["/path/to/webmaster-gateway/dist/src/mcp-stdio.js"]` |
+| Docker Compose | `docker` | `["compose", "--project-directory", "/path/to/webmaster-gateway", "exec", "-T", "gateway", "node", "dist/src/mcp-stdio.js"]` |
+
+```json
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "npx",
+      "args": ["-y", "webmaster-gateway", "mcp"],
+      "env": { "ENV_FILE": "/home/user/webmaster/.env" }
+    }
+  }
+}
+```
+
+On Windows, clients that start processes without a shell need `"command": "cmd"` and `"args": ["/c", "npx", "-y", "webmaster-gateway", "mcp"]`. Examples: [`examples/mcp/`](https://github.com/ramazansancar/webmaster-gateway/blob/main/examples/mcp).
+
+## Tools
+
+| Tool | Source |
+| --- | --- |
+| `providers` | Catalog and connection state, no arguments. |
+| `<provider>_<operation>` | One tool per enabled operation, for example `google_queries`, `bing_url_info`, `seznam_document`. |
+
+Write tools appear only when the matching `ALLOW_WRITES` / `ALLOW_DELETES` setting is on. Each tool carries `readOnlyHint` and `destructiveHint` annotations. The tool input is the same JSON as in the CLI and HTTP, plus an optional `account`.
+
+Results contain the envelope twice: as JSON text in `content` and as `structuredContent`. Errors return `isError: true` with `{"error":{"code","message"}}`. Bing `sites` and `site_roles` omit ownership verification codes in MCP results.
+
+## Example
+
+Tool call:
+
+```json
+{ "name": "google_timeseries", "arguments": { "siteUrl": "sc-domain:example.com", "days": 5, "scope": "generativeAi", "format": "md" } }
+```
+
+Result `data` (values replaced):
+
+```text
+| date | clicks | impressions | ctr |
+| --- | --- | --- | --- |
+| Returned rows total | 86 | 10058 | 0.86% |
+| 2026-12-15 | 27 | 2301 | 1.17% |
+| 2026-12-16 | 8 | 1645 | 0.49% |
+```
+
+`report.missingDataReason` is `generative_ai_scope_has_no_position`, because Google returns no position for that scope.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Server exits at start | Run the same command in a terminal; configuration errors print as JSON on stderr. |
+| No provider tools | `ENV_FILE` path, and `providers` tool output for `state`. |
+| Write tool missing | `ALLOW_WRITES` / `ALLOW_DELETES` in the loaded `.env`. |

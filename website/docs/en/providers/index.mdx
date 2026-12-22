@@ -1,0 +1,17 @@
+# Providers
+
+| Provider ID | Service | Reads | Writes | Credential | Page |
+| --- | --- | --- | --- | --- | --- |
+| `google` | Google Search Console | properties, Search Analytics, sitemaps, URL Inspection | sitemap submit/remove | service account or OAuth | [Google Search Console](./google/search-console) |
+| `google_indexing` | Google Indexing API | notification metadata | notify, remove | service account (owner) | [Google Indexing API](./google/indexing) |
+| `bing` | Bing Webmaster Tools | 33 | 24 | API key or OAuth | [Bing](./bing) |
+| `yandex` | Yandex Webmaster API v4 | sites, queries, index history, sitemaps, recrawl tasks | sitemaps, recrawl | OAuth token | [Yandex](./yandex) |
+| `indexnow` | IndexNow | key file check | notify | key file | [IndexNow](./indexnow) |
+| `naver` | Naver Search Advisor Crawl Request | payload check | update, delete | partner token | [Naver](./naver) |
+| `seznam` | Seznam Webmaster API | database release, site, URLs, history | recrawl | property API key | [Seznam](./seznam) |
+| `baidu` | Baidu Search Resource Platform | last quota receipt | standard and fast push | site token | [Baidu](./baidu) |
+| `seo` | Public website HTTP | URL, robots.txt, sitemap checks | none | none | [Technical SEO](./seo) |
+
+Each provider page lists the operations generated from the gateway catalog, so names, HTTP methods and access levels match the installed version.
+
+Access requirements, quotas, prices and verification dates for these and 23 other engines are tracked in the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md).

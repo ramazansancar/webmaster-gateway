@@ -1,0 +1,82 @@
+# CLI
+
+```text
+webmaster-gateway serve      Start the HTTP API
+webmaster-gateway mcp        Start the stdio MCP server
+webmaster-gateway providers
+webmaster-gateway <provider> <operation> [--account ID] [--input JSON | --file PATH] [--raw]
+webmaster-gateway <provider,provider,...> <operation> [--account ID] [--input JSON | --file PATH]
+webmaster-gateway batch (--input JSON | --file PATH)
+Use --file - to read JSON from stdin.
+```
+
+Kaynak koddan çalışırken `webmaster-gateway` yerine `pnpm cli` (yalnız JSON çıktı için `pnpm --silent cli`) kullanın.
+
+## Seçenekler
+
+| Seçenek | Anlamı |
+| --- | --- |
+| `--input JSON` | İşlem girdisi, satır içinde. |
+| `--file PATH` | Girdi JSON'unu dosyadan okur; `-` stdin'den okur. |
+| `--account ID` | `ACCOUNTS_FILE` içindeki hesap; varsayılan `default`. |
+| `--raw` | CSV veya Markdown raporu JSON zarfı yerine düz metin yazar. |
+
+Girdi sınırı 4 MiB; `bing submit_content` için 16 MiB. Kaynak: [`src/cli.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/cli.ts), [`src/limits.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/limits.ts).
+
+## Aynı işlem, birden fazla sağlayıcı
+
+```sh
+webmaster-gateway "google,bing,yandex" sites
+```
+
+## Tek çalıştırmada farklı istekler
+
+`requests.json`:
+
+```json
+[
+  { "provider": "google", "operation": "sites" },
+  { "provider": "bing", "account": "agency", "operation": "backlink_counts",
+    "input": { "siteUrl": "https://example.com/", "page": 0 } },
+  { "provider": "seo", "operation": "robots", "input": { "url": "https://example.com/" } }
+]
+```
+
+```sh
+webmaster-gateway batch --file requests.json
+```
+
+İstekler paralel çalışır. `results` girdi sırasını korur; her kayıtta `ok` ve `status` vardır.
+
+Bir kaydı hatalı örnek (gerçek çıktı, 2026-12-23; `bing` sağlayıcısında `robots` işlemi yok):
+
+```sh
+webmaster-gateway "seo,bing" robots --input '{"url":"https://example.com/"}'
+```
+
+```json
+{
+  "results": [
+    {
+      "ok": true, "status": 200,
+      "provider": "seo", "account": "default", "source": "Public website HTTP",
+      "operation": "robots", "cache": "MISS",
+      "data": { "url": "https://example.com/robots.txt", "status": 404, "rules": [], "groups": [], "sitemaps": [] }
+    },
+    {
+      "provider": "bing", "account": "default", "operation": "robots",
+      "ok": false, "status": 404,
+      "error": { "code": "unknown_operation", "message": "Provider operation does not exist." }
+    }
+  ]
+}
+```
+
+## Çıkış kodları
+
+| Kod | Ne zaman |
+| --- | --- |
+| `0` | Tüm istekler başarılı. |
+| `1` | En az bir istek başarısız veya argümanlar geçersiz. Tüm sonuçlar yine stdout'a yazılır. |
+
+Tek bir isteğin hatası stderr'e `{"error":{"code":"...","message":"..."}}` olarak yazılır.

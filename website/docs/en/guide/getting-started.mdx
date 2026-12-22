@@ -1,0 +1,94 @@
+# Getting started
+
+## Requirements
+
+| Requirement | Version |
+| --- | --- |
+| Node.js | 22.18 or later (`engines` in `package.json`) |
+| pnpm (source install only) | 10.34.9 |
+| Docker (optional) | Compose v2 |
+
+## Install
+
+### From npm
+
+```sh
+npm install -g webmaster-gateway
+webmaster-gateway providers
+```
+
+Without a global install: `npx -y webmaster-gateway providers`.
+
+### From source
+
+```sh
+git clone https://github.com/ramazansancar/webmaster-gateway.git
+cd webmaster-gateway
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm build
+pnpm cli providers
+```
+
+On Windows CMD use `copy .env.example .env`; in PowerShell use `Copy-Item` and `pnpm.cmd`.
+
+## Configure
+
+The commands read `.env` from the current directory, or the file named in `ENV_FILE`. Start from [`.env.example`](https://github.com/ramazansancar/webmaster-gateway/blob/main/.env.example) and fill in only the providers you use. See [Configuration](./configuration) and the page of each [provider](../providers/).
+
+## First reads
+
+The technical SEO provider needs no credentials, so it works right after install.
+
+```sh
+webmaster-gateway seo url_check --input '{"url":"https://example.com/"}'
+```
+
+Output (real response, 2026-12-23):
+
+```json
+{
+  "provider": "seo",
+  "account": "default",
+  "source": "Public website HTTP",
+  "operation": "url_check",
+  "cache": "MISS",
+  "data": {
+    "requestedUrl": "https://example.com/",
+    "finalUrl": "https://example.com/",
+    "status": 200,
+    "redirects": [],
+    "canonical": [],
+    "hreflang": [],
+    "robotsMeta": [],
+    "xRobotsTag": null,
+    "noindexDirectiveFound": false
+  }
+}
+```
+
+With Google credentials configured:
+
+```sh
+webmaster-gateway google sites
+webmaster-gateway google queries --input '{"siteUrl":"sc-domain:example.com","days":28,"limit":5,"format":"md"}' --raw
+```
+
+```text
+| query | clicks | impressions | ctr | position |
+| --- | --- | --- | --- | --- |
+| Returned rows total | 38 | 546 | 6.96% | 4.90 |
+| example query | 15 | 147 | 10.20% | 2.34 |
+| another query | 12 | 98 | 12.24% | 4.13 |
+```
+
+The first row sums the returned rows. See [Reports](../reference/reports) for the columns.
+
+## Next steps
+
+| Goal | Page |
+| --- | --- |
+| Connect an AI agent | [MCP](./mcp) |
+| Script reports | [CLI](./cli) |
+| Serve the HTTP API | [HTTP API](./http-api) |
+| Run in Docker or behind TLS | [Deployment](./deployment) |

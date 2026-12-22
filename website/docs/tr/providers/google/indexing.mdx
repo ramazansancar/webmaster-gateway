@@ -1,0 +1,68 @@
+# Google Indexing API
+
+Indexing API, Search Console'dan ayrıdır ve kapalı başlar. Google bu API'yi `JobPosting` veya `VideoObject` içinde `BroadcastEvent` taşıyan sayfalarla sınırlar.
+
+## Kurulum
+
+| Adım | Ayrıntı |
+| --- | --- |
+| Açma | Google Cloud'da Indexing API; `ENABLE_GOOGLE_INDEXING=true`. |
+| Kimlik bilgisi | Search Console mülkünde **sahip** yetkili servis hesabı: `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` veya `GOOGLE_INDEXING_ACCESS_TOKEN`. |
+| Kota | Varsayılan proje başına günde 200 bildirim; üretim kullanımı Google onayı ister. `GOOGLE_INDEXING_DAILY_LIMIT` yerel sayacı ayarlar. |
+| Kaldırma | `GOOGLE_INDEXING_ELIGIBLE_FILE`: tam URL → önceden uygun tür eşlemesi içeren JSON. |
+
+## İşlemler
+
+{/* operations:google_indexing:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`metadata`](#metadata) | `google_indexing_metadata` | `GET` | okuma | Read Google Indexing API notification history |
+| [`notify`](#notify) | `google_indexing_notify` | `POST` | yazma | Notify Google about an eligible updated page |
+| [`remove`](#remove) | `google_indexing_remove` | `DELETE` | yazma + silme | Notify Google about deletion of a previously eligible page |
+{/* operations:google_indexing:end */}
+
+## Bildirimden önceki denetimler
+
+| İşlem | Gateway denetimi | Hata |
+| --- | --- | --- |
+| `notify` | Sayfanın genel JSON-LD'sinde desteklenen tür var. | `ineligible_indexing_page` |
+| `remove` | URL uygunluk dosyasında var ve sayfa artık 404/410 döndürüyor veya HTML head'de `robots noindex` taşıyor. | `eligibility_manifest_required`, `indexed_page_still_available` |
+
+## Parametreler
+
+{/* parameters:google_indexing:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `metadata`
+
+`GET /v1/google_indexing/{account}/metadata` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/indexing`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `url` | `string` | evet |  |
+
+### `notify`
+
+`POST /v1/google_indexing/{account}/notify` · yazma · sağlayıcı izni: `https://www.googleapis.com/auth/indexing and verified site ownership`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `url` | `string` | evet |  |
+| `eligibility` | `"JobPosting" \| "BroadcastEvent"` | evet |  |
+
+### `remove`
+
+`DELETE /v1/google_indexing/{account}/remove` · yazma + silme · sağlayıcı izni: `https://www.googleapis.com/auth/indexing and verified site ownership`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `url` | `string` | evet |  |
+| `eligibility` | `"JobPosting" \| "BroadcastEvent"` | evet |  |
+{/* parameters:google_indexing:end */}
+
+## Kaynaklar
+
+[Hızlı başlangıç](https://developers.google.com/search/apis/indexing-api/v3/quickstart) · [Ön koşullar](https://developers.google.com/search/apis/indexing-api/v3/prereqs) · [Kota](https://developers.google.com/search/apis/indexing-api/v3/quota-pricing)

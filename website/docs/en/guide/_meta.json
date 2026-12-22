@@ -1,0 +1,21 @@
+[
+  {
+    "type": "section-header",
+    "label": "Start"
+  },
+  "introduction",
+  "getting-started",
+  "configuration",
+  {
+    "type": "section-header",
+    "label": "Interfaces"
+  },
+  "mcp",
+  "cli",
+  "http-api",
+  {
+    "type": "section-header",
+    "label": "Operate"
+  },
+  "deployment"
+]

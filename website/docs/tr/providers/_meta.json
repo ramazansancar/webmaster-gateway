@@ -1,0 +1,29 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Genel bakış"
+  },
+  {
+    "type": "section-header",
+    "label": "Arama motorları"
+  },
+  {
+    "type": "dir",
+    "name": "google",
+    "label": "Google",
+    "collapsible": true,
+    "collapsed": false
+  },
+  "bing",
+  "yandex",
+  "naver",
+  "seznam",
+  "baidu",
+  {
+    "type": "section-header",
+    "label": "Protokoller ve denetimler"
+  },
+  "indexnow",
+  "seo"
+]

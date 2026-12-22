@@ -1,0 +1,12 @@
+[
+  {
+    "type": "file",
+    "name": "search-console",
+    "label": "Search Console"
+  },
+  {
+    "type": "file",
+    "name": "indexing",
+    "label": "Indexing API"
+  }
+]

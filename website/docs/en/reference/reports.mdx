@@ -1,0 +1,61 @@
+# Reports
+
+## Envelope
+
+```json
+{
+  "provider": "google",
+  "account": "default",
+  "source": "Google Search Console API",
+  "operation": "timeseries",
+  "cache": "MISS",
+  "data": "...",
+  "propertyId": "sc-domain:example.com",
+  "report": {
+    "source": "searchAnalytics.query",
+    "dateRange": { "startDate": "2026-12-13", "endDate": "2026-12-19" },
+    "timeZone": "America/Los_Angeles",
+    "missingDataReason": "upstream_may_omit_low_volume_rows"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `cache` | `HIT`, `MISS` or `BYPASS` (writes and fresh reads). |
+| `propertyId` | Property the data belongs to. |
+| `report.source` | Provider method or endpoint. |
+| `report.dateRange`, `report.timeZone` | Period and the provider's time zone, when the provider defines them. |
+| `report.upstreamStatus` | Provider HTTP status (Seznam). |
+| `report.missingDataReason` | Why rows or values may be missing. |
+| `lifecycle` | `crawledAt`, `indexed` and similar states when the provider reports them. |
+
+## Text formats
+
+| `format` | Content |
+| --- | --- |
+| `json` | Raw numbers: CTR as a fraction, position as returned. |
+| `csv` | Same values; cells starting with `=`, `+`, `-`, `@` are prefixed with `'`. |
+| `md` | CTR as a percentage, CTR deltas in percentage points, positions with two decimals; first row is the total of the returned rows. |
+
+## `missingDataReason` values
+
+| Value | Meaning |
+| --- | --- |
+| `upstream_may_omit_low_volume_rows` | Google drops some low-volume rows; totals cover the returned rows only. |
+| `no_rows_returned` | The provider returned no rows. |
+| `no_rows_returned_property_eligibility_or_query_volume` | No branded-classification rows: property not eligible or too little volume. |
+| `no_rows_returned_no_generative_ai_impressions` | No generative AI impressions in the period. |
+| `gateway_pagination_limit` | More rows exist; `truncated: true` and `nextStartRow` say where to continue. |
+| `offset_skips_earlier_rows` | `startRow` > 0. |
+| `upstream_metadata_may_mark_incomplete_data` | Google sent `metadata` about incomplete recent data. |
+| `branded_classification_starts_2026_02_21` | Period starts before branded data exists. |
+| `generative_ai_starts_2026_05_18` | Period starts before generative AI data exists. |
+| `generative_ai_scope_has_no_position` | Generative AI scope has no position. |
+| `compare_uses_rows_available_in_each_period` | `compare` joins rows present in either period. |
+| `see_report_sections` | `export`: each section has its own reason. |
+| `google_sitemap_indexed_field_deprecated` | Google's sitemap `indexed` count is deprecated; treat it as unknown. |
+| `provider_data_not_available` | Seznam HTTP 204. |
+| `document_not_found` | Seznam HTTP 404 for a URL. |
+
+Source: [`analytics.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/providers/google/services/search-console/analytics.ts).

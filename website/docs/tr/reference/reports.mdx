@@ -1,0 +1,61 @@
+# Raporlar
+
+## Zarf
+
+```json
+{
+  "provider": "google",
+  "account": "default",
+  "source": "Google Search Console API",
+  "operation": "timeseries",
+  "cache": "MISS",
+  "data": "...",
+  "propertyId": "sc-domain:example.com",
+  "report": {
+    "source": "searchAnalytics.query",
+    "dateRange": { "startDate": "2026-12-13", "endDate": "2026-12-19" },
+    "timeZone": "America/Los_Angeles",
+    "missingDataReason": "upstream_may_omit_low_volume_rows"
+  }
+}
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `cache` | `HIT`, `MISS` veya `BYPASS` (yazmalar ve taze okumalar). |
+| `propertyId` | Verinin ait olduğu mülk. |
+| `report.source` | Sağlayıcı yöntemi veya ucu. |
+| `report.dateRange`, `report.timeZone` | Sağlayıcı tanımlıyorsa dönem ve saat dilimi. |
+| `report.upstreamStatus` | Sağlayıcının HTTP durumu (Seznam). |
+| `report.missingDataReason` | Satır veya değerlerin neden eksik olabileceği. |
+| `lifecycle` | Sağlayıcı bildiriyorsa `crawledAt`, `indexed` gibi durumlar. |
+
+## Metin biçimleri
+
+| `format` | İçerik |
+| --- | --- |
+| `json` | Ham sayılar: tıklama oranı kesir, konum olduğu gibi. |
+| `csv` | Aynı değerler; `=`, `+`, `-`, `@` ile başlayan hücrelerin başına `'` eklenir. |
+| `md` | Tıklama oranı yüzde, oran farkları yüzde puan, konum iki ondalık; ilk satır dönen satırların toplamı. |
+
+## `missingDataReason` değerleri
+
+| Değer | Anlamı |
+| --- | --- |
+| `upstream_may_omit_low_volume_rows` | Google düşük hacimli bazı satırları atar; toplamlar yalnız dönen satırları kapsar. |
+| `no_rows_returned` | Sağlayıcı satır döndürmedi. |
+| `no_rows_returned_property_eligibility_or_query_volume` | Marka sınıflandırması satırı yok: mülk uygun değil veya hacim düşük. |
+| `no_rows_returned_no_generative_ai_impressions` | Dönemde üretken yapay zekâ gösterimi yok. |
+| `gateway_pagination_limit` | Daha fazla satır var; `truncated: true` ve `nextStartRow` devam noktasını verir. |
+| `offset_skips_earlier_rows` | `startRow` > 0. |
+| `upstream_metadata_may_mark_incomplete_data` | Google yakın tarihli verinin eksik olabileceğini `metadata` ile bildirdi. |
+| `branded_classification_starts_2026_02_21` | Dönem marka verisinden önce başlıyor. |
+| `generative_ai_starts_2026_05_18` | Dönem üretken yapay zekâ verisinden önce başlıyor. |
+| `generative_ai_scope_has_no_position` | Üretken yapay zekâ kapsamında konum yok. |
+| `compare_uses_rows_available_in_each_period` | `compare` iki dönemden birinde olan satırları birleştirir. |
+| `see_report_sections` | `export`: her bölümün kendi nedeni var. |
+| `google_sitemap_indexed_field_deprecated` | Google sitemap `indexed` sayısı kullanımdan kalktı; bilinmiyor kabul edin. |
+| `provider_data_not_available` | Seznam HTTP 204. |
+| `document_not_found` | Bir URL için Seznam HTTP 404. |
+
+Kaynak: [`analytics.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/providers/google/services/search-console/analytics.ts).

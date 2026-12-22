@@ -1,0 +1,34 @@
+# Deployment
+
+## Docker Compose
+
+```sh
+docker compose up -d --build
+docker compose exec -T gateway node dist/src/cli.js providers
+curl -fsS http://127.0.0.1:8787/health
+```
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Host port | `127.0.0.1:8787` | `GATEWAY_HTTP_PORT` changes it. |
+| Env file | `.env` | `GATEWAY_ENV_FILE` changes it. |
+| Secrets | `./secrets` → `/app/secrets` (read-only) | `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` works on host and in the container. |
+| Network | Docker default pool | Set `GATEWAY_DOCKER_SUBNET` (for example `10.254.87.0/24`) if Docker reports exhausted address pools. |
+
+Source: [`compose.yaml`](https://github.com/ramazansancar/webmaster-gateway/blob/main/compose.yaml), [`Dockerfile`](https://github.com/ramazansancar/webmaster-gateway/blob/main/Dockerfile).
+
+## HTTPS
+
+| Option | How |
+| --- | --- |
+| Reverse proxy | Keep the gateway on loopback; the proxy terminates TLS and forwards to `127.0.0.1:8787`. |
+| Native TLS | Set `API_TLS_CERT_FILE` and `API_TLS_KEY_FILE`. |
+
+Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. The step-by-step guide, including Baidu and Seznam transport notes, is [docs/en/https-deployment.md](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/https-deployment.md).
+
+## Outbound requests
+
+| Target | Rule |
+| --- | --- |
+| Provider APIs | Fixed HTTPS hosts per provider. |
+| SEO checks, IndexNow key, sitemaps | Public IP addresses and standard ports only; every redirect target is resolved and checked again (`unsafe_target` otherwise). |

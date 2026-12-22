@@ -1,0 +1,205 @@
+# Yandex Webmaster
+
+## Setup
+
+| Step | Detail |
+| --- | --- |
+| OAuth app | Register at Yandex OAuth. Scopes: `webmaster:hostinfo` (reads), `webmaster:verify` (management). |
+| Token | `YANDEX_ACCESS_TOKEN`. The gateway discovers the user ID; `YANDEX_USER_ID` can set it. |
+| Property | Verified in Yandex Webmaster. Host IDs look like `https:example.com:443`. |
+
+```sh
+webmaster-gateway yandex sites
+```
+
+## Operations
+
+{/* operations:yandex:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `yandex_sites` | `GET` | read | List Yandex Webmaster properties |
+| [`site`](#site) | `yandex_site` | `GET` | read | Get Yandex property |
+| [`summary`](#summary) | `yandex_summary` | `GET` | read | Get Yandex site health and index counts |
+| [`diagnostics`](#diagnostics) | `yandex_diagnostics` | `GET` | read | Read Yandex diagnostic issues |
+| [`queries`](#queries) | `yandex_queries` | `GET` | read | Read popular Yandex search queries |
+| [`query_history`](#query_history) | `yandex_query_history` | `GET` | read | Read Yandex query metric history |
+| [`index_history`](#index_history) | `yandex_index_history` | `GET` | read | Read history of Yandex crawler indexing HTTP outcomes |
+| [`sitemaps`](#sitemaps) | `yandex_sitemaps` | `GET` | read | List sitemaps discovered by Yandex |
+| [`submitted_sitemaps`](#submitted_sitemaps) | `yandex_submitted_sitemaps` | `GET` | read | List user-submitted sitemaps |
+| [`sitemap`](#sitemap) | `yandex_sitemap` | `GET` | read | Read a sitemap entry |
+| [`submit_sitemap`](#submit_sitemap) | `yandex_submit_sitemap` | `POST` | write | Register a Yandex sitemap |
+| [`remove_sitemap`](#remove_sitemap) | `yandex_remove_sitemap` | `DELETE` | write + delete | Remove a user-registered Yandex sitemap |
+| [`recrawl_quota`](#recrawl_quota) | `yandex_recrawl_quota` | `GET` | read | Read the remaining daily Yandex recrawl quota |
+| [`recrawl_tasks`](#recrawl_tasks) | `yandex_recrawl_tasks` | `GET` | read | List Yandex recrawl tasks |
+| [`recrawl_status`](#recrawl_status) | `yandex_recrawl_status` | `GET` | read | Read Yandex recrawl task status |
+| [`recrawl`](#recrawl) | `yandex_recrawl` | `POST` | write | Request Yandex to recrawl a URL |
+{/* operations:yandex:end */}
+
+## Behavior
+
+| Topic | Behavior |
+| --- | --- |
+| Recrawl | `recrawl` reads `recrawl_quota` first. Quotas reset at midnight Moscow time. |
+| Task states | `recrawl_status` reports Yandex's state; only `DONE` confirms a crawl. |
+| Query lists | Popular queries return up to 500 rows per request from the top 3,000. |
+
+## Parameters
+
+{/* parameters:yandex:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `sites`
+
+`GET /v1/yandex/{account}/sites` · read · provider permission: `webmaster:hostinfo`
+
+No parameters.
+
+### `site`
+
+`GET /v1/yandex/{account}/site` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+
+### `summary`
+
+`GET /v1/yandex/{account}/summary` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+
+### `diagnostics`
+
+`GET /v1/yandex/{account}/diagnostics` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+
+### `queries`
+
+`GET /v1/yandex/{account}/queries` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `dateFrom` | `string (date)` | no |  |
+| `dateTo` | `string (date)` | no |  |
+| `queryIndicator` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS" \| "AVG_SHOW_POSITION" \| "AVG_CLICK_POSITION"` | no |  |
+| `deviceTypeIndicator` | `"ALL" \| "DESKTOP" \| "MOBILE_AND_TABLET" \| "MOBILE" \| "TABLET"` | no |  |
+| `orderBy` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS"` | no | `"TOTAL_SHOWS"` |
+| `offset` | `integer 0–2999` | no | `0` |
+| `limit` | `integer 1–500` | no | `500` |
+
+### `query_history`
+
+`GET /v1/yandex/{account}/query_history` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `dateFrom` | `string (date)` | no |  |
+| `dateTo` | `string (date)` | no |  |
+| `queryIndicator` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS" \| "AVG_SHOW_POSITION" \| "AVG_CLICK_POSITION"` | no |  |
+| `deviceTypeIndicator` | `"ALL" \| "DESKTOP" \| "MOBILE_AND_TABLET" \| "MOBILE" \| "TABLET"` | no |  |
+| `queryId` | `string` | no |  |
+
+### `index_history`
+
+`GET /v1/yandex/{account}/index_history` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `dateFrom` | `string (date)` | no |  |
+| `dateTo` | `string (date)` | no |  |
+
+### `sitemaps`
+
+`GET /v1/yandex/{account}/sitemaps` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `from` | `string` | no |  |
+| `parentId` | `string` | no |  |
+| `limit` | `integer 1–100` | no |  |
+
+### `submitted_sitemaps`
+
+`GET /v1/yandex/{account}/submitted_sitemaps` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+
+### `sitemap`
+
+`GET /v1/yandex/{account}/sitemap` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `sitemapId` | `string` | yes |  |
+| `userAdded` | `boolean` | no | `false` |
+
+### `submit_sitemap`
+
+`POST /v1/yandex/{account}/submit_sitemap` · write · provider permission: `webmaster:verify + verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `url` | `string` | yes |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/yandex/{account}/remove_sitemap` · write + delete · provider permission: `webmaster:verify + verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `sitemapId` | `string` | yes |  |
+
+### `recrawl_quota`
+
+`GET /v1/yandex/{account}/recrawl_quota` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+
+### `recrawl_tasks`
+
+`GET /v1/yandex/{account}/recrawl_tasks` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `offset` | `integer 0–9007199254740991` | no |  |
+| `limit` | `integer 1–100` | no |  |
+
+### `recrawl_status`
+
+`GET /v1/yandex/{account}/recrawl_status` · read · provider permission: `webmaster:hostinfo`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `taskId` | `string (uuid)` | yes |  |
+
+### `recrawl`
+
+`POST /v1/yandex/{account}/recrawl` · write · provider permission: `webmaster:verify + verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `hostId` | `string` | yes |  |
+| `url` | `string` | yes |  |
+{/* parameters:yandex:end */}
+
+## Sources
+
+[API methods](https://yandex.ru/dev/webmaster/doc/en/concepts/getting-started) · [OAuth token](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) · [Quotas](https://yandex.ru/support/webmaster/en/indexing-options/quotas)

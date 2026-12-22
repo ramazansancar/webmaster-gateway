@@ -1,0 +1,61 @@
+# IndexNow
+
+Ortak uca gönderilen tek bildirim katılan tüm motorlara ulaşır (IndexNow SSS'si Amazon, Bing, Naver, Seznam, Yandex ve Yep'i listeler).
+
+## Kurulum
+
+| Değişken | Değer |
+| --- | --- |
+| `INDEXNOW_HOST` | `example.com` |
+| `INDEXNOW_KEY` | Anahtarınız (`a-z`, `A-Z`, `0-9`, `-` karakterlerinden 8–128). |
+| `INDEXNOW_KEY_LOCATION` | Anahtar dosyasının isteğe bağlı aynı host üzerindeki adresi. URL'ler bu dosyanın dizini altında olmalı. |
+
+Anahtarı `https://example.com/<anahtar>.txt` (veya özel konum) adresinde UTF-8 metin dosyası olarak yayımlayın ve denetleyin:
+
+```sh
+webmaster-gateway indexnow verify_key
+```
+
+## İşlemler
+
+{/* operations:indexnow:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`verify_key`](#verify_key) | `indexnow_verify_key` | `GET` | okuma | Verify configured IndexNow key file |
+| [`notify`](#notify) | `indexnow_notify` | `POST` | yazma | Notify the IndexNow sharing network about changed URLs |
+{/* operations:indexnow:end */}
+
+## Yanıtlar
+
+| Sağlayıcı durumu | Gateway sonucu |
+| --- | --- |
+| 200 | Bildirim alındı. |
+| 202 | Alındı; anahtar doğrulaması bekliyor. |
+| 422 | `indexnow_url_scope` veya `indexnow_key_invalid`. |
+| 429 | Kısıtlandı; tekrarlanmaz (yazma). |
+
+İstek başına en çok 10.000 URL.
+
+## Parametreler
+
+{/* parameters:indexnow:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `verify_key`
+
+`GET /v1/indexnow/{account}/verify_key` · okuma · sağlayıcı izni: `same-host UTF-8 IndexNow key file`
+
+Parametre yok.
+
+### `notify`
+
+`POST /v1/indexnow/{account}/notify` · yazma · sağlayıcı izni: `same-host UTF-8 IndexNow key file`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+{/* parameters:indexnow:end */}
+
+## Kaynaklar
+
+[Protokol](https://www.indexnow.org/documentation) · [SSS ve katılımcılar](https://www.indexnow.org/faq)

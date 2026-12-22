@@ -1,0 +1,94 @@
+# Başlangıç
+
+## Gereksinimler
+
+| Gereksinim | Sürüm |
+| --- | --- |
+| Node.js | 22.18 veya üstü (`package.json` içindeki `engines`) |
+| pnpm (yalnız kaynaktan kurulum) | 10.34.9 |
+| Docker (isteğe bağlı) | Compose v2 |
+
+## Kurulum
+
+### npm ile
+
+```sh
+npm install -g webmaster-gateway
+webmaster-gateway providers
+```
+
+Kurmadan: `npx -y webmaster-gateway providers`.
+
+### Kaynaktan
+
+```sh
+git clone https://github.com/ramazansancar/webmaster-gateway.git
+cd webmaster-gateway
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm build
+pnpm cli providers
+```
+
+Windows CMD'de `copy .env.example .env`; PowerShell'de `Copy-Item` ve `pnpm.cmd` kullanın.
+
+## Yapılandırma
+
+Komutlar bulunduğunuz dizindeki `.env` dosyasını veya `ENV_FILE` ile verilen dosyayı okur. [`.env.example`](https://github.com/ramazansancar/webmaster-gateway/blob/main/.env.example) dosyasından başlayın ve yalnız kullandığınız sağlayıcıları doldurun. Ayrıntı: [Yapılandırma](./configuration) ve her [sağlayıcının](../providers/) sayfası.
+
+## İlk okumalar
+
+Teknik SEO sağlayıcısı kimlik bilgisi istemez, kurulumdan hemen sonra çalışır.
+
+```sh
+webmaster-gateway seo url_check --input '{"url":"https://example.com/"}'
+```
+
+Çıktı (gerçek yanıt, 2026-12-23):
+
+```json
+{
+  "provider": "seo",
+  "account": "default",
+  "source": "Public website HTTP",
+  "operation": "url_check",
+  "cache": "MISS",
+  "data": {
+    "requestedUrl": "https://example.com/",
+    "finalUrl": "https://example.com/",
+    "status": 200,
+    "redirects": [],
+    "canonical": [],
+    "hreflang": [],
+    "robotsMeta": [],
+    "xRobotsTag": null,
+    "noindexDirectiveFound": false
+  }
+}
+```
+
+Google kimlik bilgileri ayarlıysa:
+
+```sh
+webmaster-gateway google sites
+webmaster-gateway google queries --input '{"siteUrl":"sc-domain:example.com","days":28,"limit":5,"format":"md"}' --raw
+```
+
+```text
+| query | clicks | impressions | ctr | position |
+| --- | --- | --- | --- | --- |
+| Returned rows total | 38 | 546 | 6.96% | 4.90 |
+| example query | 15 | 147 | 10.20% | 2.34 |
+| another query | 12 | 98 | 12.24% | 4.13 |
+```
+
+İlk satır dönen satırların toplamıdır. Sütunlar için [Raporlar](../reference/reports).
+
+## Sonraki adımlar
+
+| Amaç | Sayfa |
+| --- | --- |
+| Yapay zekâ ajanı bağlamak | [MCP](./mcp) |
+| Rapor betikleri | [CLI](./cli) |
+| HTTP API sunmak | [HTTP API](./http-api) |
+| Docker veya TLS arkasında çalıştırmak | [Dağıtım](./deployment) |

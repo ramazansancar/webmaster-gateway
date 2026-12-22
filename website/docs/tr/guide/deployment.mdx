@@ -1,0 +1,34 @@
+# Dağıtım
+
+## Docker Compose
+
+```sh
+docker compose up -d --build
+docker compose exec -T gateway node dist/src/cli.js providers
+curl -fsS http://127.0.0.1:8787/health
+```
+
+| Ayar | Varsayılan | Not |
+| --- | --- | --- |
+| Ana makine portu | `127.0.0.1:8787` | `GATEWAY_HTTP_PORT` ile değişir. |
+| Ortam dosyası | `.env` | `GATEWAY_ENV_FILE` ile değişir. |
+| Gizli dosyalar | `./secrets` → `/app/secrets` (salt okunur) | `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` hem ana makinede hem kapsayıcıda çalışır. |
+| Ağ | Docker varsayılan havuzu | Docker adres havuzunun dolduğunu bildirirse `GATEWAY_DOCKER_SUBNET` (örneğin `10.254.87.0/24`) verin. |
+
+Kaynak: [`compose.yaml`](https://github.com/ramazansancar/webmaster-gateway/blob/main/compose.yaml), [`Dockerfile`](https://github.com/ramazansancar/webmaster-gateway/blob/main/Dockerfile).
+
+## HTTPS
+
+| Seçenek | Nasıl |
+| --- | --- |
+| Ters vekil | Gateway loopback'te kalır; vekil TLS'i sonlandırıp `127.0.0.1:8787` adresine iletir. |
+| Doğrudan TLS | `API_TLS_CERT_FILE` ve `API_TLS_KEY_FILE` verin. |
+
+Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. Baidu ve Seznam taşıma notlarını da içeren adım adım rehber: [docs/tr-TR/https-deployment.md](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/https-deployment.md).
+
+## Dışarı giden istekler
+
+| Hedef | Kural |
+| --- | --- |
+| Sağlayıcı API'leri | Her sağlayıcı için sabit HTTPS adresleri. |
+| SEO denetimleri, IndexNow anahtarı, sitemap'ler | Yalnız genel IP adresleri ve standart portlar; her yönlendirme hedefi yeniden çözülüp denetlenir (aksi halde `unsafe_target`). |

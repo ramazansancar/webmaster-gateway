@@ -1,0 +1,62 @@
+# Baidu
+
+## Setup
+
+| Variable | Value |
+| --- | --- |
+| `BAIDU_SITE` | Site string exactly as shown in the Baidu panel. |
+| `BAIDU_TOKEN` | Token from the standard submission panel. |
+| `BAIDU_DAILY_QUOTA` | Optional local daily limit. |
+| `BAIDU_PUSH_PROTOCOL`, `BAIDU_ALLOW_HTTP` | `https` by default. The documented HTTP transport needs both `http` and `BAIDU_ALLOW_HTTP=true`. |
+| `BAIDU_FAST_TOKEN`, `BAIDU_FAST_TYPE`, `BAIDU_FAST_BATCH_LIMIT`, `BAIDU_FAST_DAILY_QUOTA` | Fast push, only with values from an entitled account. |
+
+## Operations
+
+{/* operations:baidu:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`quota`](#quota) | `baidu_quota` | `GET` | read | Read Baidu quota from the last response received by this process |
+| [`submit_urls`](#submit_urls) | `baidu_submit_urls` | `POST` | write | Submit verified property URLs through Baidu standard push |
+| [`submit_fast_urls`](#submit_fast_urls) | `baidu_submit_fast_urls` | `POST` | write | Submit URLs with an account-approved Baidu fast-push entitlement |
+{/* operations:baidu:end */}
+
+| Topic | Value |
+| --- | --- |
+| URLs per standard push | 2,000 |
+| Remaining quota | `remain` in the push response; `quota` returns the last receipt of the same process. |
+| Exhausted | `400 over quota` → `baidu_quota` |
+| TLS | On 2026-12-06 Baidu's HTTPS certificate failed hostname validation from the test host. Check from your server; see the [HTTPS guide](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/https-deployment.md#baidu-transport). |
+
+## Parameters
+
+{/* parameters:baidu:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `quota`
+
+`GET /v1/baidu/{account}/quota` · read · provider permission: `Baidu verified property and site-specific push token`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `mode` | `"standard" \| "fast"` | no | `"standard"` |
+
+### `submit_urls`
+
+`POST /v1/baidu/{account}/submit_urls` · write · provider permission: `Baidu verified property and site-specific push token`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+
+### `submit_fast_urls`
+
+`POST /v1/baidu/{account}/submit_fast_urls` · write · provider permission: `Baidu verified property and site-specific push token`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+{/* parameters:baidu:end */}
+
+## Sources
+
+[Standard submission](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2) · [Fast submission](https://so.baidu.com/m/wiki/help/3325.html)

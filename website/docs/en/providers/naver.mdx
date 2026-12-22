@@ -1,0 +1,66 @@
+# Naver Search Advisor
+
+The Crawl Request API is available to approved partners only. For ordinary sites, Naver accepts [IndexNow](./indexnow).
+
+## Setup
+
+| Variable | Value |
+| --- | --- |
+| `NAVER_ACCESS_TOKEN` | Partner Bearer token. |
+| `NAVER_SITE_URL` | Verified site, for example `https://example.com/`. |
+| `NAVER_DAILY_QUOTA` | Optional local daily limit matching your partner quota. |
+
+```sh
+webmaster-gateway naver verify --input '{"urls":["https://example.com/article"],"type":"update"}'
+```
+
+## Operations
+
+{/* operations:naver:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`verify`](#verify) | `naver_verify` | `POST` | read | Validate Naver crawl payload syntax |
+| [`update`](#update) | `naver_update` | `POST` | write | Submit Naver updates |
+| [`delete`](#delete) | `naver_delete` | `DELETE` | write + delete | Submit Naver deletions |
+{/* operations:naver:end */}
+
+| Limit | Value |
+| --- | --- |
+| URLs per request | 1,000 |
+| Body size | 2 MB |
+| Quota exhausted | HTTP 402 / code 1005 → `naver_quota` |
+
+## Parameters
+
+{/* parameters:naver:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `verify`
+
+`POST /v1/naver/{account}/verify` · read · provider permission: `Approved Search Advisor alliance access token and verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+| `type` | `"update" \| "delete"` | no | `"update"` |
+
+### `update`
+
+`POST /v1/naver/{account}/update` · write · provider permission: `Approved Search Advisor alliance access token and verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+
+### `delete`
+
+`DELETE /v1/naver/{account}/delete` · write + delete · provider permission: `Approved Search Advisor alliance access token and verified site`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+{/* parameters:naver:end */}
+
+## Sources
+
+[Crawl Request API](https://searchadvisor.naver.com/guide/crawl-request-api) · [IndexNow at Naver](https://searchadvisor.naver.com/guide/indexnow-request)

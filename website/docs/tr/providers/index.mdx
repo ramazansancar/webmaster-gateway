@@ -1,0 +1,17 @@
+# Sağlayıcılar
+
+| Sağlayıcı kimliği | Servis | Okuma | Yazma | Kimlik bilgisi | Sayfa |
+| --- | --- | --- | --- | --- | --- |
+| `google` | Google Search Console | mülkler, Search Analytics, sitemap, URL Inspection | sitemap gönderme/kaldırma | servis hesabı veya OAuth | [Search Console](./google/search-console) |
+| `google_indexing` | Google Indexing API | bildirim kayıtları | bildirim, kaldırma | servis hesabı (sahip) | [Indexing API](./google/indexing) |
+| `bing` | Bing Webmaster Tools | 33 | 24 | API anahtarı veya OAuth | [Bing](./bing) |
+| `yandex` | Yandex Webmaster API v4 | siteler, sorgular, dizin geçmişi, sitemap, yeniden tarama görevleri | sitemap, yeniden tarama | OAuth tokenı | [Yandex](./yandex) |
+| `indexnow` | IndexNow | anahtar dosyası denetimi | bildirim | anahtar dosyası | [IndexNow](./indexnow) |
+| `naver` | Naver Search Advisor Crawl Request | gövde denetimi | güncelleme, silme | iş ortağı tokenı | [Naver](./naver) |
+| `seznam` | Seznam Webmaster API | veritabanı sürümü, site, URL'ler, geçmiş | yeniden tarama | mülk API anahtarı | [Seznam](./seznam) |
+| `baidu` | Baidu Search Resource Platform | son kota makbuzu | standart ve hızlı gönderim | site tokenı | [Baidu](./baidu) |
+| `seo` | Genel web sitesi HTTP | URL, robots.txt, sitemap denetimi | yok | yok | [Teknik SEO](./seo) |
+
+Her sağlayıcı sayfasındaki işlem tabloları gateway kataloğundan üretilir; adlar, HTTP yöntemleri ve erişim düzeyleri kurulu sürümle eşleşir.
+
+Bu sağlayıcıların ve 23 başka motorun erişim koşulları, kotaları, ücretleri ve doğrulama tarihleri [sağlayıcı matrisinde](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/provider-matrix.md).

@@ -1,0 +1,61 @@
+# IndexNow
+
+One notification to the shared endpoint reaches every participating engine (the IndexNow FAQ lists Amazon, Bing, Naver, Seznam, Yandex and Yep).
+
+## Setup
+
+| Variable | Value |
+| --- | --- |
+| `INDEXNOW_HOST` | `example.com` |
+| `INDEXNOW_KEY` | Your key (8–128 characters of `a-z`, `A-Z`, `0-9`, `-`). |
+| `INDEXNOW_KEY_LOCATION` | Optional same-host URL of the key file. URLs must then sit under that file's directory. |
+
+Publish the key as a UTF-8 text file at `https://example.com/<key>.txt` (or the custom location), then check it:
+
+```sh
+webmaster-gateway indexnow verify_key
+```
+
+## Operations
+
+{/* operations:indexnow:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`verify_key`](#verify_key) | `indexnow_verify_key` | `GET` | read | Verify configured IndexNow key file |
+| [`notify`](#notify) | `indexnow_notify` | `POST` | write | Notify the IndexNow sharing network about changed URLs |
+{/* operations:indexnow:end */}
+
+## Responses
+
+| Provider status | Gateway result |
+| --- | --- |
+| 200 | Notification received. |
+| 202 | Received; key verification pending. |
+| 422 | `indexnow_url_scope` or `indexnow_key_invalid`. |
+| 429 | Throttled; not retried (write). |
+
+Up to 10,000 URLs per request.
+
+## Parameters
+
+{/* parameters:indexnow:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `verify_key`
+
+`GET /v1/indexnow/{account}/verify_key` · read · provider permission: `same-host UTF-8 IndexNow key file`
+
+No parameters.
+
+### `notify`
+
+`POST /v1/indexnow/{account}/notify` · write · provider permission: `same-host UTF-8 IndexNow key file`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | yes |  |
+{/* parameters:indexnow:end */}
+
+## Sources
+
+[Protocol](https://www.indexnow.org/documentation) · [FAQ and participants](https://www.indexnow.org/faq)

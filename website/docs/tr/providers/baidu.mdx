@@ -1,0 +1,62 @@
+# Baidu
+
+## Kurulum
+
+| Değişken | Değer |
+| --- | --- |
+| `BAIDU_SITE` | Baidu panelinde görünen site metni, birebir. |
+| `BAIDU_TOKEN` | Standart gönderim panelindeki token. |
+| `BAIDU_DAILY_QUOTA` | İsteğe bağlı yerel günlük sınır. |
+| `BAIDU_PUSH_PROTOCOL`, `BAIDU_ALLOW_HTTP` | Varsayılan `https`. Belgelenmiş HTTP taşıması hem `http` hem `BAIDU_ALLOW_HTTP=true` ister. |
+| `BAIDU_FAST_TOKEN`, `BAIDU_FAST_TYPE`, `BAIDU_FAST_BATCH_LIMIT`, `BAIDU_FAST_DAILY_QUOTA` | Hızlı gönderim; yalnız yetkili hesabın verdiği değerlerle. |
+
+## İşlemler
+
+{/* operations:baidu:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`quota`](#quota) | `baidu_quota` | `GET` | okuma | Read Baidu quota from the last response received by this process |
+| [`submit_urls`](#submit_urls) | `baidu_submit_urls` | `POST` | yazma | Submit verified property URLs through Baidu standard push |
+| [`submit_fast_urls`](#submit_fast_urls) | `baidu_submit_fast_urls` | `POST` | yazma | Submit URLs with an account-approved Baidu fast-push entitlement |
+{/* operations:baidu:end */}
+
+| Konu | Değer |
+| --- | --- |
+| Standart gönderim başına URL | 2.000 |
+| Kalan kota | Gönderim yanıtındaki `remain`; `quota` aynı sürecin son makbuzunu verir. |
+| Kota bitti | `400 over quota` → `baidu_quota` |
+| TLS | 2026-12-06'da Baidu'nun HTTPS sertifikası test makinesinden ad doğrulamasını geçemedi. Sunucunuzdan denetleyin; bkz. [HTTPS rehberi](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/https-deployment.md). |
+
+## Parametreler
+
+{/* parameters:baidu:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `quota`
+
+`GET /v1/baidu/{account}/quota` · okuma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `mode` | `"standard" \| "fast"` | hayır | `"standard"` |
+
+### `submit_urls`
+
+`POST /v1/baidu/{account}/submit_urls` · yazma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+
+### `submit_fast_urls`
+
+`POST /v1/baidu/{account}/submit_fast_urls` · yazma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+{/* parameters:baidu:end */}
+
+## Kaynaklar
+
+[Standart gönderim](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2) · [Hızlı gönderim](https://so.baidu.com/m/wiki/help/3325.html)

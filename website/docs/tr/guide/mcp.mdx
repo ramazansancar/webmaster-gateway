@@ -1,0 +1,65 @@
+# MCP
+
+`webmaster-gateway mcp` stdio üzerinde bir MCP sunucusu başlatır. Resmî [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server) v2 SDK'sını kullanır, 2024-10-07 ile 2025-11-25 arasındaki protokol sürümlerini destekler.
+
+## İstemci yapılandırması
+
+| Kurulum | `command` | `args` |
+| --- | --- | --- |
+| npx (kurulumsuz) | `npx` | `["-y", "webmaster-gateway", "mcp"]` |
+| Global kurulum | `webmaster-gateway` | `["mcp"]` |
+| Kaynak kod | `node` | `["/yol/webmaster-gateway/dist/src/mcp-stdio.js"]` |
+| Docker Compose | `docker` | `["compose", "--project-directory", "/yol/webmaster-gateway", "exec", "-T", "gateway", "node", "dist/src/mcp-stdio.js"]` |
+
+```json
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "npx",
+      "args": ["-y", "webmaster-gateway", "mcp"],
+      "env": { "ENV_FILE": "/home/user/webmaster/.env" }
+    }
+  }
+}
+```
+
+Windows'ta süreci kabuksuz başlatan istemciler `"command": "cmd"` ve `"args": ["/c", "npx", "-y", "webmaster-gateway", "mcp"]` ister. Örnekler: [`examples/mcp/`](https://github.com/ramazansancar/webmaster-gateway/blob/main/examples/mcp).
+
+## Araçlar
+
+| Araç | İçerik |
+| --- | --- |
+| `providers` | Katalog ve bağlantı durumu, argümansız. |
+| `<sağlayıcı>_<işlem>` | Açık her işlem için bir araç: `google_queries`, `bing_url_info`, `seznam_document` gibi. |
+
+Yazma araçları yalnız ilgili `ALLOW_WRITES` / `ALLOW_DELETES` ayarı açıkken görünür. Her araçta `readOnlyHint` ve `destructiveHint` işaretleri vardır. Araç girdisi CLI ve HTTP'deki JSON'un aynısıdır, ek olarak isteğe bağlı `account` alır.
+
+Sonuç zarfı iki kez gelir: `content` içinde JSON metni ve `structuredContent`. Hatalarda `isError: true` ile `{"error":{"code","message"}}` döner. Bing `sites` ve `site_roles` MCP sonuçlarında sahiplik doğrulama kodları yer almaz.
+
+## Örnek
+
+Araç çağrısı:
+
+```json
+{ "name": "google_timeseries", "arguments": { "siteUrl": "sc-domain:example.com", "days": 5, "scope": "generativeAi", "format": "md" } }
+```
+
+Sonuç `data` (değerler değiştirildi):
+
+```text
+| date | clicks | impressions | ctr |
+| --- | --- | --- | --- |
+| Returned rows total | 86 | 10058 | 0.86% |
+| 2026-12-15 | 27 | 2301 | 1.17% |
+| 2026-12-16 | 8 | 1645 | 0.49% |
+```
+
+Google bu kapsamda konum döndürmediği için `report.missingDataReason` değeri `generative_ai_scope_has_no_position` olur.
+
+## Sorun giderme
+
+| Belirti | Kontrol |
+| --- | --- |
+| Sunucu başlarken kapanıyor | Aynı komutu terminalde çalıştırın; yapılandırma hataları stderr'e JSON olarak yazılır. |
+| Sağlayıcı araçları yok | `ENV_FILE` yolu ve `providers` aracındaki `state` değeri. |
+| Yazma aracı görünmüyor | Yüklenen `.env` içindeki `ALLOW_WRITES` / `ALLOW_DELETES`. |

@@ -1,0 +1,677 @@
+# Bing Webmaster Tools
+
+## Kurulum
+
+| Kimlik bilgisi | Değişkenler |
+| --- | --- |
+| API anahtarı (Webmaster Tools → Ayarlar → API erişimi) | `BING_API_KEY` |
+| OAuth erişim tokenı | `BING_ACCESS_TOKEN` |
+| OAuth yenileme | `BING_CLIENT_ID`, `BING_CLIENT_SECRET`, `BING_REFRESH_TOKEN` (kapsamlar `Webmaster.read`, `Webmaster.manage`) |
+
+İsteğe bağlı `BING_SITE_URL`, site okumaları ve gönderimler için varsayılan `siteUrl` değeridir. Site ekleme, doğrulama, kaldırma ve rol değişiklikleri her zaman açık `siteUrl` ister.
+
+```sh
+webmaster-gateway bing sites
+webmaster-gateway bing crawl_settings --input '{"siteUrl":"https://example.com/"}'
+```
+
+## İşlemler
+
+{/* operations:bing:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `bing_sites` | `GET` | okuma | List sites available to the Bing account |
+| [`site_roles`](#site_roles) | `bing_site_roles` | `GET` | okuma | List delegated access to the site |
+| [`add_site`](#add_site) | `bing_add_site` | `POST` | yazma | Register an explicit site in the Bing account |
+| [`remove_site`](#remove_site) | `bing_remove_site` | `DELETE` | yazma + silme | Remove an explicit site from the Bing account |
+| [`verify_site`](#verify_site) | `bing_verify_site` | `POST` | yazma | Ask Bing to verify an explicit site |
+| [`add_site_role`](#add_site_role) | `bing_add_site_role` | `POST` | yazma | Grant another user access to the site |
+| [`remove_site_role`](#remove_site_role) | `bing_remove_site_role` | `DELETE` | yazma + silme | Revoke another user's site access |
+| [`timeseries`](#timeseries) | `bing_timeseries` | `GET` | okuma | Get Bing search traffic and ranking over time |
+| [`queries`](#queries) | `bing_queries` | `GET` | okuma | Get statistics for the top search queries |
+| [`pages`](#pages) | `bing_pages` | `GET` | okuma | Get statistics for the top pages |
+| [`query_traffic`](#query_traffic) | `bing_query_traffic` | `GET` | okuma | Get traffic over time for a search query |
+| [`query_pages`](#query_pages) | `bing_query_pages` | `GET` | okuma | Get page statistics for a search query |
+| [`page_queries`](#page_queries) | `bing_page_queries` | `GET` | okuma | Get search query statistics for a page |
+| [`query_page_detail`](#query_page_detail) | `bing_query_page_detail` | `GET` | okuma | Get detailed statistics for a query and page |
+| [`crawl_stats`](#crawl_stats) | `bing_crawl_stats` | `GET` | okuma | Get Bingbot crawl statistics |
+| [`crawl_issues`](#crawl_issues) | `bing_crawl_issues` | `GET` | okuma | Get URLs with reported crawl issues |
+| [`crawl_settings`](#crawl_settings) | `bing_crawl_settings` | `GET` | okuma | Read Bingbot crawl settings |
+| [`save_crawl_settings`](#save_crawl_settings) | `bing_save_crawl_settings` | `POST` | yazma | Update the site's Bingbot crawl settings |
+| [`fetched_urls`](#fetched_urls) | `bing_fetched_urls` | `GET` | okuma | List recent Bingbot fetch requests |
+| [`fetched_url_details`](#fetched_url_details) | `bing_fetched_url_details` | `GET` | okuma | Get the status and details of a Bingbot fetch |
+| [`fetch_url`](#fetch_url) | `bing_fetch_url` | `POST` | yazma | Request a Bingbot fetch for a page |
+| [`url_info`](#url_info) | `bing_url_info` | `GET` | okuma | Get Bing crawl and index information for a URL or domain |
+| [`url_traffic`](#url_traffic) | `bing_url_traffic` | `GET` | okuma | Get Bing search traffic for a URL |
+| [`url_children`](#url_children) | `bing_url_children` | `GET` | okuma | List child URLs for a Site Explorer directory |
+| [`url_children_traffic`](#url_children_traffic) | `bing_url_children_traffic` | `GET` | okuma | Get Bing search traffic for child URLs |
+| [`backlink_counts`](#backlink_counts) | `bing_backlink_counts` | `GET` | okuma | Get backlink counts by target URL |
+| [`url_backlinks`](#url_backlinks) | `bing_url_backlinks` | `GET` | okuma | Get inbound links for a target URL |
+| [`connected_pages`](#connected_pages) | `bing_connected_pages` | `GET` | okuma | List connected pages in Bing |
+| [`add_connected_page`](#add_connected_page) | `bing_add_connected_page` | `POST` | yazma | Register a connected page |
+| [`sitemaps`](#sitemaps) | `bing_sitemaps` | `GET` | okuma | List registered sitemaps and feeds |
+| [`sitemap_details`](#sitemap_details) | `bing_sitemap_details` | `GET` | okuma | Get child feeds and details for a sitemap index |
+| [`keyword`](#keyword) | `bing_keyword` | `GET` | okuma | Get Bing search impressions for a keyword in a market and period |
+| [`related_keywords`](#related_keywords) | `bing_related_keywords` | `GET` | okuma | Get related keywords and their Bing impressions in a market and period |
+| [`keyword_stats`](#keyword_stats) | `bing_keyword_stats` | `GET` | okuma | Get weekly Bing impressions for a keyword in a market |
+| [`submission_quota`](#submission_quota) | `bing_submission_quota` | `GET` | okuma | Get the site's current Bing URL submission quota |
+| [`content_quota`](#content_quota) | `bing_content_quota` | `GET` | okuma | Get the site's current Bing content submission quota |
+| [`submit_content`](#submit_content) | `bing_submit_content` | `POST` | yazma | Send page content as a base64-encoded HTTP response to Bing |
+| [`submit_url`](#submit_url) | `bing_submit_url` | `POST` | yazma | Submit a URL for Bing to consider for crawling and indexing |
+| [`submit_urls`](#submit_urls) | `bing_submit_urls` | `POST` | yazma | Submit a batch of up to 500 URLs to Bing |
+| [`submit_sitemap`](#submit_sitemap) | `bing_submit_sitemap` | `POST` | yazma | Submit a sitemap or feed to Bing |
+| [`remove_sitemap`](#remove_sitemap) | `bing_remove_sitemap` | `DELETE` | yazma + silme | Remove a registered sitemap or feed from Bing |
+| [`blocked_urls`](#blocked_urls) | `bing_blocked_urls` | `GET` | okuma | List URLs and directories blocked in Bing |
+| [`block_url`](#block_url) | `bing_block_url` | `POST` | yazma + silme | Block a page or directory in Bing |
+| [`unblock_url`](#unblock_url) | `bing_unblock_url` | `DELETE` | yazma | Remove a URL or directory block |
+| [`page_preview_blocks`](#page_preview_blocks) | `bing_page_preview_blocks` | `GET` | okuma | List active page preview blocks |
+| [`block_page_preview`](#block_page_preview) | `bing_block_page_preview` | `POST` | yazma + silme | Block the search preview for a page |
+| [`unblock_page_preview`](#unblock_page_preview) | `bing_unblock_page_preview` | `DELETE` | yazma | Remove a page preview block |
+| [`deep_link_blocks`](#deep_link_blocks) | `bing_deep_link_blocks` | `GET` | okuma | List Bing deep link blocks |
+| [`block_deep_link`](#block_deep_link) | `bing_block_deep_link` | `POST` | yazma + silme | Block a deep link for a market |
+| [`unblock_deep_link`](#unblock_deep_link) | `bing_unblock_deep_link` | `DELETE` | yazma | Remove a deep link block |
+| [`query_parameters`](#query_parameters) | `bing_query_parameters` | `GET` | okuma | List URL normalization parameters |
+| [`add_query_parameter`](#add_query_parameter) | `bing_add_query_parameter` | `POST` | yazma | Register a URL normalization parameter |
+| [`remove_query_parameter`](#remove_query_parameter) | `bing_remove_query_parameter` | `DELETE` | yazma + silme | Remove a URL normalization parameter |
+| [`toggle_query_parameter`](#toggle_query_parameter) | `bing_toggle_query_parameter` | `POST` | yazma | Enable or disable URL normalization for a parameter |
+| [`country_settings`](#country_settings) | `bing_country_settings` | `GET` | okuma | List regional targets for the site |
+| [`add_country_setting`](#add_country_setting) | `bing_add_country_setting` | `POST` | yazma | Add a geographic target to the site |
+| [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | yazma + silme | Remove a geographic target from the site |
+{/* operations:bing:end */}
+
+## Davranış
+
+| Konu | Davranış |
+| --- | --- |
+| Tarihler | `"dateFormat":"iso"` üst düzey zaman damgalarını ISO 8601 UTC verir. Bing'in boş değeri `/Date(-11644473600000)/` `null` olur. Varsayılan Bing'in metnini korur. |
+| Kotalar | `submit_url(s)` önce `submission_quota`, `submit_content` önce `content_quota` okur. |
+| Toplu boyut | `submit_urls`: 500 URL. `submit_content`: Base64 olarak gönderilen `httpMessage` + `structuredData`, çözülmüş hali en çok 10 MiB. |
+| Sonuçlar | `fetch_url` → `recrawl_requested`; gönderimler → `notification_received`. Sonrası için `url_info`. |
+| `url_children` | `CrawlDateFilter`, `DiscoveredDateFilter`, `DocFlagsFilters`, `HttpCodeFilters` tamsayı süzgeçleri Bing'in `filterProperties` nesnesine yazılır. |
+| `url_backlinks` | Hedef `link` veya `url` olarak verilir. |
+| MCP | `sites` ve `site_roles` sonuçlarında `AuthenticationCode`, `DnsVerificationCode`, `DelegatedCode` yok; bunlar için HTTP veya CLI. |
+| Site taşıma | JSON API'de yok (referans projede HTTP 404); paneli kullanın. |
+
+## Örnek
+
+```sh
+webmaster-gateway bing keyword_stats --input '{"q":"conversation cards","country":"us","language":"en-US","dateFormat":"iso"}'
+```
+
+```json
+{
+  "provider": "bing",
+  "operation": "keyword_stats",
+  "data": [
+    { "BroadImpressions": 21, "Date": "2026-12-05T00:00:00.000Z", "Impressions": 21, "Query": "conversation cards" },
+    { "BroadImpressions": 27, "Date": "2026-12-12T00:00:00.000Z", "Impressions": 27, "Query": "conversation cards" }
+  ],
+  "report": { "source": "GetKeywordStats", "dateRange": { "startDate": "2026-06-27", "endDate": "2026-12-19" } }
+}
+```
+
+2026-12-23 tarihli canlı yanıttan kısaltıldı.
+
+## Parametreler
+
+{/* parameters:bing:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `sites`
+
+`GET /v1/bing/{account}/sites` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `site_roles`
+
+`GET /v1/bing/{account}/site_roles` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `includeAllSubdomains` | `boolean` | hayır | `false` |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `add_site`
+
+`POST /v1/bing/{account}/add_site` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+
+### `remove_site`
+
+`DELETE /v1/bing/{account}/remove_site` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+
+### `verify_site`
+
+`POST /v1/bing/{account}/verify_site` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+
+### `add_site_role`
+
+`POST /v1/bing/{account}/add_site_role` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `delegatedUrl` | `string (uri)` | evet |  |
+| `userEmail` | `string (email)` | evet |  |
+| `authenticationCode` | `string` | evet |  |
+| `isAdministrator` | `boolean` | evet |  |
+| `isReadOnly` | `boolean` | evet |  |
+
+### `remove_site_role`
+
+`DELETE /v1/bing/{account}/remove_site_role` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `siteRole` | `object` | evet |  |
+
+### `timeseries`
+
+`GET /v1/bing/{account}/timeseries` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `queries`
+
+`GET /v1/bing/{account}/queries` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `pages`
+
+`GET /v1/bing/{account}/pages` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `query_traffic`
+
+`GET /v1/bing/{account}/query_traffic` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `query` | `string` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `query_pages`
+
+`GET /v1/bing/{account}/query_pages` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `query` | `string` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `page_queries`
+
+`GET /v1/bing/{account}/page_queries` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `page` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `query_page_detail`
+
+`GET /v1/bing/{account}/query_page_detail` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `query` | `string` | evet |  |
+| `page` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `crawl_stats`
+
+`GET /v1/bing/{account}/crawl_stats` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `crawl_issues`
+
+`GET /v1/bing/{account}/crawl_issues` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `crawl_settings`
+
+`GET /v1/bing/{account}/crawl_settings` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `save_crawl_settings`
+
+`POST /v1/bing/{account}/save_crawl_settings` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `crawlSettings` | `object` | evet |  |
+
+### `fetched_urls`
+
+`GET /v1/bing/{account}/fetched_urls` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `fetched_url_details`
+
+`GET /v1/bing/{account}/fetched_url_details` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `fetch_url`
+
+`POST /v1/bing/{account}/fetch_url` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+
+### `url_info`
+
+`GET /v1/bing/{account}/url_info` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `url_traffic`
+
+`GET /v1/bing/{account}/url_traffic` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `url_children`
+
+`GET /v1/bing/{account}/url_children` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string` | evet |  |
+| `page` | `integer 0–65535` | hayır | `0` |
+| `CrawlDateFilter` | `integer 0–2147483647` | hayır | `0` |
+| `DiscoveredDateFilter` | `integer 0–2147483647` | hayır | `0` |
+| `DocFlagsFilters` | `integer 0–2147483647` | hayır | `0` |
+| `HttpCodeFilters` | `integer 0–2147483647` | hayır | `0` |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `url_children_traffic`
+
+`GET /v1/bing/{account}/url_children_traffic` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string` | evet |  |
+| `page` | `integer 0–65535` | hayır | `0` |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `backlink_counts`
+
+`GET /v1/bing/{account}/backlink_counts` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `page` | `integer 0–32767` | hayır | `0` |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `url_backlinks`
+
+`GET /v1/bing/{account}/url_backlinks` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `page` | `integer 0–32767` | hayır | `0` |
+| `link` | `string (uri)` | hayır |  |
+| `url` | `string (uri)` | hayır |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `connected_pages`
+
+`GET /v1/bing/{account}/connected_pages` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `add_connected_page`
+
+`POST /v1/bing/{account}/add_connected_page` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `masterUrl` | `string (uri)` | evet |  |
+
+### `sitemaps`
+
+`GET /v1/bing/{account}/sitemaps` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `sitemap_details`
+
+`GET /v1/bing/{account}/sitemap_details` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `feedUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `keyword`
+
+`GET /v1/bing/{account}/keyword` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `q` | `string` | evet |  |
+| `country` | `string` | evet |  |
+| `language` | `string` | evet |  |
+| `startDate` | `string (date)` | evet |  |
+| `endDate` | `string (date)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `related_keywords`
+
+`GET /v1/bing/{account}/related_keywords` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `q` | `string` | evet |  |
+| `country` | `string` | evet |  |
+| `language` | `string` | evet |  |
+| `startDate` | `string (date)` | evet |  |
+| `endDate` | `string (date)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `keyword_stats`
+
+`GET /v1/bing/{account}/keyword_stats` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `q` | `string` | evet |  |
+| `country` | `string` | evet |  |
+| `language` | `string` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `submission_quota`
+
+`GET /v1/bing/{account}/submission_quota` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `content_quota`
+
+`GET /v1/bing/{account}/content_quota` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `submit_content`
+
+`POST /v1/bing/{account}/submit_content` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+| `httpMessage` | `string (base64)` | evet |  |
+| `structuredData` | `string (base64)` | hayır | `""` |
+| `dynamicServing` | `integer 0–5` | hayır | `0` |
+
+### `submit_url`
+
+`POST /v1/bing/{account}/submit_url` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+
+### `submit_urls`
+
+`POST /v1/bing/{account}/submit_urls` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `urlList` | `string (uri)[]` | evet |  |
+
+### `submit_sitemap`
+
+`POST /v1/bing/{account}/submit_sitemap` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `feedUrl` | `string (uri)` | evet |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/bing/{account}/remove_sitemap` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `feedUrl` | `string (uri)` | evet |  |
+
+### `blocked_urls`
+
+`GET /v1/bing/{account}/blocked_urls` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `block_url`
+
+`POST /v1/bing/{account}/block_url` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `blockedUrl` | `object` | evet |  |
+
+### `unblock_url`
+
+`DELETE /v1/bing/{account}/unblock_url` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `blockedUrl` | `object` | evet |  |
+
+### `page_preview_blocks`
+
+`GET /v1/bing/{account}/page_preview_blocks` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `block_page_preview`
+
+`POST /v1/bing/{account}/block_page_preview` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+| `reason` | `integer 0–2147483647` | evet |  |
+
+### `unblock_page_preview`
+
+`DELETE /v1/bing/{account}/unblock_page_preview` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `url` | `string (uri)` | evet |  |
+
+### `deep_link_blocks`
+
+`GET /v1/bing/{account}/deep_link_blocks` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `block_deep_link`
+
+`POST /v1/bing/{account}/block_deep_link` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `market` | `string` | evet |  |
+| `searchUrl` | `string (uri)` | evet |  |
+| `deepLinkUrl` | `string (uri)` | evet |  |
+
+### `unblock_deep_link`
+
+`DELETE /v1/bing/{account}/unblock_deep_link` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `market` | `string` | evet |  |
+| `searchUrl` | `string (uri)` | evet |  |
+| `deepLinkUrl` | `string (uri)` | evet |  |
+
+### `query_parameters`
+
+`GET /v1/bing/{account}/query_parameters` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `add_query_parameter`
+
+`POST /v1/bing/{account}/add_query_parameter` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `queryParameter` | `string` | evet |  |
+
+### `remove_query_parameter`
+
+`DELETE /v1/bing/{account}/remove_query_parameter` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `queryParameter` | `string` | evet |  |
+
+### `toggle_query_parameter`
+
+`POST /v1/bing/{account}/toggle_query_parameter` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `queryParameter` | `string` | evet |  |
+| `isEnabled` | `boolean` | evet |  |
+
+### `country_settings`
+
+`GET /v1/bing/{account}/country_settings` · okuma · sağlayıcı izni: `Webmaster.read`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `dateFormat` | `"raw" \| "iso"` | hayır |  |
+
+### `add_country_setting`
+
+`POST /v1/bing/{account}/add_country_setting` · yazma · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `settings` | `object` | evet |  |
+
+### `remove_country_setting`
+
+`DELETE /v1/bing/{account}/remove_country_setting` · yazma + silme · sağlayıcı izni: `Webmaster.manage`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | evet |  |
+| `settings` | `object` | evet |  |
+{/* parameters:bing:end */}
+
+## Kaynaklar
+
+[Bing Webmaster API](https://learn.microsoft.com/en-us/bingwebmaster/) · [IWebmasterApi yöntemleri](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi?view=bing-webmaster-dotnet) · [OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2) · [URL gönderim kotası](https://www4.bing.com/webmasters/help/url-submission-62f2860b)

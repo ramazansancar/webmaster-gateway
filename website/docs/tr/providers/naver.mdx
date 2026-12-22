@@ -1,0 +1,66 @@
+# Naver Search Advisor
+
+Crawl Request API yalnız onaylı iş ortaklarına açıktır. Sıradan siteler için Naver [IndexNow](./indexnow) kabul eder.
+
+## Kurulum
+
+| Değişken | Değer |
+| --- | --- |
+| `NAVER_ACCESS_TOKEN` | İş ortağı Bearer tokenı. |
+| `NAVER_SITE_URL` | Doğrulanmış site, örneğin `https://example.com/`. |
+| `NAVER_DAILY_QUOTA` | İş ortağı kotanıza uyan isteğe bağlı yerel günlük sınır. |
+
+```sh
+webmaster-gateway naver verify --input '{"urls":["https://example.com/article"],"type":"update"}'
+```
+
+## İşlemler
+
+{/* operations:naver:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`verify`](#verify) | `naver_verify` | `POST` | okuma | Validate Naver crawl payload syntax |
+| [`update`](#update) | `naver_update` | `POST` | yazma | Submit Naver updates |
+| [`delete`](#delete) | `naver_delete` | `DELETE` | yazma + silme | Submit Naver deletions |
+{/* operations:naver:end */}
+
+| Sınır | Değer |
+| --- | --- |
+| İstek başına URL | 1.000 |
+| Gövde boyutu | 2 MB |
+| Kota bitti | HTTP 402 / kod 1005 → `naver_quota` |
+
+## Parametreler
+
+{/* parameters:naver:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `verify`
+
+`POST /v1/naver/{account}/verify` · okuma · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+| `type` | `"update" \| "delete"` | hayır | `"update"` |
+
+### `update`
+
+`POST /v1/naver/{account}/update` · yazma · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+
+### `delete`
+
+`DELETE /v1/naver/{account}/delete` · yazma + silme · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `urls` | `string[]` | evet |  |
+{/* parameters:naver:end */}
+
+## Kaynaklar
+
+[Crawl Request API](https://searchadvisor.naver.com/guide/crawl-request-api) · [Naver'da IndexNow](https://searchadvisor.naver.com/guide/indexnow-request)

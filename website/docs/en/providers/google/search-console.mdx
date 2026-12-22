@@ -1,0 +1,419 @@
+# Google Search Console
+
+## Setup
+
+| Step | Detail |
+| --- | --- |
+| Enable the API | Search Console API in a Google Cloud project. |
+| Credential | Service account added as a user of the property (`GOOGLE_SERVICE_ACCOUNT_FILE`), or user OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`), or `GOOGLE_ACCESS_TOKEN`. |
+| Scope | `webmasters.readonly` for reads. Sitemap writes need `GOOGLE_WRITE_SCOPE=true` and the `webmasters` scope. |
+| Default property | Optional `GOOGLE_SITE_URL`, for example `sc-domain:example.com` or `https://example.com/`. |
+
+```sh
+webmaster-gateway google sites
+```
+
+## Operations
+
+{/* operations:google:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `google_sites` | `GET` | read | List Search Console properties |
+| [`site`](#site) | `google_site` | `GET` | read | Get a Search Console property |
+| [`queries`](#queries) | `google_queries` | `POST` | read | Query Search Analytics grouped by query |
+| [`pages`](#pages) | `google_pages` | `POST` | read | Query Search Analytics grouped by page |
+| [`countries`](#countries) | `google_countries` | `POST` | read | Query Search Analytics grouped by country |
+| [`devices`](#devices) | `google_devices` | `POST` | read | Query Search Analytics grouped by device |
+| [`timeseries`](#timeseries) | `google_timeseries` | `POST` | read | Query Search Analytics grouped by date |
+| [`analytics`](#analytics) | `google_analytics` | `POST` | read | Query paginated Search Analytics |
+| [`url_analytics`](#url_analytics) | `google_url_analytics` | `POST` | read | Query Search Analytics for an exact page URL |
+| [`summary`](#summary) | `google_summary` | `POST` | read | Read property totals, time series and top Search Analytics rows |
+| [`compare`](#compare) | `google_compare` | `POST` | read | Compare Search Analytics periods |
+| [`export`](#export) | `google_export` | `POST` | read | Export multi-section Search Analytics report |
+| [`sitemaps`](#sitemaps) | `google_sitemaps` | `GET` | read | List property sitemaps |
+| [`sitemap`](#sitemap) | `google_sitemap` | `GET` | read | Get a sitemap entry |
+| [`submit_sitemap`](#submit_sitemap) | `google_submit_sitemap` | `POST` | write | Register a sitemap with Search Console |
+| [`remove_sitemap`](#remove_sitemap) | `google_remove_sitemap` | `DELETE` | write + delete | Remove a sitemap registration |
+| [`inspect`](#inspect) | `google_inspect` | `POST` | read | Get Google's recorded URL Inspection result |
+{/* operations:google:end */}
+
+## Search Analytics options
+
+These fields apply to `analytics`, `url_analytics`, `queries`, `pages`, `countries`, `devices`, `timeseries`, `summary`, `compare` and `export`.
+
+| Field | Values | Default | Notes |
+| --- | --- | --- | --- |
+| `startDate`, `endDate` | `YYYY-MM-DD` | last 28 days ending 3 days ago (`final`) | Pacific time. Up to 16 months back. |
+| `days` | 1–500 | 28 | Used when `startDate` is omitted. |
+| `dimensions` | `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, `brandedClassification` | `["query"]` | Fixed per operation except `analytics` and `url_analytics`. |
+| `type` | `web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal` | `web` | |
+| `scope` | `overall`, `generativeAi` | `overall` | See below. |
+| `dataState` | `final`, `all`, `hourly_all` | `final` | `hour` needs `hourly_all` (last 10 days). |
+| `aggregationType` | `auto`, `byPage`, `byProperty`, `byNewsShowcasePanel` | `auto` | |
+| `filter` | `"dimension:operator:expression"` | none | Shorthand, for example `page:contains:/blog/`. |
+| `dimensionFilterGroups`, `filterLists` | Google request format | none | `filterLists` filters several countries or devices at once. |
+| `rowLimit`, `startRow`, `limit` | 1–25,000 / 0–1,000,000 / 1–1,000,000 | 25,000 / 0 / all | The gateway pages until `limit`. |
+| `format` | `json`, `csv`, `md` | `json` | See [Reports](../../reference/reports). |
+
+### Rules checked before the request
+
+| Input | Result |
+| --- | --- |
+| Filter on `date` or `hour` | `invalid_analytics`: Search Console groups by these but cannot filter them; use `startDate`/`endDate`. |
+| `searchAppearance` with another dimension | `invalid_analytics`: group by it alone, or filter by one of its values. |
+| `dimensions` on `queries`, `pages`, `countries`, `devices`, `timeseries` other than their own | `invalid_analytics`: use `analytics`. |
+| `brandedClassification` with a query filter, or before 2026-02-21, or on a URL-prefix sub-path property | `invalid_analytics` |
+
+### Generative AI scope
+
+`"scope": "generativeAi"` returns clicks, impressions and CTR from Google's generative AI features only.
+
+| Aspect | Value |
+| --- | --- |
+| Types | `web`, `webMultimodal`, `discover` |
+| Dimensions and filters | `page`, `country`, `device`, `date`, `hour` |
+| Rejected before the request | `query`, `searchAppearance`, `brandedClassification`; types `image`, `video`, `news`, `googleNews`; periods ending before 2026-05-18 |
+| Position | Not returned. Totals show `null`; CSV and Markdown omit the column. |
+| `summary` / `export` | Skip the query breakdown / default sections omit `query`. |
+| No rows | `missingDataReason: "no_rows_returned_no_generative_ai_impressions"` |
+
+These limits match Google's live HTTP 400 answers, recorded on 2026-12-23 ("Request for scope GENERATIVE_AI cannot be grouped by QUERY").
+
+## Example
+
+```sh
+webmaster-gateway google compare --input '{"siteUrl":"sc-domain:example.com","days":7,"dimensions":["device"],"format":"md"}' --raw
+```
+
+```text
+| device | current clicks | current impressions | current ctr | current position | previous clicks | ... | delta position |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Returned rows total | 51 | 6112 | 0.83% | 8.12 | 58 | ... | 0.21 |
+| MOBILE | 42 | 4898 | 0.86% | 7.90 | 48 | ... | 0.30 |
+```
+
+`compare` uses the preceding period of the same length unless `compareStartDate` and `compareEndDate` are given. Rows missing in one period keep `null` on that side.
+
+## Quotas
+
+| Method | Limit (Google) |
+| --- | --- |
+| `searchAnalytics.query` | 1,200/min per site and per user; 40,000/min and 30,000,000/day per project; 25,000 rows per request |
+| `urlInspection.index.inspect` | 600/min and 2,000/day per site; 15,000/min and 10,000,000/day per project |
+| Other methods | 20/s and 200/min per user; 100,000,000/day per project |
+
+The gateway applies these as local counters per process.
+
+## Parameters
+
+{/* parameters:google:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `sites`
+
+`GET /v1/google/{account}/sites` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+No parameters.
+
+### `site`
+
+`GET /v1/google/{account}/site` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+
+### `queries`
+
+`POST /v1/google/{account}/queries` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `pages`
+
+`POST /v1/google/{account}/pages` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `countries`
+
+`POST /v1/google/{account}/countries` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `devices`
+
+`POST /v1/google/{account}/devices` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `timeseries`
+
+`POST /v1/google/{account}/timeseries` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `analytics`
+
+`POST /v1/google/{account}/analytics` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `url_analytics`
+
+`POST /v1/google/{account}/url_analytics` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `url` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `summary`
+
+`POST /v1/google/{account}/summary` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+
+### `compare`
+
+`POST /v1/google/{account}/compare` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+| `compareStartDate` | `string (date)` | no |  |
+| `compareEndDate` | `string (date)` | no |  |
+
+### `export`
+
+`POST /v1/google/{account}/export` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `startDate` | `string (date)` | no |  |
+| `endDate` | `string (date)` | no |  |
+| `days` | `integer 1–500` | no |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | no | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | no | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | no | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | no | `"final"` |
+| `dimensionFilterGroups` | `object[]` | no |  |
+| `filterGroups` | `object[]` | no |  |
+| `filter` | `string[]` | no |  |
+| `filterLists` | `object[]` | no |  |
+| `rowLimit` | `integer 1–25000` | no | `25000` |
+| `startRow` | `integer 0–1000000` | no | `0` |
+| `limit` | `integer 1–1000000` | no |  |
+| `format` | `"json" \| "csv" \| "md"` | no | `"json"` |
+| `exportDimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | no |  |
+
+### `sitemaps`
+
+`GET /v1/google/{account}/sitemaps` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `sitemapIndex` | `string` | no |  |
+
+### `sitemap`
+
+`GET /v1/google/{account}/sitemap` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `sitemapUrl` | `string` | yes |  |
+
+### `submit_sitemap`
+
+`POST /v1/google/{account}/submit_sitemap` · write · provider permission: `https://www.googleapis.com/auth/webmasters`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `sitemapUrl` | `string` | yes |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/google/{account}/remove_sitemap` · write + delete · provider permission: `https://www.googleapis.com/auth/webmasters`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `sitemapUrl` | `string` | yes |  |
+
+### `inspect`
+
+`POST /v1/google/{account}/inspect` · read · provider permission: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `inspectionUrl` | `string` | yes |  |
+| `languageCode` | `string` | no |  |
+{/* parameters:google:end */}
+
+## Sources
+
+[API reference](https://developers.google.com/webmaster-tools/v1/api_reference_index) · [searchanalytics.query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [Quotas](https://developers.google.com/webmaster-tools/limits) · [Search Analytics API update, 2026-11](https://developers.google.com/search/blog/2026/11/search-analytics-api-update) · [Generative AI and platform data, 2026-12](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) · [Sitemaps](https://developers.google.com/webmaster-tools/v1/sitemaps)

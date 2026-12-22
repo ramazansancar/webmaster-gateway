@@ -1,0 +1,677 @@
+# Bing Webmaster Tools
+
+## Setup
+
+| Credential | Variables |
+| --- | --- |
+| API key (Webmaster Tools → Settings → API access) | `BING_API_KEY` |
+| OAuth access token | `BING_ACCESS_TOKEN` |
+| OAuth refresh | `BING_CLIENT_ID`, `BING_CLIENT_SECRET`, `BING_REFRESH_TOKEN` (scopes `Webmaster.read`, `Webmaster.manage`) |
+
+Optional `BING_SITE_URL` sets the default `siteUrl` for site reads and submissions. Site registration, verification, removal and role changes always need an explicit `siteUrl`.
+
+```sh
+webmaster-gateway bing sites
+webmaster-gateway bing crawl_settings --input '{"siteUrl":"https://example.com/"}'
+```
+
+## Operations
+
+{/* operations:bing:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `bing_sites` | `GET` | read | List sites available to the Bing account |
+| [`site_roles`](#site_roles) | `bing_site_roles` | `GET` | read | List delegated access to the site |
+| [`add_site`](#add_site) | `bing_add_site` | `POST` | write | Register an explicit site in the Bing account |
+| [`remove_site`](#remove_site) | `bing_remove_site` | `DELETE` | write + delete | Remove an explicit site from the Bing account |
+| [`verify_site`](#verify_site) | `bing_verify_site` | `POST` | write | Ask Bing to verify an explicit site |
+| [`add_site_role`](#add_site_role) | `bing_add_site_role` | `POST` | write | Grant another user access to the site |
+| [`remove_site_role`](#remove_site_role) | `bing_remove_site_role` | `DELETE` | write + delete | Revoke another user's site access |
+| [`timeseries`](#timeseries) | `bing_timeseries` | `GET` | read | Get Bing search traffic and ranking over time |
+| [`queries`](#queries) | `bing_queries` | `GET` | read | Get statistics for the top search queries |
+| [`pages`](#pages) | `bing_pages` | `GET` | read | Get statistics for the top pages |
+| [`query_traffic`](#query_traffic) | `bing_query_traffic` | `GET` | read | Get traffic over time for a search query |
+| [`query_pages`](#query_pages) | `bing_query_pages` | `GET` | read | Get page statistics for a search query |
+| [`page_queries`](#page_queries) | `bing_page_queries` | `GET` | read | Get search query statistics for a page |
+| [`query_page_detail`](#query_page_detail) | `bing_query_page_detail` | `GET` | read | Get detailed statistics for a query and page |
+| [`crawl_stats`](#crawl_stats) | `bing_crawl_stats` | `GET` | read | Get Bingbot crawl statistics |
+| [`crawl_issues`](#crawl_issues) | `bing_crawl_issues` | `GET` | read | Get URLs with reported crawl issues |
+| [`crawl_settings`](#crawl_settings) | `bing_crawl_settings` | `GET` | read | Read Bingbot crawl settings |
+| [`save_crawl_settings`](#save_crawl_settings) | `bing_save_crawl_settings` | `POST` | write | Update the site's Bingbot crawl settings |
+| [`fetched_urls`](#fetched_urls) | `bing_fetched_urls` | `GET` | read | List recent Bingbot fetch requests |
+| [`fetched_url_details`](#fetched_url_details) | `bing_fetched_url_details` | `GET` | read | Get the status and details of a Bingbot fetch |
+| [`fetch_url`](#fetch_url) | `bing_fetch_url` | `POST` | write | Request a Bingbot fetch for a page |
+| [`url_info`](#url_info) | `bing_url_info` | `GET` | read | Get Bing crawl and index information for a URL or domain |
+| [`url_traffic`](#url_traffic) | `bing_url_traffic` | `GET` | read | Get Bing search traffic for a URL |
+| [`url_children`](#url_children) | `bing_url_children` | `GET` | read | List child URLs for a Site Explorer directory |
+| [`url_children_traffic`](#url_children_traffic) | `bing_url_children_traffic` | `GET` | read | Get Bing search traffic for child URLs |
+| [`backlink_counts`](#backlink_counts) | `bing_backlink_counts` | `GET` | read | Get backlink counts by target URL |
+| [`url_backlinks`](#url_backlinks) | `bing_url_backlinks` | `GET` | read | Get inbound links for a target URL |
+| [`connected_pages`](#connected_pages) | `bing_connected_pages` | `GET` | read | List connected pages in Bing |
+| [`add_connected_page`](#add_connected_page) | `bing_add_connected_page` | `POST` | write | Register a connected page |
+| [`sitemaps`](#sitemaps) | `bing_sitemaps` | `GET` | read | List registered sitemaps and feeds |
+| [`sitemap_details`](#sitemap_details) | `bing_sitemap_details` | `GET` | read | Get child feeds and details for a sitemap index |
+| [`keyword`](#keyword) | `bing_keyword` | `GET` | read | Get Bing search impressions for a keyword in a market and period |
+| [`related_keywords`](#related_keywords) | `bing_related_keywords` | `GET` | read | Get related keywords and their Bing impressions in a market and period |
+| [`keyword_stats`](#keyword_stats) | `bing_keyword_stats` | `GET` | read | Get weekly Bing impressions for a keyword in a market |
+| [`submission_quota`](#submission_quota) | `bing_submission_quota` | `GET` | read | Get the site's current Bing URL submission quota |
+| [`content_quota`](#content_quota) | `bing_content_quota` | `GET` | read | Get the site's current Bing content submission quota |
+| [`submit_content`](#submit_content) | `bing_submit_content` | `POST` | write | Send page content as a base64-encoded HTTP response to Bing |
+| [`submit_url`](#submit_url) | `bing_submit_url` | `POST` | write | Submit a URL for Bing to consider for crawling and indexing |
+| [`submit_urls`](#submit_urls) | `bing_submit_urls` | `POST` | write | Submit a batch of up to 500 URLs to Bing |
+| [`submit_sitemap`](#submit_sitemap) | `bing_submit_sitemap` | `POST` | write | Submit a sitemap or feed to Bing |
+| [`remove_sitemap`](#remove_sitemap) | `bing_remove_sitemap` | `DELETE` | write + delete | Remove a registered sitemap or feed from Bing |
+| [`blocked_urls`](#blocked_urls) | `bing_blocked_urls` | `GET` | read | List URLs and directories blocked in Bing |
+| [`block_url`](#block_url) | `bing_block_url` | `POST` | write + delete | Block a page or directory in Bing |
+| [`unblock_url`](#unblock_url) | `bing_unblock_url` | `DELETE` | write | Remove a URL or directory block |
+| [`page_preview_blocks`](#page_preview_blocks) | `bing_page_preview_blocks` | `GET` | read | List active page preview blocks |
+| [`block_page_preview`](#block_page_preview) | `bing_block_page_preview` | `POST` | write + delete | Block the search preview for a page |
+| [`unblock_page_preview`](#unblock_page_preview) | `bing_unblock_page_preview` | `DELETE` | write | Remove a page preview block |
+| [`deep_link_blocks`](#deep_link_blocks) | `bing_deep_link_blocks` | `GET` | read | List Bing deep link blocks |
+| [`block_deep_link`](#block_deep_link) | `bing_block_deep_link` | `POST` | write + delete | Block a deep link for a market |
+| [`unblock_deep_link`](#unblock_deep_link) | `bing_unblock_deep_link` | `DELETE` | write | Remove a deep link block |
+| [`query_parameters`](#query_parameters) | `bing_query_parameters` | `GET` | read | List URL normalization parameters |
+| [`add_query_parameter`](#add_query_parameter) | `bing_add_query_parameter` | `POST` | write | Register a URL normalization parameter |
+| [`remove_query_parameter`](#remove_query_parameter) | `bing_remove_query_parameter` | `DELETE` | write + delete | Remove a URL normalization parameter |
+| [`toggle_query_parameter`](#toggle_query_parameter) | `bing_toggle_query_parameter` | `POST` | write | Enable or disable URL normalization for a parameter |
+| [`country_settings`](#country_settings) | `bing_country_settings` | `GET` | read | List regional targets for the site |
+| [`add_country_setting`](#add_country_setting) | `bing_add_country_setting` | `POST` | write | Add a geographic target to the site |
+| [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | write + delete | Remove a geographic target from the site |
+{/* operations:bing:end */}
+
+## Behavior
+
+| Topic | Behavior |
+| --- | --- |
+| Dates | Add `"dateFormat":"iso"` to get top-level timestamps as ISO 8601 UTC. Bing's unset value `/Date(-11644473600000)/` becomes `null`. Default keeps Bing's strings. |
+| Quotas | `submit_url(s)` read `submission_quota` first; `submit_content` reads `content_quota`. |
+| Batch size | `submit_urls`: 500 URLs. `submit_content`: 10 MiB decoded `httpMessage` + `structuredData`, sent as Base64. |
+| Results | `fetch_url` → `recrawl_requested`; submissions → `notification_received`. Check `url_info` later. |
+| `url_children` | Integer filters `CrawlDateFilter`, `DiscoveredDateFilter`, `DocFlagsFilters`, `HttpCodeFilters` go into Bing's `filterProperties`. |
+| `url_backlinks` | Target as `link` or `url`. |
+| MCP | `sites` and `site_roles` omit `AuthenticationCode`, `DnsVerificationCode`, `DelegatedCode`; use HTTP or CLI for them. |
+| Site move | Not available in the JSON API (HTTP 404 in the reference project); use the dashboard. |
+
+## Example
+
+```sh
+webmaster-gateway bing keyword_stats --input '{"q":"conversation cards","country":"us","language":"en-US","dateFormat":"iso"}'
+```
+
+```json
+{
+  "provider": "bing",
+  "operation": "keyword_stats",
+  "data": [
+    { "BroadImpressions": 21, "Date": "2026-12-05T00:00:00.000Z", "Impressions": 21, "Query": "conversation cards" },
+    { "BroadImpressions": 27, "Date": "2026-12-12T00:00:00.000Z", "Impressions": 27, "Query": "conversation cards" }
+  ],
+  "report": { "source": "GetKeywordStats", "dateRange": { "startDate": "2026-06-27", "endDate": "2026-12-19" } }
+}
+```
+
+Shortened from a live response on 2026-12-23.
+
+## Parameters
+
+{/* parameters:bing:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `sites`
+
+`GET /v1/bing/{account}/sites` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `site_roles`
+
+`GET /v1/bing/{account}/site_roles` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `includeAllSubdomains` | `boolean` | no | `false` |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `add_site`
+
+`POST /v1/bing/{account}/add_site` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+
+### `remove_site`
+
+`DELETE /v1/bing/{account}/remove_site` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+
+### `verify_site`
+
+`POST /v1/bing/{account}/verify_site` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+
+### `add_site_role`
+
+`POST /v1/bing/{account}/add_site_role` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `delegatedUrl` | `string (uri)` | yes |  |
+| `userEmail` | `string (email)` | yes |  |
+| `authenticationCode` | `string` | yes |  |
+| `isAdministrator` | `boolean` | yes |  |
+| `isReadOnly` | `boolean` | yes |  |
+
+### `remove_site_role`
+
+`DELETE /v1/bing/{account}/remove_site_role` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `siteRole` | `object` | yes |  |
+
+### `timeseries`
+
+`GET /v1/bing/{account}/timeseries` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `queries`
+
+`GET /v1/bing/{account}/queries` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `pages`
+
+`GET /v1/bing/{account}/pages` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `query_traffic`
+
+`GET /v1/bing/{account}/query_traffic` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `query` | `string` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `query_pages`
+
+`GET /v1/bing/{account}/query_pages` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `query` | `string` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `page_queries`
+
+`GET /v1/bing/{account}/page_queries` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `page` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `query_page_detail`
+
+`GET /v1/bing/{account}/query_page_detail` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `query` | `string` | yes |  |
+| `page` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `crawl_stats`
+
+`GET /v1/bing/{account}/crawl_stats` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `crawl_issues`
+
+`GET /v1/bing/{account}/crawl_issues` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `crawl_settings`
+
+`GET /v1/bing/{account}/crawl_settings` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `save_crawl_settings`
+
+`POST /v1/bing/{account}/save_crawl_settings` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `crawlSettings` | `object` | yes |  |
+
+### `fetched_urls`
+
+`GET /v1/bing/{account}/fetched_urls` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `fetched_url_details`
+
+`GET /v1/bing/{account}/fetched_url_details` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `fetch_url`
+
+`POST /v1/bing/{account}/fetch_url` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+
+### `url_info`
+
+`GET /v1/bing/{account}/url_info` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `url_traffic`
+
+`GET /v1/bing/{account}/url_traffic` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `url_children`
+
+`GET /v1/bing/{account}/url_children` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string` | yes |  |
+| `page` | `integer 0–65535` | no | `0` |
+| `CrawlDateFilter` | `integer 0–2147483647` | no | `0` |
+| `DiscoveredDateFilter` | `integer 0–2147483647` | no | `0` |
+| `DocFlagsFilters` | `integer 0–2147483647` | no | `0` |
+| `HttpCodeFilters` | `integer 0–2147483647` | no | `0` |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `url_children_traffic`
+
+`GET /v1/bing/{account}/url_children_traffic` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string` | yes |  |
+| `page` | `integer 0–65535` | no | `0` |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `backlink_counts`
+
+`GET /v1/bing/{account}/backlink_counts` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `page` | `integer 0–32767` | no | `0` |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `url_backlinks`
+
+`GET /v1/bing/{account}/url_backlinks` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `page` | `integer 0–32767` | no | `0` |
+| `link` | `string (uri)` | no |  |
+| `url` | `string (uri)` | no |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `connected_pages`
+
+`GET /v1/bing/{account}/connected_pages` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `add_connected_page`
+
+`POST /v1/bing/{account}/add_connected_page` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `masterUrl` | `string (uri)` | yes |  |
+
+### `sitemaps`
+
+`GET /v1/bing/{account}/sitemaps` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `sitemap_details`
+
+`GET /v1/bing/{account}/sitemap_details` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `feedUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `keyword`
+
+`GET /v1/bing/{account}/keyword` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `q` | `string` | yes |  |
+| `country` | `string` | yes |  |
+| `language` | `string` | yes |  |
+| `startDate` | `string (date)` | yes |  |
+| `endDate` | `string (date)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `related_keywords`
+
+`GET /v1/bing/{account}/related_keywords` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `q` | `string` | yes |  |
+| `country` | `string` | yes |  |
+| `language` | `string` | yes |  |
+| `startDate` | `string (date)` | yes |  |
+| `endDate` | `string (date)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `keyword_stats`
+
+`GET /v1/bing/{account}/keyword_stats` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `q` | `string` | yes |  |
+| `country` | `string` | yes |  |
+| `language` | `string` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `submission_quota`
+
+`GET /v1/bing/{account}/submission_quota` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `content_quota`
+
+`GET /v1/bing/{account}/content_quota` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `submit_content`
+
+`POST /v1/bing/{account}/submit_content` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+| `httpMessage` | `string (base64)` | yes |  |
+| `structuredData` | `string (base64)` | no | `""` |
+| `dynamicServing` | `integer 0–5` | no | `0` |
+
+### `submit_url`
+
+`POST /v1/bing/{account}/submit_url` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+
+### `submit_urls`
+
+`POST /v1/bing/{account}/submit_urls` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `urlList` | `string (uri)[]` | yes |  |
+
+### `submit_sitemap`
+
+`POST /v1/bing/{account}/submit_sitemap` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `feedUrl` | `string (uri)` | yes |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/bing/{account}/remove_sitemap` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `feedUrl` | `string (uri)` | yes |  |
+
+### `blocked_urls`
+
+`GET /v1/bing/{account}/blocked_urls` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `block_url`
+
+`POST /v1/bing/{account}/block_url` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `blockedUrl` | `object` | yes |  |
+
+### `unblock_url`
+
+`DELETE /v1/bing/{account}/unblock_url` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `blockedUrl` | `object` | yes |  |
+
+### `page_preview_blocks`
+
+`GET /v1/bing/{account}/page_preview_blocks` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `block_page_preview`
+
+`POST /v1/bing/{account}/block_page_preview` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+| `reason` | `integer 0–2147483647` | yes |  |
+
+### `unblock_page_preview`
+
+`DELETE /v1/bing/{account}/unblock_page_preview` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `url` | `string (uri)` | yes |  |
+
+### `deep_link_blocks`
+
+`GET /v1/bing/{account}/deep_link_blocks` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `block_deep_link`
+
+`POST /v1/bing/{account}/block_deep_link` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `market` | `string` | yes |  |
+| `searchUrl` | `string (uri)` | yes |  |
+| `deepLinkUrl` | `string (uri)` | yes |  |
+
+### `unblock_deep_link`
+
+`DELETE /v1/bing/{account}/unblock_deep_link` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `market` | `string` | yes |  |
+| `searchUrl` | `string (uri)` | yes |  |
+| `deepLinkUrl` | `string (uri)` | yes |  |
+
+### `query_parameters`
+
+`GET /v1/bing/{account}/query_parameters` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `add_query_parameter`
+
+`POST /v1/bing/{account}/add_query_parameter` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `queryParameter` | `string` | yes |  |
+
+### `remove_query_parameter`
+
+`DELETE /v1/bing/{account}/remove_query_parameter` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `queryParameter` | `string` | yes |  |
+
+### `toggle_query_parameter`
+
+`POST /v1/bing/{account}/toggle_query_parameter` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `queryParameter` | `string` | yes |  |
+| `isEnabled` | `boolean` | yes |  |
+
+### `country_settings`
+
+`GET /v1/bing/{account}/country_settings` · read · provider permission: `Webmaster.read`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `dateFormat` | `"raw" \| "iso"` | no |  |
+
+### `add_country_setting`
+
+`POST /v1/bing/{account}/add_country_setting` · write · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `settings` | `object` | yes |  |
+
+### `remove_country_setting`
+
+`DELETE /v1/bing/{account}/remove_country_setting` · write + delete · provider permission: `Webmaster.manage`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string (uri)` | yes |  |
+| `settings` | `object` | yes |  |
+{/* parameters:bing:end */}
+
+## Sources
+
+[Bing Webmaster API](https://learn.microsoft.com/en-us/bingwebmaster/) · [IWebmasterApi methods](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi?view=bing-webmaster-dotnet) · [OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2) · [URL submission quota](https://www4.bing.com/webmasters/help/url-submission-62f2860b)

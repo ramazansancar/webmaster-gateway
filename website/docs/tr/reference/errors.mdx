@@ -1,0 +1,52 @@
+# Hatalar
+
+Her hata aynı gövdeyle döner:
+
+```json
+{ "error": { "code": "invalid_analytics", "message": "timeseries groups by date only. Use analytics with dimensions for other groupings." } }
+```
+
+Sağlayıcı retleri `upstreamStatus` (sağlayıcının HTTP durumu) ekler. Google 400 yanıtında `upstreamMessage`, kimlik bilgisine benzeyen her şey temizlenmiş Google alan mesajını taşır.
+
+```json
+{ "error": { "code": "google_rejected", "message": "Provider rejected the request as invalid.", "upstreamStatus": 400,
+  "upstreamMessage": "Request for scope GENERATIVE_AI cannot be grouped by QUERY" } }
+```
+
+## Sağlayıcı hataları
+
+`<provider>` sağlayıcı kimliğidir, örneğin `bing_throttled`.
+
+| Kod | HTTP | Sağlayıcı durumu | Bağlantı durumu | Tekrar (okuma) |
+| --- | --- | --- | --- | --- |
+| `<provider>_rejected` | 400, 403, 404, 409, 422 | aynı | değişmez; 403 → `upstream_error` | hayır |
+| `<provider>_auth` | 502 | 401 | `upstream_error` | hayır |
+| `<provider>_throttled` | 429 | 429 | değişmez | evet, `Retry-After` 5 sn'ye kadar |
+| `<provider>_upstream` | 502 | 5xx ve diğerleri | `upstream_error` | evet |
+| `<provider>_timeout` / `_unreachable` | 504 / 502 | yok | `upstream_error` | evet |
+| `<provider>_invalid_response` | 502 | beklenmeyen gövdeli 2xx | `upstream_error` | hayır |
+
+Yazmalar hiçbir zaman tekrarlanmaz.
+
+## Gateway hataları
+
+| Kod | HTTP | Anlamı |
+| --- | --- | --- |
+| `invalid_input` | 400 | Girdi işlemin şemasına uymuyor. |
+| `invalid_analytics` | 400 | Search Analytics birleşimi istekten önce reddedildi. |
+| `invalid_period` | 400 | Bitiş tarihi başlangıçtan önce (Bing, Yandex, Seznam). 16 ay dışındaki Google tarihleri `invalid_analytics` döndürür. |
+| `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP girdisi okunamadı. |
+| `property_mismatch` | 400 | URL seçilen mülkün dışında. |
+| `unsafe_target` | 400 | Hedef standart portta genel bir adrese çözülmüyor. |
+| `unauthorized` | 401 | `API_TOKEN` eksik veya yanlış. |
+| `writes_disabled` | 403 | `ALLOW_WRITES` (yıkıcı işlemlerde ayrıca `ALLOW_DELETES`) açılmalı. |
+| `scope_required` | 403 | `GOOGLE_WRITE_SCOPE=true` olmadan Google sitemap yazması. |
+| `untrusted_host`, `untrusted_origin` | 403 | `Host`/`Origin` izinli değil. |
+| `unknown_provider_or_account`, `unknown_operation` | 404 | Ad katalogda yok. |
+| `body_too_large` | 413 | 4 MiB üstü (`bing/submit_content` için 16 MiB). |
+| `json_required` | 415 | `application/json` olmadan `POST`/`DELETE`. |
+| `local_quota` | 429 | Gateway'in sağlayıcı kotası için tuttuğu sayaç doldu. |
+| `invalid_configuration`, `environment_file` | 500 | Mesajda adı geçen `.env` değerlerini denetleyin. |
+| `provider_unavailable` | 503 | Kimlik bilgisi yok veya sağlayıcı kapalı. |
+
+Kaynak: [`src/core.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/core.ts), [`src/service.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/service.ts).

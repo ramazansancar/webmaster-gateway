@@ -1,0 +1,419 @@
+# Google Search Console
+
+## Kurulum
+
+| Adım | Ayrıntı |
+| --- | --- |
+| API'yi açın | Google Cloud projesinde Search Console API. |
+| Kimlik bilgisi | Mülke kullanıcı olarak eklenen servis hesabı (`GOOGLE_SERVICE_ACCOUNT_FILE`), kullanıcı OAuth'u (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`) veya `GOOGLE_ACCESS_TOKEN`. |
+| Kapsam | Okuma için `webmasters.readonly`. Sitemap yazması `GOOGLE_WRITE_SCOPE=true` ve `webmasters` kapsamı ister. |
+| Varsayılan mülk | İsteğe bağlı `GOOGLE_SITE_URL`, örneğin `sc-domain:example.com` veya `https://example.com/`. |
+
+```sh
+webmaster-gateway google sites
+```
+
+## İşlemler
+
+{/* operations:google:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `google_sites` | `GET` | okuma | List Search Console properties |
+| [`site`](#site) | `google_site` | `GET` | okuma | Get a Search Console property |
+| [`queries`](#queries) | `google_queries` | `POST` | okuma | Query Search Analytics grouped by query |
+| [`pages`](#pages) | `google_pages` | `POST` | okuma | Query Search Analytics grouped by page |
+| [`countries`](#countries) | `google_countries` | `POST` | okuma | Query Search Analytics grouped by country |
+| [`devices`](#devices) | `google_devices` | `POST` | okuma | Query Search Analytics grouped by device |
+| [`timeseries`](#timeseries) | `google_timeseries` | `POST` | okuma | Query Search Analytics grouped by date |
+| [`analytics`](#analytics) | `google_analytics` | `POST` | okuma | Query paginated Search Analytics |
+| [`url_analytics`](#url_analytics) | `google_url_analytics` | `POST` | okuma | Query Search Analytics for an exact page URL |
+| [`summary`](#summary) | `google_summary` | `POST` | okuma | Read property totals, time series and top Search Analytics rows |
+| [`compare`](#compare) | `google_compare` | `POST` | okuma | Compare Search Analytics periods |
+| [`export`](#export) | `google_export` | `POST` | okuma | Export multi-section Search Analytics report |
+| [`sitemaps`](#sitemaps) | `google_sitemaps` | `GET` | okuma | List property sitemaps |
+| [`sitemap`](#sitemap) | `google_sitemap` | `GET` | okuma | Get a sitemap entry |
+| [`submit_sitemap`](#submit_sitemap) | `google_submit_sitemap` | `POST` | yazma | Register a sitemap with Search Console |
+| [`remove_sitemap`](#remove_sitemap) | `google_remove_sitemap` | `DELETE` | yazma + silme | Remove a sitemap registration |
+| [`inspect`](#inspect) | `google_inspect` | `POST` | okuma | Get Google's recorded URL Inspection result |
+{/* operations:google:end */}
+
+## Search Analytics seçenekleri
+
+Bu alanlar `analytics`, `url_analytics`, `queries`, `pages`, `countries`, `devices`, `timeseries`, `summary`, `compare` ve `export` için geçerlidir.
+
+| Alan | Değerler | Varsayılan | Not |
+| --- | --- | --- | --- |
+| `startDate`, `endDate` | `YYYY-MM-DD` | 3 gün önce biten son 28 gün (`final`) | Pasifik saati. En fazla 16 ay geriye. |
+| `days` | 1–500 | 28 | `startDate` verilmezse kullanılır. |
+| `dimensions` | `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, `brandedClassification` | `["query"]` | `analytics` ve `url_analytics` dışında işlem başına sabit. |
+| `type` | `web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal` | `web` | |
+| `scope` | `overall`, `generativeAi` | `overall` | Aşağıya bakın. |
+| `dataState` | `final`, `all`, `hourly_all` | `final` | `hour` için `hourly_all` gerekir (son 10 gün). |
+| `aggregationType` | `auto`, `byPage`, `byProperty`, `byNewsShowcasePanel` | `auto` | |
+| `filter` | `"boyut:operatör:ifade"` | yok | Kısaltma, örneğin `page:contains:/blog/`. |
+| `dimensionFilterGroups`, `filterLists` | Google istek biçimi | yok | `filterLists` birden fazla ülke veya cihazı tek seferde süzer. |
+| `rowLimit`, `startRow`, `limit` | 1–25.000 / 0–1.000.000 / 1–1.000.000 | 25.000 / 0 / tümü | Gateway `limit` değerine kadar sayfalar. |
+| `format` | `json`, `csv`, `md` | `json` | Bkz. [Raporlar](../../reference/reports). |
+
+### İstekten önce denetlenen kurallar
+
+| Girdi | Sonuç |
+| --- | --- |
+| `date` veya `hour` süzgeci | `invalid_analytics`: Search Console bunlarla gruplar ama süzemez; `startDate`/`endDate` kullanın. |
+| `searchAppearance` ile başka boyut | `invalid_analytics`: tek başına gruplayın veya bir değeriyle süzün. |
+| `queries`, `pages`, `countries`, `devices`, `timeseries` için kendi boyutu dışında `dimensions` | `invalid_analytics`: `analytics` kullanın. |
+| Sorgu süzgeciyle, 2026-02-21 öncesinde veya alt yol URL öneki mülkünde `brandedClassification` | `invalid_analytics` |
+
+### Üretken yapay zekâ kapsamı
+
+`"scope": "generativeAi"` yalnız Google'ın üretken yapay zekâ özelliklerindeki tıklama, gösterim ve tıklama oranını döndürür.
+
+| Konu | Değer |
+| --- | --- |
+| Türler | `web`, `webMultimodal`, `discover` |
+| Boyut ve süzgeçler | `page`, `country`, `device`, `date`, `hour` |
+| İstekten önce reddedilenler | `query`, `searchAppearance`, `brandedClassification`; `image`, `video`, `news`, `googleNews` türleri; 2026-05-18'den önce biten dönemler |
+| Konum | Dönmez. Toplamlarda `null`; CSV ve Markdown sütunu göstermez. |
+| `summary` / `export` | Sorgu kırılımı atlanır / varsayılan bölümlerde `query` yok. |
+| Satır yok | `missingDataReason: "no_rows_returned_no_generative_ai_impressions"` |
+
+Bu sınırlar Google'ın 2026-12-23'te kaydedilen canlı HTTP 400 yanıtlarıyla aynıdır ("Request for scope GENERATIVE_AI cannot be grouped by QUERY").
+
+## Örnek
+
+```sh
+webmaster-gateway google compare --input '{"siteUrl":"sc-domain:example.com","days":7,"dimensions":["device"],"format":"md"}' --raw
+```
+
+```text
+| device | current clicks | current impressions | current ctr | current position | previous clicks | ... | delta position |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Returned rows total | 51 | 6112 | 0.83% | 8.12 | 58 | ... | 0.21 |
+| MOBILE | 42 | 4898 | 0.86% | 7.90 | 48 | ... | 0.30 |
+```
+
+`compare`, `compareStartDate` ve `compareEndDate` verilmezse aynı uzunluktaki önceki dönemi kullanır. Bir dönemde olmayan satırın o tarafı `null` kalır.
+
+## Kotalar
+
+| Yöntem | Sınır (Google) |
+| --- | --- |
+| `searchAnalytics.query` | Site ve kullanıcı başına 1.200/dk; proje başına 40.000/dk ve 30.000.000/gün; istek başına 25.000 satır |
+| `urlInspection.index.inspect` | Site başına 600/dk ve 2.000/gün; proje başına 15.000/dk ve 10.000.000/gün |
+| Diğer yöntemler | Kullanıcı başına 20/sn ve 200/dk; proje başına 100.000.000/gün |
+
+Gateway bunları süreç başına yerel sayaçlarla uygular.
+
+## Parametreler
+
+{/* parameters:google:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `sites`
+
+`GET /v1/google/{account}/sites` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+Parametre yok.
+
+### `site`
+
+`GET /v1/google/{account}/site` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+
+### `queries`
+
+`POST /v1/google/{account}/queries` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `pages`
+
+`POST /v1/google/{account}/pages` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `countries`
+
+`POST /v1/google/{account}/countries` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `devices`
+
+`POST /v1/google/{account}/devices` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `timeseries`
+
+`POST /v1/google/{account}/timeseries` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `analytics`
+
+`POST /v1/google/{account}/analytics` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `url_analytics`
+
+`POST /v1/google/{account}/url_analytics` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `url` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `summary`
+
+`POST /v1/google/{account}/summary` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+
+### `compare`
+
+`POST /v1/google/{account}/compare` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır | `["query"]` |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+| `compareStartDate` | `string (date)` | hayır |  |
+| `compareEndDate` | `string (date)` | hayır |  |
+
+### `export`
+
+`POST /v1/google/{account}/export` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `startDate` | `string (date)` | hayır |  |
+| `endDate` | `string (date)` | hayır |  |
+| `days` | `integer 1–500` | hayır |  |
+| `dimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+| `type` | `"web" \| "image" \| "video" \| "news" \| "discover" \| "googleNews" \| "webMultimodal"` | hayır | `"web"` |
+| `scope` | `"overall" \| "generativeAi"` | hayır | `"overall"` |
+| `aggregationType` | `"auto" \| "byPage" \| "byProperty" \| "byNewsShowcasePanel"` | hayır | `"auto"` |
+| `dataState` | `"final" \| "all" \| "hourly_all"` | hayır | `"final"` |
+| `dimensionFilterGroups` | `object[]` | hayır |  |
+| `filterGroups` | `object[]` | hayır |  |
+| `filter` | `string[]` | hayır |  |
+| `filterLists` | `object[]` | hayır |  |
+| `rowLimit` | `integer 1–25000` | hayır | `25000` |
+| `startRow` | `integer 0–1000000` | hayır | `0` |
+| `limit` | `integer 1–1000000` | hayır |  |
+| `format` | `"json" \| "csv" \| "md"` | hayır | `"json"` |
+| `exportDimensions` | `("query" \| "page" \| "country" \| "device" \| "date" \| "hour" \| "searchAppearance" \| "brandedClassification")[]` | hayır |  |
+
+### `sitemaps`
+
+`GET /v1/google/{account}/sitemaps` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `sitemapIndex` | `string` | hayır |  |
+
+### `sitemap`
+
+`GET /v1/google/{account}/sitemap` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `sitemapUrl` | `string` | evet |  |
+
+### `submit_sitemap`
+
+`POST /v1/google/{account}/submit_sitemap` · yazma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `sitemapUrl` | `string` | evet |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/google/{account}/remove_sitemap` · yazma + silme · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `sitemapUrl` | `string` | evet |  |
+
+### `inspect`
+
+`POST /v1/google/{account}/inspect` · okuma · sağlayıcı izni: `https://www.googleapis.com/auth/webmasters.readonly`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | evet |  |
+| `inspectionUrl` | `string` | evet |  |
+| `languageCode` | `string` | hayır |  |
+{/* parameters:google:end */}
+
+## Kaynaklar
+
+[API başvurusu](https://developers.google.com/webmaster-tools/v1/api_reference_index) · [searchanalytics.query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [Kotalar](https://developers.google.com/webmaster-tools/limits) · [Search Analytics API güncellemesi, 2026-11](https://developers.google.com/search/blog/2026/11/search-analytics-api-update) · [Üretken yapay zekâ ve platform verisi, 2026-12](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) · [Sitemaps](https://developers.google.com/webmaster-tools/v1/sitemaps)

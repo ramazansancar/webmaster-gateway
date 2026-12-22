@@ -1,0 +1,82 @@
+# CLI
+
+```text
+webmaster-gateway serve      Start the HTTP API
+webmaster-gateway mcp        Start the stdio MCP server
+webmaster-gateway providers
+webmaster-gateway <provider> <operation> [--account ID] [--input JSON | --file PATH] [--raw]
+webmaster-gateway <provider,provider,...> <operation> [--account ID] [--input JSON | --file PATH]
+webmaster-gateway batch (--input JSON | --file PATH)
+Use --file - to read JSON from stdin.
+```
+
+From a source checkout, replace `webmaster-gateway` with `pnpm cli` (or `pnpm --silent cli` for JSON-only output).
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `--input JSON` | Operation input inline. |
+| `--file PATH` | Read input JSON from a file; `-` reads stdin. |
+| `--account ID` | Account from `ACCOUNTS_FILE`; default `default`. |
+| `--raw` | Print a CSV or Markdown report as plain text instead of the JSON envelope. |
+
+Input limit: 4 MiB, or 16 MiB for `bing submit_content`. Source: [`src/cli.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/cli.ts), [`src/limits.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/limits.ts).
+
+## Same operation on several providers
+
+```sh
+webmaster-gateway "google,bing,yandex" sites
+```
+
+## Different requests in one run
+
+`requests.json`:
+
+```json
+[
+  { "provider": "google", "operation": "sites" },
+  { "provider": "bing", "account": "agency", "operation": "backlink_counts",
+    "input": { "siteUrl": "https://example.com/", "page": 0 } },
+  { "provider": "seo", "operation": "robots", "input": { "url": "https://example.com/" } }
+]
+```
+
+```sh
+webmaster-gateway batch --file requests.json
+```
+
+Requests run in parallel. `results` keeps the input order. Each entry has `ok` and `status`.
+
+Example with one failing entry (real output, 2026-12-23; `bing` has no `robots` operation):
+
+```sh
+webmaster-gateway "seo,bing" robots --input '{"url":"https://example.com/"}'
+```
+
+```json
+{
+  "results": [
+    {
+      "ok": true, "status": 200,
+      "provider": "seo", "account": "default", "source": "Public website HTTP",
+      "operation": "robots", "cache": "MISS",
+      "data": { "url": "https://example.com/robots.txt", "status": 404, "rules": [], "groups": [], "sitemaps": [] }
+    },
+    {
+      "provider": "bing", "account": "default", "operation": "robots",
+      "ok": false, "status": 404,
+      "error": { "code": "unknown_operation", "message": "Provider operation does not exist." }
+    }
+  ]
+}
+```
+
+## Exit codes
+
+| Code | When |
+| --- | --- |
+| `0` | Every request succeeded. |
+| `1` | At least one request failed, or the arguments were invalid. All results are still printed to stdout. |
+
+Errors of a single request go to stderr as `{"error":{"code":"...","message":"..."}}`.

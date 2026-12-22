@@ -1,0 +1,205 @@
+# Yandex Webmaster
+
+## Kurulum
+
+| Adım | Ayrıntı |
+| --- | --- |
+| OAuth uygulaması | Yandex OAuth'ta kaydedin. Kapsamlar: `webmaster:hostinfo` (okuma), `webmaster:verify` (yönetim). |
+| Token | `YANDEX_ACCESS_TOKEN`. Gateway kullanıcı kimliğini bulur; `YANDEX_USER_ID` ile verilebilir. |
+| Mülk | Yandex Webmaster'da doğrulanmış olmalı. Host kimliği `https:example.com:443` biçimindedir. |
+
+```sh
+webmaster-gateway yandex sites
+```
+
+## İşlemler
+
+{/* operations:yandex:start */}
+| İşlem | MCP aracı | HTTP | Erişim | Açıklama |
+| --- | --- | --- | --- | --- |
+| [`sites`](#sites) | `yandex_sites` | `GET` | okuma | List Yandex Webmaster properties |
+| [`site`](#site) | `yandex_site` | `GET` | okuma | Get Yandex property |
+| [`summary`](#summary) | `yandex_summary` | `GET` | okuma | Get Yandex site health and index counts |
+| [`diagnostics`](#diagnostics) | `yandex_diagnostics` | `GET` | okuma | Read Yandex diagnostic issues |
+| [`queries`](#queries) | `yandex_queries` | `GET` | okuma | Read popular Yandex search queries |
+| [`query_history`](#query_history) | `yandex_query_history` | `GET` | okuma | Read Yandex query metric history |
+| [`index_history`](#index_history) | `yandex_index_history` | `GET` | okuma | Read history of Yandex crawler indexing HTTP outcomes |
+| [`sitemaps`](#sitemaps) | `yandex_sitemaps` | `GET` | okuma | List sitemaps discovered by Yandex |
+| [`submitted_sitemaps`](#submitted_sitemaps) | `yandex_submitted_sitemaps` | `GET` | okuma | List user-submitted sitemaps |
+| [`sitemap`](#sitemap) | `yandex_sitemap` | `GET` | okuma | Read a sitemap entry |
+| [`submit_sitemap`](#submit_sitemap) | `yandex_submit_sitemap` | `POST` | yazma | Register a Yandex sitemap |
+| [`remove_sitemap`](#remove_sitemap) | `yandex_remove_sitemap` | `DELETE` | yazma + silme | Remove a user-registered Yandex sitemap |
+| [`recrawl_quota`](#recrawl_quota) | `yandex_recrawl_quota` | `GET` | okuma | Read the remaining daily Yandex recrawl quota |
+| [`recrawl_tasks`](#recrawl_tasks) | `yandex_recrawl_tasks` | `GET` | okuma | List Yandex recrawl tasks |
+| [`recrawl_status`](#recrawl_status) | `yandex_recrawl_status` | `GET` | okuma | Read Yandex recrawl task status |
+| [`recrawl`](#recrawl) | `yandex_recrawl` | `POST` | yazma | Request Yandex to recrawl a URL |
+{/* operations:yandex:end */}
+
+## Davranış
+
+| Konu | Davranış |
+| --- | --- |
+| Yeniden tarama | `recrawl` önce `recrawl_quota` okur. Kotalar Moskova saatiyle gece yarısı sıfırlanır. |
+| Görev durumu | `recrawl_status` Yandex'in durumunu verir; taramayı yalnız `DONE` doğrular. |
+| Sorgu listeleri | Popüler sorgular ilk 3.000 içinden istek başına en çok 500 satır döndürür. |
+
+## Parametreler
+
+{/* parameters:yandex:start */}
+Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır (varsayılan `default`).
+
+### `sites`
+
+`GET /v1/yandex/{account}/sites` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+Parametre yok.
+
+### `site`
+
+`GET /v1/yandex/{account}/site` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+
+### `summary`
+
+`GET /v1/yandex/{account}/summary` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+
+### `diagnostics`
+
+`GET /v1/yandex/{account}/diagnostics` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+
+### `queries`
+
+`GET /v1/yandex/{account}/queries` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `dateFrom` | `string (date)` | hayır |  |
+| `dateTo` | `string (date)` | hayır |  |
+| `queryIndicator` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS" \| "AVG_SHOW_POSITION" \| "AVG_CLICK_POSITION"` | hayır |  |
+| `deviceTypeIndicator` | `"ALL" \| "DESKTOP" \| "MOBILE_AND_TABLET" \| "MOBILE" \| "TABLET"` | hayır |  |
+| `orderBy` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS"` | hayır | `"TOTAL_SHOWS"` |
+| `offset` | `integer 0–2999` | hayır | `0` |
+| `limit` | `integer 1–500` | hayır | `500` |
+
+### `query_history`
+
+`GET /v1/yandex/{account}/query_history` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `dateFrom` | `string (date)` | hayır |  |
+| `dateTo` | `string (date)` | hayır |  |
+| `queryIndicator` | `"TOTAL_SHOWS" \| "TOTAL_CLICKS" \| "AVG_SHOW_POSITION" \| "AVG_CLICK_POSITION"` | hayır |  |
+| `deviceTypeIndicator` | `"ALL" \| "DESKTOP" \| "MOBILE_AND_TABLET" \| "MOBILE" \| "TABLET"` | hayır |  |
+| `queryId` | `string` | hayır |  |
+
+### `index_history`
+
+`GET /v1/yandex/{account}/index_history` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `dateFrom` | `string (date)` | hayır |  |
+| `dateTo` | `string (date)` | hayır |  |
+
+### `sitemaps`
+
+`GET /v1/yandex/{account}/sitemaps` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `from` | `string` | hayır |  |
+| `parentId` | `string` | hayır |  |
+| `limit` | `integer 1–100` | hayır |  |
+
+### `submitted_sitemaps`
+
+`GET /v1/yandex/{account}/submitted_sitemaps` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+
+### `sitemap`
+
+`GET /v1/yandex/{account}/sitemap` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `sitemapId` | `string` | evet |  |
+| `userAdded` | `boolean` | hayır | `false` |
+
+### `submit_sitemap`
+
+`POST /v1/yandex/{account}/submit_sitemap` · yazma · sağlayıcı izni: `webmaster:verify + verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `url` | `string` | evet |  |
+
+### `remove_sitemap`
+
+`DELETE /v1/yandex/{account}/remove_sitemap` · yazma + silme · sağlayıcı izni: `webmaster:verify + verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `sitemapId` | `string` | evet |  |
+
+### `recrawl_quota`
+
+`GET /v1/yandex/{account}/recrawl_quota` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+
+### `recrawl_tasks`
+
+`GET /v1/yandex/{account}/recrawl_tasks` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `offset` | `integer 0–9007199254740991` | hayır |  |
+| `limit` | `integer 1–100` | hayır |  |
+
+### `recrawl_status`
+
+`GET /v1/yandex/{account}/recrawl_status` · okuma · sağlayıcı izni: `webmaster:hostinfo`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `taskId` | `string (uuid)` | evet |  |
+
+### `recrawl`
+
+`POST /v1/yandex/{account}/recrawl` · yazma · sağlayıcı izni: `webmaster:verify + verified site`
+
+| Alan | Tür | Zorunlu | Varsayılan |
+| --- | --- | --- | --- |
+| `hostId` | `string` | evet |  |
+| `url` | `string` | evet |  |
+{/* parameters:yandex:end */}
+
+## Kaynaklar
+
+[API yöntemleri](https://yandex.ru/dev/webmaster/doc/en/concepts/getting-started) · [OAuth tokenı](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) · [Kotalar](https://yandex.ru/support/webmaster/en/indexing-options/quotas)

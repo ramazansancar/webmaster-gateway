@@ -23,7 +23,7 @@
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-openapi-ve-raporlar)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
 
-[İlk kurulum](#i̇lk-kurulum) · [MCP](#mcp-kurulumu) · [Sağlayıcılar](#sağlayıcıları-bağlama) · [Belgeler](docs/Readme.md) · [English](README.md)
+[İlk kurulum](#i̇lk-kurulum) · [MCP](#mcp-kurulumu) · [Sağlayıcılar](#sağlayıcıları-bağlama) · [Belgeler](https://ramazansancar.github.io/webmaster-gateway/tr/) · [English](README.md)
 
 </div>
 

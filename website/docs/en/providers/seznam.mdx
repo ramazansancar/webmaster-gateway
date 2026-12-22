@@ -1,0 +1,115 @@
+# Seznam Webmaster
+
+## Setup
+
+| Variable | Value |
+| --- | --- |
+| `SEZNAM_SITE_URL` | The exact verified origin, for example `https://example.com/`. |
+| `SEZNAM_API_KEY` | The property's API key from Seznam Webmaster. |
+| `SEZNAM_REINDEX_DAILY_LIMIT` | Local recrawl counter, default 500. |
+
+`database_info` is public and needs no key.
+
+```sh
+webmaster-gateway seznam database_info
+webmaster-gateway seznam site
+```
+
+## Operations
+
+{/* operations:seznam:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`database_info`](#database_info) | `seznam_database_info` | `GET` | read | Read the Seznam Webmaster database release |
+| [`site`](#site) | `seznam_site` | `GET` | read | Read Seznam Webmaster site overview |
+| [`documents`](#documents) | `seznam_documents` | `GET` | read | Read Seznam crawl, index, redirect and error counts with URL samples |
+| [`document`](#document) | `seznam_document` | `GET` | read | Read Seznam's recorded crawl and index state for one URL |
+| [`index_history`](#index_history) | `seznam_index_history` | `GET` | read | Read Seznam daily crawler and index metrics |
+| [`recrawl`](#recrawl) | `seznam_recrawl` | `POST` | write | Request Seznam to recrawl one verified URL |
+{/* operations:seznam:end */}
+
+| Operation | Seznam endpoint |
+| --- | --- |
+| `database_info` | `GET /database-info` |
+| `site` | `GET /web` |
+| `documents` | `GET /web/documents` (up to 1,000 sample URLs per category) |
+| `document` | `GET /web/document` |
+| `index_history` | `GET /web/documents-history` (`dateFrom`, `dateTo`) |
+| `recrawl` | `POST /web/document/reindex` |
+
+## Responses
+
+| Seznam status | Gateway result |
+| --- | --- |
+| 200 | `data` with the response; `report.upstreamStatus: 200`. |
+| 204 | `data: null`, `missingDataReason: "provider_data_not_available"`. |
+| 404 on `document` | `data: null`, `missingDataReason: "document_not_found"`, `lifecycle.indexed: false`. The connection stays `verified`. |
+| 401 | `seznam_auth`; the account connection becomes `upstream_error`. |
+
+Example for a URL that Seznam has not recorded (live, 2026-12-23):
+
+```json
+{
+  "provider": "seznam",
+  "operation": "document",
+  "data": null,
+  "propertyId": "https://example.com/",
+  "report": { "source": "/web/document", "upstreamStatus": 404, "timeZone": null, "dateRange": null, "missingDataReason": "document_not_found" },
+  "lifecycle": { "crawledAt": null, "indexed": false }
+}
+```
+
+Limits per user and site: 5 requests/s, 100/min, 500 recrawls/day.
+
+## Parameters
+
+{/* parameters:seznam:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `database_info`
+
+`GET /v1/seznam/{account}/database_info` · read · provider permission: `Public Seznam database information`
+
+No parameters.
+
+### `site`
+
+`GET /v1/seznam/{account}/site` · read · provider permission: `Seznam verified property's API key`
+
+No parameters.
+
+### `documents`
+
+`GET /v1/seznam/{account}/documents` · read · provider permission: `Seznam verified property's API key`
+
+No parameters.
+
+### `document`
+
+`GET /v1/seznam/{account}/document` · read · provider permission: `Seznam verified property's API key`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `url` | `string` | yes |  |
+
+### `index_history`
+
+`GET /v1/seznam/{account}/index_history` · read · provider permission: `Seznam verified property's API key`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `dateFrom` | `string (date)` | no |  |
+| `dateTo` | `string (date)` | no |  |
+
+### `recrawl`
+
+`POST /v1/seznam/{account}/recrawl` · write · provider permission: `Seznam API key with property write rights`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `url` | `string` | yes |  |
+{/* parameters:seznam:end */}
+
+## Sources
+
+[Swagger](https://reporter.seznam.cz/wm-api/swagger.json) · [Seznam Webmaster help](https://o-seznam.cz/napoveda/vyhledavani/seznam-webmaster/)

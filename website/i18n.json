@@ -1,0 +1,107 @@
+{
+  "languagesText": {
+    "tr": "Diller"
+  },
+  "themeText": {
+    "tr": "Tema"
+  },
+  "versionsText": {
+    "tr": "Sürümler"
+  },
+  "menuTitle": {
+    "tr": "Menü"
+  },
+  "outlineTitle": {
+    "tr": "BU SAYFADA"
+  },
+  "scrollToTopText": {
+    "tr": "Başa dön"
+  },
+  "lastUpdatedText": {
+    "tr": "Son güncelleme"
+  },
+  "lastUpdatedAuthorText": {
+    "tr": "yazan"
+  },
+  "prevPageText": {
+    "tr": "Önceki sayfa"
+  },
+  "nextPageText": {
+    "tr": "Sonraki sayfa"
+  },
+  "sourceCodeText": {
+    "tr": "Kaynak kod"
+  },
+  "searchPlaceholderText": {
+    "tr": "Ara"
+  },
+  "searchPanelCancelText": {
+    "tr": "Vazgeç"
+  },
+  "searchNoResultsText": {
+    "tr": "Sonuç bulunamadı"
+  },
+  "searchSuggestedQueryText": {
+    "tr": "Farklı anahtar kelimeler deneyin"
+  },
+  "overview.filterNameText": {
+    "tr": "Süz"
+  },
+  "overview.filterPlaceholderText": {
+    "tr": "İşlem ara"
+  },
+  "overview.filterNoResultText": {
+    "tr": "Eşleşen işlem yok"
+  },
+  "openInText": {
+    "tr": "{{name}} ile aç"
+  },
+  "copyMarkdownText": {
+    "tr": "Markdown'ı kopyala"
+  },
+  "copyMarkdownLinkText": {
+    "tr": "Markdown bağlantısını kopyala"
+  },
+  "viewMarkdownText": {
+    "tr": "Markdown olarak gör"
+  },
+  "editLinkText": {
+    "tr": "Bu sayfayı düzenle"
+  },
+  "codeButtonGroupCopyButtonText": {
+    "tr": "Kodu kopyala"
+  },
+  "codeButtonGroupWrapButtonText": {
+    "tr": "Satır kaydırmayı değiştir"
+  },
+  "notFoundText": {
+    "tr": "SAYFA BULUNAMADI"
+  },
+  "takeMeHomeText": {
+    "tr": "Ana sayfaya dön"
+  },
+  "errorTitleText": {
+    "tr": "Bir sorun oluştu"
+  },
+  "errorDescriptionText": {
+    "tr": "Bu sayfa yüklenemedi. Sayfayı yenileyin veya ana sayfaya dönün."
+  },
+  "reloadPageText": {
+    "tr": "Sayfayı yenile"
+  },
+  "errorDetailsText": {
+    "tr": "Hata ayrıntıları"
+  },
+  "promptCopyText": {
+    "tr": "İstemi kopyala"
+  },
+  "promptCopiedText": {
+    "tr": "Kopyalandı"
+  },
+  "promptExpandText": {
+    "tr": "Genişlet"
+  },
+  "promptCollapseText": {
+    "tr": "Daralt"
+  }
+}

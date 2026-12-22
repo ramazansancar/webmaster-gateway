@@ -1,0 +1,52 @@
+# Errors
+
+Every error has the same body:
+
+```json
+{ "error": { "code": "invalid_analytics", "message": "timeseries groups by date only. Use analytics with dimensions for other groupings." } }
+```
+
+Provider rejections add `upstreamStatus` (the provider's HTTP status). On a Google 400, `upstreamMessage` carries Google's field message with anything shaped like a credential removed.
+
+```json
+{ "error": { "code": "google_rejected", "message": "Provider rejected the request as invalid.", "upstreamStatus": 400,
+  "upstreamMessage": "Request for scope GENERATIVE_AI cannot be grouped by QUERY" } }
+```
+
+## Provider errors
+
+`<provider>` is the provider ID, for example `bing_throttled`.
+
+| Code | HTTP | Provider status | Connection state | Retried (reads) |
+| --- | --- | --- | --- | --- |
+| `<provider>_rejected` | 400, 403, 404, 409, 422 | same | unchanged; 403 → `upstream_error` | no |
+| `<provider>_auth` | 502 | 401 | `upstream_error` | no |
+| `<provider>_throttled` | 429 | 429 | unchanged | yes, honoring `Retry-After` up to 5 s |
+| `<provider>_upstream` | 502 | 5xx and others | `upstream_error` | yes |
+| `<provider>_timeout` / `_unreachable` | 504 / 502 | none | `upstream_error` | yes |
+| `<provider>_invalid_response` | 502 | 2xx with unexpected body | `upstream_error` | no |
+
+Writes are never retried.
+
+## Gateway errors
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `invalid_input` | 400 | Input does not match the operation schema. |
+| `invalid_analytics` | 400 | Search Analytics combination rejected before the request. |
+| `invalid_period` | 400 | End date before start date (Bing, Yandex, Seznam). Google date ranges outside 16 months return `invalid_analytics`. |
+| `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP input could not be read. |
+| `property_mismatch` | 400 | URL is outside the selected property. |
+| `unsafe_target` | 400 | Target does not resolve to a public address on a standard port. |
+| `unauthorized` | 401 | Missing or wrong `API_TOKEN`. |
+| `writes_disabled` | 403 | Enable `ALLOW_WRITES` (and `ALLOW_DELETES` for destructive operations). |
+| `scope_required` | 403 | Google sitemap write without `GOOGLE_WRITE_SCOPE=true`. |
+| `untrusted_host`, `untrusted_origin` | 403 | `Host`/`Origin` not allowed. |
+| `unknown_provider_or_account`, `unknown_operation` | 404 | Name not in the catalog. |
+| `body_too_large` | 413 | Over 4 MiB (16 MiB for `bing/submit_content`). |
+| `json_required` | 415 | `POST`/`DELETE` without `application/json`. |
+| `local_quota` | 429 | Gateway's own counter for a provider quota is used up. |
+| `invalid_configuration`, `environment_file` | 500 | Check the `.env` values named in the message. |
+| `provider_unavailable` | 503 | Credentials missing, or the provider is disabled. |
+
+Source: [`src/core.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/core.ts), [`src/service.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/service.ts).

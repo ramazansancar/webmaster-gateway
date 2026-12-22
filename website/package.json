@@ -1,0 +1,21 @@
+{
+  "name": "webmaster-gateway-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "catalog": "node scripts/catalog.mjs",
+    "dev": "nodemon",
+    "build": "node scripts/catalog.mjs && rspress build",
+    "preview": "rspress preview"
+  },
+  "dependencies": {
+    "@rspress/core": "2.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "nodemon": "3.1.14",
+    "typescript": "7.1.2"
+  }
+}

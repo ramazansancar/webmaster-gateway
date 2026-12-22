@@ -1,0 +1,40 @@
+# Limits
+
+## Gateway
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| JSON input | 4 MiB | `DEFAULT_JSON_BYTES` |
+| JSON input for `bing/submit_content` | 16 MiB | `CONTENT_JSON_BYTES` |
+| Bing content (decoded) | 10 MiB | `MAX_BING_CONTENT_BYTES` |
+| Bing URL batch | 500 | `MAX_BING_URL_BATCH` |
+| IndexNow URL batch | 10,000 | `MAX_INDEXNOW_URL_BATCH` |
+| Read cache | `CACHE_TTL_SECONDS`, default 60 s | `src/config.ts` |
+| Read retries | 2, backoff 250 ms × 2ⁿ or `Retry-After` ≤ 5 s | `src/core.ts` |
+
+`GET /limits` returns these values:
+
+```json
+{
+  "maxUrlsPerBatch": 500,
+  "siteQuota": "/v1/bing/{account}/submission_quota",
+  "maxContentBytes": 10485760,
+  "contentQuota": "/v1/bing/{account}/content_quota",
+  "indexNowMaxUrlsPerBatch": 10000
+}
+```
+
+## Providers
+
+| Provider | Documented limit | Gateway handling |
+| --- | --- | --- |
+| Google Search Console | 1,200 analytics/min per site and user; 2,000 inspections/day per site | Local per-process counters |
+| Google Indexing API | 200 publish/day per project (default) | `GOOGLE_INDEXING_DAILY_LIMIT` |
+| Bing | 500 URLs/request; daily and monthly URL quota per site | Reads `submission_quota`/`content_quota` before writes |
+| Yandex | Recrawl quota per host, reset at midnight Moscow time | Reads `recrawl_quota` before `recrawl` |
+| IndexNow | 10,000 URLs/request | Batch check |
+| Naver | 1,000 URLs and 2 MB per request; partner daily quota | `NAVER_DAILY_QUOTA` |
+| Seznam | 5/s, 100/min, 500 recrawls/day | Local counters, `SEZNAM_REINDEX_DAILY_LIMIT` |
+| Baidu | 2,000 URLs/request; daily quota per site | `BAIDU_DAILY_QUOTA`, `remain` |
+
+Local counters do not see other processes or replicas; the provider's own quota still applies. Details and sources: [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md).

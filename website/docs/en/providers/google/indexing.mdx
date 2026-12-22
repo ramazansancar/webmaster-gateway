@@ -1,0 +1,68 @@
+# Google Indexing API
+
+The Indexing API is separate from Search Console and starts disabled. Google limits it to pages with `JobPosting` or a `BroadcastEvent` inside a `VideoObject`.
+
+## Setup
+
+| Step | Detail |
+| --- | --- |
+| Enable | Indexing API in Google Cloud; `ENABLE_GOOGLE_INDEXING=true`. |
+| Credential | Service account with **owner** access to the Search Console property: `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` or `GOOGLE_INDEXING_ACCESS_TOKEN`. |
+| Quota | Default 200 publish requests per project per day; production use needs Google approval. `GOOGLE_INDEXING_DAILY_LIMIT` sets the local counter. |
+| Removals | `GOOGLE_INDEXING_ELIGIBLE_FILE`: JSON map of exact URL → previously eligible type. |
+
+## Operations
+
+{/* operations:google_indexing:start */}
+| Operation | MCP tool | HTTP | Access | Summary |
+| --- | --- | --- | --- | --- |
+| [`metadata`](#metadata) | `google_indexing_metadata` | `GET` | read | Read Google Indexing API notification history |
+| [`notify`](#notify) | `google_indexing_notify` | `POST` | write | Notify Google about an eligible updated page |
+| [`remove`](#remove) | `google_indexing_remove` | `DELETE` | write + delete | Notify Google about deletion of a previously eligible page |
+{/* operations:google_indexing:end */}
+
+## Checks before a notification
+
+| Operation | Gateway check | Error |
+| --- | --- | --- |
+| `notify` | The page's public JSON-LD has a supported type. | `ineligible_indexing_page` |
+| `remove` | The URL is in the eligibility file, and the page now returns 404/410 or has `robots noindex` in the HTML head. | `eligibility_manifest_required`, `indexed_page_still_available` |
+
+## Parameters
+
+{/* parameters:google_indexing:start */}
+Every operation also accepts `account` (default `default`) to select an account from `ACCOUNTS_FILE`.
+
+### `metadata`
+
+`GET /v1/google_indexing/{account}/metadata` · read · provider permission: `https://www.googleapis.com/auth/indexing`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `url` | `string` | yes |  |
+
+### `notify`
+
+`POST /v1/google_indexing/{account}/notify` · write · provider permission: `https://www.googleapis.com/auth/indexing and verified site ownership`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `url` | `string` | yes |  |
+| `eligibility` | `"JobPosting" \| "BroadcastEvent"` | yes |  |
+
+### `remove`
+
+`DELETE /v1/google_indexing/{account}/remove` · write + delete · provider permission: `https://www.googleapis.com/auth/indexing and verified site ownership`
+
+| Field | Type | Required | Default |
+| --- | --- | --- | --- |
+| `siteUrl` | `string` | yes |  |
+| `url` | `string` | yes |  |
+| `eligibility` | `"JobPosting" \| "BroadcastEvent"` | yes |  |
+{/* parameters:google_indexing:end */}
+
+## Sources
+
+[Quickstart](https://developers.google.com/search/apis/indexing-api/v3/quickstart) · [Prerequisites](https://developers.google.com/search/apis/indexing-api/v3/prereqs) · [Quota](https://developers.google.com/search/apis/indexing-api/v3/quota-pricing)

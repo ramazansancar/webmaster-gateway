@@ -1,0 +1,45 @@
+# Giriş
+
+Webmaster Gateway kendi bilgisayarınızda veya sunucunuzda çalışan bir Node.js servisidir. Arama motoru webmaster hesaplarınızın kimlik bilgilerini tutar ve işlemlerini aynı servis katmanını kullanan üç arayüzle sunar.
+
+![Webmaster Gateway şeması](/img/hero.tr.svg)
+
+## Arayüzler
+
+| Arayüz | Başlatma | Tipik kullanım |
+| --- | --- | --- |
+| MCP (stdio) | `webmaster-gateway mcp` | Claude veya Cursor gibi ajanlar `google_queries`, `bing_url_info` gibi araçları çağırır. |
+| CLI | `webmaster-gateway <sağlayıcı> <işlem>` | Terminalde rapor, kabuk betikleri, zamanlanmış işler. |
+| HTTP | `webmaster-gateway serve` | Paneller ve servisler. OpenAPI 3.1: `GET /openapi.json`. |
+
+Üç arayüz girdiyi aynı şemalarla doğrular ve aynı zarfı döndürür. CLI'de çalışan bir işlem aynı JSON ile MCP ve HTTP'de de çalışır.
+
+## Sağlayıcılar
+
+| Sağlayıcı | İşlem | Yazma | Kimlik bilgisi |
+| --- | --- | --- | --- |
+| [Google Search Console](../providers/google/search-console) | 17 | sitemap gönderme ve kaldırma | Servis hesabı veya OAuth |
+| [Google Indexing API](../providers/google/indexing) | 3 | bildirim, kaldırma (varsayılan kapalı) | Sahip yetkili servis hesabı |
+| [Bing Webmaster Tools](../providers/bing) | 57 | 24 | API anahtarı veya OAuth |
+| [Yandex Webmaster](../providers/yandex) | 16 | sitemap, yeniden tarama | OAuth tokenı |
+| [IndexNow](../providers/indexnow) | 2 | bildirim | Sitenizdeki anahtar dosyası |
+| [Naver Search Advisor](../providers/naver) | 3 | güncelleme, silme | İş ortağı tokenı |
+| [Seznam Webmaster](../providers/seznam) | 6 | yeniden tarama | Mülk API anahtarı |
+| [Baidu](../providers/baidu) | 3 | standart ve hızlı gönderim | Site tokenı |
+| [Teknik SEO](../providers/seo) | 3 | yok | Yok |
+
+İşlem sayıları gateway kataloğundan (`GET /providers`) alınmıştır.
+
+## Gateway'in kattıkları
+
+| Konu | Davranış | Sayfa |
+| --- | --- | --- |
+| Doğrulama | Girdi sağlayıcıya istek gitmeden denetlenir. Geçersiz birleşimler `invalid_analytics` veya `invalid_input` döndürür. | [Hatalar](../reference/errors) |
+| Yazma güvenliği | Yazma işlemleri `ALLOW_WRITES=true`, yıkıcı olanlar ayrıca `ALLOW_DELETES=true` ister. | [Yapılandırma](./configuration) |
+| Kotalar | Belgelenmiş sağlayıcı sınırları yerelde uygulanır; Bing ve Yandex kotası yazmadan önce okunur. | [Sınırlar](../reference/limits) |
+| Yeniden deneme | Okumalar kısıtlama ve 5xx durumunda bekleyerek tekrarlanır. Yazmalar tekrarlanmaz. | [Hatalar](../reference/errors) |
+| Önbellek | Okumalar `CACHE_TTL_SECONDS` (varsayılan 60) süresince önbellekte tutulur. | [Yapılandırma](./configuration) |
+| Raporlar | Dönem, saat dilimi, sağlayıcı durumu ve `missingDataReason` veriyle birlikte gelir. | [Raporlar](../reference/reports) |
+| Ağ | Varsayılan olarak yalnız loopback; uzak erişim `ALLOWED_HOSTS` ve bearer `API_TOKEN` ister. SEO denetimleri yalnız genel adreslere gider. | [Dağıtım](./deployment) |
+
+Kaynak: [`src/service.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/service.ts), [`src/core.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/core.ts).

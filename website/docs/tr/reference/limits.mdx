@@ -1,0 +1,40 @@
+# Sınırlar
+
+## Gateway
+
+| Sınır | Değer | Kaynak |
+| --- | --- | --- |
+| JSON girdisi | 4 MiB | `DEFAULT_JSON_BYTES` |
+| `bing/submit_content` JSON girdisi | 16 MiB | `CONTENT_JSON_BYTES` |
+| Bing içeriği (çözülmüş) | 10 MiB | `MAX_BING_CONTENT_BYTES` |
+| Bing URL toplu gönderimi | 500 | `MAX_BING_URL_BATCH` |
+| IndexNow URL toplu gönderimi | 10.000 | `MAX_INDEXNOW_URL_BATCH` |
+| Okuma önbelleği | `CACHE_TTL_SECONDS`, varsayılan 60 sn | `src/config.ts` |
+| Okuma tekrarları | 2, bekleme 250 ms × 2ⁿ veya `Retry-After` ≤ 5 sn | `src/core.ts` |
+
+`GET /limits` bu değerleri döndürür:
+
+```json
+{
+  "maxUrlsPerBatch": 500,
+  "siteQuota": "/v1/bing/{account}/submission_quota",
+  "maxContentBytes": 10485760,
+  "contentQuota": "/v1/bing/{account}/content_quota",
+  "indexNowMaxUrlsPerBatch": 10000
+}
+```
+
+## Sağlayıcılar
+
+| Sağlayıcı | Belgelenmiş sınır | Gateway davranışı |
+| --- | --- | --- |
+| Google Search Console | Site ve kullanıcı başına 1.200 analitik/dk; site başına günde 2.000 inceleme | Süreç başına yerel sayaç |
+| Google Indexing API | Proje başına günde 200 bildirim (varsayılan) | `GOOGLE_INDEXING_DAILY_LIMIT` |
+| Bing | İstek başına 500 URL; site başına günlük ve aylık URL kotası | Yazmadan önce `submission_quota`/`content_quota` okunur |
+| Yandex | Host başına yeniden tarama kotası, Moskova saatiyle gece yarısı sıfırlanır | `recrawl` öncesi `recrawl_quota` okunur |
+| IndexNow | İstek başına 10.000 URL | Toplu boyut denetimi |
+| Naver | İstek başına 1.000 URL ve 2 MB; iş ortağı günlük kotası | `NAVER_DAILY_QUOTA` |
+| Seznam | 5/sn, 100/dk, günde 500 yeniden tarama | Yerel sayaç, `SEZNAM_REINDEX_DAILY_LIMIT` |
+| Baidu | İstek başına 2.000 URL; site başına günlük kota | `BAIDU_DAILY_QUOTA`, `remain` |
+
+Yerel sayaçlar diğer süreçleri veya kopyaları görmez; sağlayıcının kendi kotası yine geçerlidir. Ayrıntı ve kaynaklar: [sağlayıcı matrisi](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/provider-matrix.md).

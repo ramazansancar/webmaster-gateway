@@ -1,0 +1,21 @@
+[
+  {
+    "type": "section-header",
+    "label": "Başlangıç"
+  },
+  "introduction",
+  "getting-started",
+  "configuration",
+  {
+    "type": "section-header",
+    "label": "Arayüzler"
+  },
+  "mcp",
+  "cli",
+  "http-api",
+  {
+    "type": "section-header",
+    "label": "İşletim"
+  },
+  "deployment"
+]

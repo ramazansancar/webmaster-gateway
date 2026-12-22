@@ -1,0 +1,16 @@
+# Google
+
+The gateway talks to two separate Google APIs. They use different credentials, scopes and quotas, so each has its own provider ID and page.
+
+| Service | Provider ID | Operations | Scope | Starts | Page |
+| --- | --- | --- | --- | --- | --- |
+| Search Console API | `google` | 17: properties, Search Analytics, sitemaps, URL Inspection | `webmasters.readonly`, `webmasters` for sitemap writes | enabled | [Search Console](./search-console) |
+| Indexing API | `google_indexing` | 3: notification history, notify, remove | `indexing` | disabled | [Indexing API](./indexing) |
+
+| Shared | Detail |
+| --- | --- |
+| Credentials | Service account JSON or user OAuth; the token is cached and refreshed before expiry. |
+| Property IDs | Domain properties `sc-domain:example.com`, URL-prefix properties `https://example.com/`. |
+| Not covered | Search Console platform properties (`sc-creator-profile:`), BigQuery bulk export, PageSpeed, CrUX, GA4. See the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md#ai-reports-and-optional-extensions). |
+
+Source: [`src/providers/google/`](https://github.com/ramazansancar/webmaster-gateway/tree/main/src/providers/google).

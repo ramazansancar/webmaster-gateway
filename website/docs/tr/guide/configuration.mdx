@@ -1,0 +1,60 @@
+# Yapılandırma
+
+Tüm ayarlar ortam değişkenidir. Gateway çalışma dizinindeki `.env` dosyasını veya `ENV_FILE` ile verilen dosyayı yükler. Bu dosyadaki göreli kimlik bilgisi yolları dosyanın kendi dizinine göre çözülür.
+
+## Gateway ayarları
+
+| Değişken | Varsayılan | Etki |
+| --- | --- | --- |
+| `HOST` | `127.0.0.1` | HTTP dinleme adresi. |
+| `PORT` | `8787` | HTTP portu. |
+| `ALLOW_WRITES` | `false` | Yazma işlemlerini açar (gönderim, sitemap değişikliği, rol değişikliği). |
+| `ALLOW_DELETES` | `false` | Yıkıcı işlemler (kaldırma, engelleme) için ayrıca gerekir. |
+| `CACHE_TTL_SECONDS` | `60` | Okuma önbelleği süresi, 0–3600. `0` önbelleği kapatır. |
+| `API_TOKEN` | yok | HTTP bearer tokenı, 32–512 görünür ASCII karakter. Loopback dışı kullanımda gerekir. |
+| `ALLOWED_HOSTS` | yok | `Host` başlığında kabul edilen, virgülle ayrılmış ad listesi. |
+| `API_TLS_CERT_FILE`, `API_TLS_KEY_FILE` | yok | Doğrudan HTTPS. İkisi birlikte verilir. |
+| `ACCOUNTS_FILE` | yok | Ek sağlayıcı hesaplarını tanımlayan JSON dosyası. |
+
+Kaynak: [`src/config.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/config.ts).
+
+## Sağlayıcı kimlik bilgileri
+
+| Sağlayıcı | Değişkenler |
+| --- | --- |
+| Google Search Console | `GOOGLE_SERVICE_ACCOUNT_FILE` veya `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN` veya `GOOGLE_ACCESS_TOKEN`. İsteğe bağlı `GOOGLE_SITE_URL`, `GOOGLE_WRITE_SCOPE`. |
+| Google Indexing API | `ENABLE_GOOGLE_INDEXING=true`, `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` veya `GOOGLE_INDEXING_ACCESS_TOKEN`; isteğe bağlı `GOOGLE_INDEXING_DAILY_LIMIT`, `GOOGLE_INDEXING_ELIGIBLE_FILE`. |
+| Bing Webmaster Tools | `BING_API_KEY` veya `BING_ACCESS_TOKEN` veya `BING_CLIENT_ID` + `BING_CLIENT_SECRET` + `BING_REFRESH_TOKEN`. İsteğe bağlı `BING_SITE_URL`. |
+| Yandex Webmaster | `YANDEX_ACCESS_TOKEN`, isteğe bağlı `YANDEX_USER_ID`. |
+| IndexNow | `INDEXNOW_HOST`, `INDEXNOW_KEY`, isteğe bağlı `INDEXNOW_KEY_LOCATION`. |
+| Naver Search Advisor | `NAVER_ACCESS_TOKEN`, `NAVER_SITE_URL`, isteğe bağlı `NAVER_DAILY_QUOTA`. |
+| Seznam Webmaster | `SEZNAM_SITE_URL`, `SEZNAM_API_KEY`, isteğe bağlı `SEZNAM_REINDEX_DAILY_LIMIT` (varsayılan 500). |
+| Baidu | `BAIDU_SITE`, `BAIDU_TOKEN`, isteğe bağlı `BAIDU_DAILY_QUOTA`, `BAIDU_PUSH_PROTOCOL`, `BAIDU_ALLOW_HTTP`, `BAIDU_FAST_*`. |
+
+Açıklamalı tam liste: [`.env.example`](https://github.com/ramazansancar/webmaster-gateway/blob/main/.env.example).
+
+## Birden fazla hesap
+
+`ACCOUNTS_FILE`, hesap kimliklerini ortam değişkeni öneklerine eşler.
+
+```json
+[
+  { "provider": "bing", "id": "agency", "prefix": "AGENCY" },
+  { "provider": "google", "id": "editorial", "prefix": "EDITORIAL" }
+]
+```
+
+| Hesap | Okuduğu değişken | Seçmek için |
+| --- | --- | --- |
+| `default` | `BING_API_KEY` | bir şey gerekmez |
+| `agency` | `AGENCY_BING_API_KEY` | HTTP yolu `/v1/bing/agency/...`, CLI `--account agency`, MCP `"account":"agency"` |
+
+## Yazma güvenliği
+
+| İşlem türü | Gereken |
+| --- | --- |
+| Okuma | yok |
+| Yazma (gönderme, ekleme, kaydetme) | `ALLOW_WRITES=true` |
+| Yıkıcı (kaldırma, engelleme) | `ALLOW_WRITES=true` ve `ALLOW_DELETES=true` |
+
+Kapalı bir yazma `writes_disabled` (HTTP 403) döndürür. `GET /providers` her işlem ve hesap için `enabled` değerini gösterir. Sonucu belirsiz yazmalar (gönderildikten sonra zaman aşımı) tekrarlanmaz.

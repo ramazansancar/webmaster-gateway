@@ -1,0 +1,45 @@
+# Introduction
+
+Webmaster Gateway is a Node.js service you run on your own machine or server. It holds the credentials for your search engine webmaster accounts and offers their operations through three interfaces that share one service layer.
+
+![Webmaster Gateway diagram](/img/hero.svg)
+
+## Interfaces
+
+| Interface | Start | Typical use |
+| --- | --- | --- |
+| MCP (stdio) | `webmaster-gateway mcp` | AI agents such as Claude or Cursor call tools like `google_queries` or `bing_url_info`. |
+| CLI | `webmaster-gateway <provider> <operation>` | Reports in the terminal, shell scripts, scheduled jobs. |
+| HTTP | `webmaster-gateway serve` | Dashboards and services. OpenAPI 3.1 at `GET /openapi.json`. |
+
+The three interfaces validate input with the same schemas and return the same envelope. An operation that works in the CLI works with the same JSON in MCP and HTTP.
+
+## Providers
+
+| Provider | Operations | Writes | Credential |
+| --- | --- | --- | --- |
+| [Google Search Console](../providers/google/search-console) | 17 | sitemap submit and remove | Service account or OAuth |
+| [Google Indexing API](../providers/google/indexing) | 3 | notify, remove (off by default) | Service account with owner access |
+| [Bing Webmaster Tools](../providers/bing) | 57 | 24 | API key or OAuth |
+| [Yandex Webmaster](../providers/yandex) | 16 | sitemaps, recrawl | OAuth token |
+| [IndexNow](../providers/indexnow) | 2 | notify | Key file on your host |
+| [Naver Search Advisor](../providers/naver) | 3 | update, delete | Partner token |
+| [Seznam Webmaster](../providers/seznam) | 6 | recrawl | Property API key |
+| [Baidu](../providers/baidu) | 3 | standard and fast push | Site token |
+| [Technical SEO](../providers/seo) | 3 | none | None |
+
+The operation counts come from the gateway catalog (`GET /providers`).
+
+## What the gateway adds
+
+| Concern | Behavior | Where |
+| --- | --- | --- |
+| Validation | Inputs are checked before any provider request. Invalid combinations return `invalid_analytics` or `invalid_input`. | [Errors](../reference/errors) |
+| Write safety | Write operations need `ALLOW_WRITES=true`; destructive ones also `ALLOW_DELETES=true`. | [Configuration](./configuration) |
+| Quotas | Documented provider limits are enforced locally; Bing and Yandex quotas are read before writes. | [Limits](../reference/limits) |
+| Retries | Reads retry on throttling and 5xx with backoff. Writes are never retried. | [Errors](../reference/errors) |
+| Caching | Reads are cached for `CACHE_TTL_SECONDS` (default 60). | [Configuration](./configuration) |
+| Reports | Period, time zone, provider status and `missingDataReason` travel with the data. | [Reports](../reference/reports) |
+| Network | Loopback by default; remote access needs `ALLOWED_HOSTS` and a bearer `API_TOKEN`. SEO checks only reach public addresses. | [Deployment](./deployment) |
+
+Source: [`src/service.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/service.ts), [`src/core.ts`](https://github.com/ramazansancar/webmaster-gateway/blob/main/src/core.ts).
