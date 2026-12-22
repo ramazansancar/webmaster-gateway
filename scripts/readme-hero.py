@@ -62,11 +62,11 @@ ENGINES = [
     ("Google Indexing API", "#34A853", "rw"),
     ("Bing Webmaster Tools", "#00A4EF", "rw"),
     ("Yandex Webmaster", "#FC3F1D", "rw"),
-    ("IndexNow", "#7C5CFF", "rw"),
+    ("IndexNow", "#F59E0B", "rw"),
     ("Naver Search Advisor", "#03C75A", "rw"),
     ("Seznam Webmaster", "#CC0000", "rw"),
     ("Baidu push", "#2932E1", "rw"),
-    ("seo", "#2DD4BF", "read"),
+    ("seo", "#94A3B8", "read"),
 ]
 
 # Simple line icons (24x24 grid), drawn in the card accent colour.
@@ -78,7 +78,7 @@ ICONS = [
     # layout / app
     "M4 4h16v16H4z M4 9h16 M9 9v11",
 ]
-ACCENTS = ["#A78BFA", "#2DD4BF", "#60A5FA"]
+ACCENTS = ["#F59E0B", "#FBBF24", "#FCD34D"]
 
 
 def t(x, y, s, size, fill="#E6EDF7", weight=400, family=SANS, anchor="start", spacing=None, opacity=None):
@@ -98,22 +98,22 @@ def build(lang):
     <stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#151B3A"/>
   </linearGradient>
   <radialGradient id="glow" cx="0.5" cy="0.55" r="0.45">
-    <stop offset="0" stop-color="#7C5CFF" stop-opacity="0.28"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+    <stop offset="0" stop-color="#F59E0B" stop-opacity="0.14"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#2DD4BF"/>
+    <stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#FCD34D"/>
   </linearGradient>
   <linearGradient id="flowL" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#60A5FA" stop-opacity="0.25"/><stop offset="1" stop-color="#A78BFA"/>
+    <stop offset="0" stop-color="#94A3B8" stop-opacity="0.25"/><stop offset="1" stop-color="#F59E0B"/>
   </linearGradient>
   <linearGradient id="flowR" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0.25"/>
+    <stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0.25"/>
   </linearGradient>
   <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
     <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035"/>
   </pattern>
   <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M0 0L10 5L0 10z" fill="#A78BFA"/>
+    <path d="M0 0L10 5L0 10z" fill="#F59E0B"/>
   </marker>
 </defs>""")
     o.append(f'<rect width="{W}" height="{H}" rx="24" fill="url(#bg)"/>')
@@ -122,8 +122,8 @@ def build(lang):
 
     # Header: logo mark, wordmark, tagline
     o.append('<g transform="translate(64 52)">')
-    o.append('<rect width="64" height="64" rx="16" fill="url(#core)"/>')
-    o.append('<path d="M16 22h32 M20 22v22 M44 22v22 M28 30v14 M36 30v14 M14 46h36" stroke="#0B1020" stroke-width="4" stroke-linecap="round" fill="none"/>')
+    o.append('<rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="#0F172A" stroke="#334155"/>')
+    o.append('<path d="M16 22h32 M20 22v22 M44 22v22 M28 30v14 M36 30v14 M14 46h36" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" fill="none"/>')
     o.append('</g>')
     o.append(t(148, 92, "Webmaster Gateway", 44, "#FFFFFF", 700))
     o.append(t(150, 124, L["tagline"], 19, "#A9B4D0"))
@@ -154,8 +154,8 @@ def build(lang):
     o.append(f'<line x1="{mid_x + 28}" y1="{mid_y + 70}" x2="{mid_x + mid_w - 28}" y2="{mid_y + 70}" stroke="#FFFFFF" stroke-opacity="0.10"/>')
     for i, feature in enumerate(L["features"]):
         y = mid_y + 106 + i * 42
-        o.append(f'<circle cx="{mid_x + 40}" cy="{y - 6}" r="9" fill="#2DD4BF" fill-opacity="0.16"/>')
-        o.append(f'<path d="M{mid_x + 35.5} {y - 6} l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+        o.append(f'<circle cx="{mid_x + 40}" cy="{y - 6}" r="9" fill="#F59E0B" fill-opacity="0.16"/>')
+        o.append(f'<path d="M{mid_x + 35.5} {y - 6} l3 3 l5.5 -6" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
         o.append(t(mid_x + 60, y, feature, 16, "#DCE3F2"))
 
     # Right: engines
@@ -171,7 +171,7 @@ def build(lang):
 
     # Footer: command pill and facts
     o.append(f'<rect x="64" y="604" width="420" height="52" rx="12" fill="#05070F" stroke="#FFFFFF" stroke-opacity="0.12"/>')
-    o.append(t(88, 637, "$", 17, "#2DD4BF", 700, MONO))
+    o.append(t(88, 637, "$", 17, "#F59E0B", 700, MONO))
     o.append(t(108, 637, "npx -y webmaster-gateway mcp", 17, "#E6EDF7", 500, MONO))
     o.append(t(1216, 637, L["footer"], 15, "#7D8BB0", anchor="end"))
     o.append("</svg>")

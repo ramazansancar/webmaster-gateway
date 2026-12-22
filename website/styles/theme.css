@@ -1,0 +1,26 @@
+/* Brand palette: navy surface with an amber accent (logo option 1, 2026-12-23).
+   Light mode uses darker ambers so links keep enough contrast on white. */
+:root {
+  --rp-c-brand: #b45309;
+  --rp-c-brand-dark: #92400e;
+  --rp-c-brand-darker: #78350f;
+  --rp-c-brand-light: #d97706;
+  --rp-c-brand-lighter: #fde68a;
+  --rp-c-brand-tint: rgba(245, 158, 11, 0.16);
+  --rp-home-hero-title-bg: linear-gradient(90deg, #b45309, #f59e0b);
+  --rp-home-hero-button-bg: linear-gradient(90deg, #0f172a, #1e293b);
+  --rp-home-hero-secondary-color: #b45309;
+}
+
+.dark,
+.rp-dark {
+  --rp-c-brand: #f59e0b;
+  --rp-c-brand-dark: #d97706;
+  --rp-c-brand-darker: #b45309;
+  --rp-c-brand-light: #fbbf24;
+  --rp-c-brand-lighter: #fde68a;
+  --rp-c-brand-tint: rgba(245, 158, 11, 0.18);
+  --rp-home-hero-title-bg: linear-gradient(90deg, #f59e0b, #fcd34d);
+  --rp-home-hero-button-bg: linear-gradient(90deg, #b45309, #f59e0b);
+  --rp-home-hero-secondary-color: #fbbf24;
+}

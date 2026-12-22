@@ -22,6 +22,7 @@ export default defineConfig({
     { lang: 'tr', label: 'Türkçe' },
   ],
   route: { cleanUrls: true },
+  globalStyles: path.join(here, 'styles/theme.css'),
   themeConfig: {
     socialLinks: [
       { icon: 'github', mode: 'link', content: repo },
