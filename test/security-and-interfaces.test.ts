@@ -144,6 +144,10 @@ test("HTTP requires bearer auth for network requests and never exposes secrets i
   const unauth = await app.request(liveHost + "/providers", { headers: { Authorization: "Bearer provider-fixture-secret" } });
   assert.equal(unauth.status, 401);
   assert.equal(unauth.headers.get("WWW-Authenticate"), "Bearer");
+  // Prefixes, extensions and a different token of the same length are all rejected.
+  for (const wrong of [token.slice(0, -1), token + "x", token.slice(0, -1) + "#", "x".repeat(512)]) {
+    assert.equal((await app.request(liveHost + "/providers", { headers: { Authorization: "Bearer " + wrong } })).status, 401, wrong);
+  }
   const auth = await app.request(liveHost + "/providers", { headers: { Authorization: "Bearer " + token } });
   assert.equal(auth.status, 200);
   assert.doesNotMatch(await auth.text(), /provider-fixture-secret|separate-gateway-token/);

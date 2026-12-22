@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
@@ -11,11 +11,19 @@ import { inputByteLimit, limits } from "./limits.js";
 
 const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const mime = { csv: "text/csv; charset=utf-8", md: "text/markdown; charset=utf-8" } as const;
-// The bearer token is a random secret of at least 32 characters, not a user password. A keyed HMAC turns
-// the expected and supplied tokens into equal-length digests for timingSafeEqual; the per-process key means
-// the digest never exists outside this process.
-const tokenKey = randomBytes(32);
-function hash(value: string) { return createHmac("sha256", tokenKey).update(value).digest(); }
+// Bearer tokens are 1–512 visible ASCII characters (API_TOKEN is 32–512). Both sides are written into
+// fixed 512-byte buffers so timingSafeEqual compares them in constant time without hashing the secret;
+// the length is compared after the full comparison.
+const TOKEN_BYTES = 512;
+function padded(value: string) {
+  const buffer = Buffer.alloc(TOKEN_BYTES);
+  buffer.write(value, "latin1");
+  return buffer;
+}
+function sameToken(expected: Buffer, expectedLength: number, supplied: string) {
+  const equal = timingSafeEqual(expected, padded(supplied));
+  return equal && supplied.length === expectedLength;
+}
 
 export function createApp(service: Service) {
   const config = service.config;
@@ -31,7 +39,7 @@ export function createApp(service: Service) {
     throw new GatewayError(500, "service_token_required", "Custom HTTP hosts require API_TOKEN.");
   }
   const allowed = new Set([...loopback, ...(config.ALLOWED_HOSTS ?? "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean)]);
-  const digest = token ? hash(token) : undefined;
+  const expected = token ? padded(token) : undefined;
   const app = new Hono();
   const defs = new Map(service.definitions().map(entry => [entry.provider.id + "/" + entry.account, entry.provider]));
 
@@ -44,9 +52,9 @@ export function createApp(service: Service) {
     if (!host || !allowed.has(host.hostname) || host.host !== incoming.host) throw new GatewayError(403, "untrusted_host", "Host header is not allowed.");
     const origin = c.req.header("Origin");
     if (origin && (origin !== incoming.origin)) throw new GatewayError(403, "untrusted_origin", "Cross-origin requests are not allowed.");
-    if (digest && c.req.path !== "/health") {
+    if (expected && token && c.req.path !== "/health") {
       const supplied = /^Bearer ([!-~]{1,512})$/.exec(c.req.header("Authorization") ?? "")?.[1] ?? "";
-      if (!timingSafeEqual(digest, hash(supplied))) {
+      if (!sameToken(expected, token.length, supplied)) {
         c.header("WWW-Authenticate", "Bearer");
         throw new GatewayError(401, "unauthorized", "A valid gateway bearer token is required.");
       }
