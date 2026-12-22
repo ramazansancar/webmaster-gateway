@@ -176,7 +176,8 @@ test("streamed HTTP body limits do not rely on Content-Length", async () => {
 
 test("upstream diagnostics are sanitized without affecting other providers", async () => {
   const service = createService(readConfig({ BING_API_KEY: "fixture", GOOGLE_ACCESS_TOKEN: "fixture" }), async url => {
-    if (String(url).includes("bing.com")) return Response.json({ ErrorCode: 3, Message: "upstream-secret-fixture" }, { status: 400 });
+    const { hostname } = new URL(String(url));
+    if (hostname === "bing.com" || hostname.endsWith(".bing.com")) return Response.json({ ErrorCode: 3, Message: "upstream-secret-fixture" }, { status: 400 });
     return Response.json({ siteEntry: [] });
   });
   const app = createApp(service);

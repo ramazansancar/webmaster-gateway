@@ -16,7 +16,12 @@ try {
   const server = tls
     ? serve({ ...options, createServer, serverOptions: { cert: readFileSync(config.API_TLS_CERT_FILE!), key: readFileSync(config.API_TLS_KEY_FILE!) } })
     : serve(options);
-  server.once("listening", () => console.error("Webmaster Gateway listening on " + config.HOST + " port " + config.PORT + (tls ? " with TLS" : "")));
+  // Report the bound socket rather than configuration values.
+  server.once("listening", () => {
+    const bound = server.address();
+    const where = bound && typeof bound === "object" ? bound.address + " port " + bound.port : "its configured address";
+    console.error("Webmaster Gateway listening on " + where + (tls ? " with TLS" : ""));
+  });
   server.once("error", () => { console.error("HTTP listener could not start."); process.exitCode = 1; });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => server.close());
 } catch (error) {

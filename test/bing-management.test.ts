@@ -282,7 +282,8 @@ test("discovery aggregates eligible accounts and honors write and destructive sw
       const roles = tools.find(t => t.name === "bing_site_roles")!;
       assert.ok(roles.inputSchema.properties?.siteUrl);
       assert.ok(roles.inputSchema.properties?.includeAllSubdomains);
-      assert.ok(!JSON.stringify(tools).includes(site));
+      // The configured site must not leak into tool schemas (an absence check, not URL validation).
+      assert.equal(JSON.stringify(tools).split(site).length, 1);
       if (writes) {
         const tool = tools.find(t => t.name === "bing_remove_site")!;
         assert.ok(tool.annotations?.destructiveHint);

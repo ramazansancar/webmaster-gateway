@@ -1,6 +1,6 @@
 // End-to-end check of an installed webmaster-gateway package.
 // Usage: node e2e/smoke.mjs <project dir with webmaster-gateway and @modelcontextprotocol/sdk installed>
-// It runs the package's own bin the way users do (npm links it, or a .cmd shim on Windows),
+// It runs the package's own bin (the npm symlink on Linux and macOS, the bin target on Windows),
 // so it covers the bin entry, the subcommands, the HTTP server and the stdio MCP server.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -11,11 +11,15 @@ import { pathToFileURL } from "node:url";
 
 const project = resolve(process.argv[2] ?? ".");
 const windows = process.platform === "win32";
-const bin = join(project, "node_modules", ".bin", "webmaster-gateway" + (windows ? ".cmd" : ""));
-const { version } = JSON.parse(readFileSync(join(project, "node_modules", "webmaster-gateway", "package.json"), "utf8"));
+const installed = join(project, "node_modules", "webmaster-gateway");
+const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
+const { version } = manifest;
+// Linux and macOS: the symlink npm creates in node_modules/.bin, executed directly (no shell).
+// Windows: npm's .cmd shim needs cmd.exe, so run the same bin target with node instead.
+const bin = windows ? join(installed, manifest.bin["webmaster-gateway"]) : join(project, "node_modules", ".bin", "webmaster-gateway");
 // No .env in the project directory: every provider runs unconfigured, as on a fresh install.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== "ENV_FILE"));
-const command = (args) => windows ? ["cmd.exe", ["/d", "/s", "/c", bin, ...args]] : [bin, args];
+const command = (args) => windows ? [process.execPath, [bin, ...args]] : [bin, args];
 
 function run(args) {
   const [file, argv] = command(args);
@@ -94,8 +98,7 @@ await step("serve answers /health, /providers, /limits and /openapi.json", async
     assert.equal(openapi.info.version, version);
     assert.ok(Object.keys(openapi.paths).length > 50);
   } finally {
-    if (windows) spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { windowsHide: true });
-    else child.kill("SIGTERM");
+    child.kill("SIGTERM");
   }
 });
 

@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
@@ -11,7 +11,11 @@ import { inputByteLimit, limits } from "./limits.js";
 
 const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const mime = { csv: "text/csv; charset=utf-8", md: "text/markdown; charset=utf-8" } as const;
-function hash(value: string) { return createHash("sha256").update(value).digest(); }
+// The bearer token is a random secret of at least 32 characters, not a user password. A keyed HMAC turns
+// the expected and supplied tokens into equal-length digests for timingSafeEqual; the per-process key means
+// the digest never exists outside this process.
+const tokenKey = randomBytes(32);
+function hash(value: string) { return createHmac("sha256", tokenKey).update(value).digest(); }
 
 export function createApp(service: Service) {
   const config = service.config;
