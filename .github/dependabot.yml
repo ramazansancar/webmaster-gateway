@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # actions are pinned to commit SHAs; Dependabot bumps the SHA and the version
+  # comment next to it, all actions in one pull request a month
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  # the gateway and the docs site, one pull request a month for each
+  - package-ecosystem: npm
+    directories: ["/", "/website"]
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      # @types/node follows the lowest supported Node.js line (engines >=22.18)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: build
+      include: scope
+
+  # node:26-alpine and alpine:3.24 in the Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      docker:
+        patterns: ["*"]
+    commit-message:
+      prefix: build
+      include: scope
