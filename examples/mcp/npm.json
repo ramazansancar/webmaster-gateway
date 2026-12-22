@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package=webmaster-gateway",
+        "webmaster-gateway-mcp"
+      ],
+      "env": {
+        "ENV_FILE": "/home/user/webmaster/.env"
+      }
+    }
+  }
+}

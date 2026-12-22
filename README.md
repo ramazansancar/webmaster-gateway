@@ -50,6 +50,18 @@ pnpm cli providers
 
 In PowerShell, you can use `Copy-Item .env.example .env` and `pnpm.cmd`. For a simple HTTP read, run `Invoke-RestMethod 'http://127.0.0.1:8787/providers'`.
 
+### npm package
+
+Install the published package to run the gateway without a checkout. It provides three commands: `webmaster-gateway` (CLI), `webmaster-gateway-server` (HTTP API) and `webmaster-gateway-mcp` (stdio MCP server).
+
+```sh
+npm install -g webmaster-gateway
+webmaster-gateway providers
+webmaster-gateway-server
+```
+
+The commands read `.env` from the current directory, or the file named in `ENV_FILE`. Relative credential paths in that file resolve against its directory. Start from [`.env.example`](.env.example), which the package also includes. The same commands work in Windows CMD and PowerShell. To run a single command without installing, use `npx -y webmaster-gateway providers`.
+
 ### Docker Compose
 
 ```sh
@@ -211,6 +223,22 @@ If your client starts servers from another directory, add the following entry to
       "args": ["/home/user/webmaster-gateway/dist/src/mcp-stdio.js"],
       "env": {
         "ENV_FILE": "/home/user/webmaster-gateway/.env"
+      }
+    }
+  }
+}
+```
+
+**npm package.** Add the following entry to your client's `mcpServers` configuration and point `ENV_FILE` to your `.env`. On Windows, use `"command": "cmd"` and put `"/c", "npx"` before the other arguments. After `npm install -g webmaster-gateway`, you can use `"command": "webmaster-gateway-mcp"` without arguments instead. [npm MCP configuration](examples/mcp/npm.json)
+
+```json
+{
+  "mcpServers": {
+    "webmaster": {
+      "command": "npx",
+      "args": ["-y", "--package=webmaster-gateway", "webmaster-gateway-mcp"],
+      "env": {
+        "ENV_FILE": "/home/user/webmaster/.env"
       }
     }
   }

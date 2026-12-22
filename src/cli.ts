@@ -1,4 +1,5 @@
-import { createReadStream } from "node:fs";
+#!/usr/bin/env node
+import { createReadStream, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { accountId, GatewayError, publicError } from "./core.js";
@@ -131,7 +132,12 @@ export async function runCli(args: string[], service: Service) {
   return (await executeCli(args, service)).output;
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+// npm links bin entries on Linux and macOS, so compare the resolved path of the started script.
+const startedAsMain = (script: string | undefined) => {
+  try { return !!script && pathToFileURL(realpathSync(script)).href === import.meta.url; } catch { return false; }
+};
+
+if (startedAsMain(process.argv[1])) {
   try {
     loadEnv();
     const { output, exitCode } = await executeCli(process.argv.slice(2), createService());

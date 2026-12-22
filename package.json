@@ -1,9 +1,49 @@
 {
   "name": "webmaster-gateway",
   "version": "0.1.0",
-  "description": "Self-hosted multi-provider webmaster HTTP, CLI and MCP gateway",
+  "description": "Self-hosted gateway for Google Search Console, Bing Webmaster Tools, Yandex, IndexNow, Naver, Seznam and Baidu, plus technical SEO checks. One REST/OpenAPI API, CLI and MCP server.",
+  "keywords": [
+    "seo",
+    "webmaster-tools",
+    "google-search-console",
+    "bing-webmaster-tools",
+    "yandex-webmaster",
+    "indexnow",
+    "naver",
+    "seznam",
+    "baidu",
+    "search-console-api",
+    "technical-seo",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "openapi",
+    "hono",
+    "cli",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/ramazansancar/webmaster-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/ramazansancar/webmaster-gateway/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ramazansancar/webmaster-gateway.git"
+  },
+  "author": "Ramazan Sancar",
   "type": "module",
   "license": "MIT",
+  "bin": {
+    "webmaster-gateway": "dist/src/cli.js",
+    "webmaster-gateway-mcp": "dist/src/mcp-stdio.js",
+    "webmaster-gateway-server": "dist/src/http-main.js"
+  },
+  "files": [
+    "dist/src",
+    "Readme_tr-TR.md",
+    "docs",
+    ".env.example"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
@@ -14,7 +54,8 @@
     "start": "node dist/src/http-main.js",
     "cli": "node dist/src/cli.js",
     "mcp": "node dist/src/mcp-stdio.js",
-    "test": "pnpm run build && node --test dist/test/*.test.js"
+    "test": "pnpm run build && node --test dist/test/*.test.js",
+    "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && pnpm run build"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
@@ -27,5 +68,8 @@
   "devDependencies": {
     "@types/node": "22.20.7",
     "typescript": "7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

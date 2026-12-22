@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
@@ -334,5 +334,19 @@ test("compiled CLI resolves relative credential settings against ENV_FILE", asyn
   } finally {
     await rm(configDir, { recursive: true, force: true });
     await rm(otherDir, { recursive: true, force: true });
+  }
+});
+
+test("compiled CLI runs when started through a linked bin path", async t => {
+  const linkDir = await mkdtemp(join(tmpdir(), "webmaster-bin-"));
+  try {
+    const link = join(linkDir, "webmaster-gateway");
+    try { await symlink(join(process.cwd(), "dist/src/cli.js"), link); }
+    catch { t.skip("symbolic links are not available to this user"); return; }
+    const { stdout, stderr } = await run(process.execPath, [link, "providers"], { cwd: linkDir, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== "ENV_FILE")) });
+    assert.equal(stderr, "");
+    assert.ok(Array.isArray(JSON.parse(stdout).providers));
+  } finally {
+    await rm(linkDir, { recursive: true, force: true });
   }
 });
