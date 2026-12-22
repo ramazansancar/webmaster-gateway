@@ -9,6 +9,8 @@ import { CONTENT_JSON_BYTES, DEFAULT_JSON_BYTES, inputByteLimit } from "./limits
 import type { Service } from "./service.js";
 
 const usage = [
+  "webmaster-gateway serve      Start the HTTP API",
+  "webmaster-gateway mcp        Start the stdio MCP server",
   "webmaster-gateway providers",
   "webmaster-gateway <provider> <operation> [--account ID] [--input JSON | --file PATH] [--raw]",
   "webmaster-gateway <provider,provider,...> <operation> [--account ID] [--input JSON | --file PATH]",
@@ -137,7 +139,15 @@ const startedAsMain = (script: string | undefined) => {
   try { return !!script && pathToFileURL(realpathSync(script)).href === import.meta.url; } catch { return false; }
 };
 
-if (startedAsMain(process.argv[1])) {
+// serve and mcp hand the process to the HTTP or stdio MCP entry point, which load the environment themselves.
+const entryPoints: Record<string, string> = { serve: "./http-main.js", mcp: "./mcp-stdio.js" };
+
+if (startedAsMain(process.argv[1]) && Object.hasOwn(entryPoints, process.argv[2] ?? "")) {
+  if (process.argv.length > 3) {
+    console.error(JSON.stringify({ error: { code: "invalid_arguments", message: process.argv[2] + " takes no arguments. Configure it with .env or ENV_FILE." } }));
+    process.exitCode = 1;
+  } else await import(entryPoints[process.argv[2]!]!);
+} else if (startedAsMain(process.argv[1])) {
   try {
     loadEnv();
     const { output, exitCode } = await executeCli(process.argv.slice(2), createService());

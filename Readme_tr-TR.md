@@ -52,12 +52,12 @@ PowerShell kullanıyorsanız `copy` yerine `Copy-Item .env.example .env`, `pnpm`
 
 ### npm paketi
 
-Depoyu indirmeden çalıştırmak için yayımlanan paketi kurun. Paket üç komut sunar: `webmaster-gateway` (CLI), `webmaster-gateway-server` (HTTP API) ve `webmaster-gateway-mcp` (stdio MCP sunucusu).
+Depoyu indirmeden çalıştırmak için yayımlanan paketi kurun. `webmaster-gateway` komutu CLI işlemlerini çalıştırır, `webmaster-gateway serve` HTTP API'yi, `webmaster-gateway mcp` stdio MCP sunucusunu başlatır.
 
 ```sh
 npm install -g webmaster-gateway
 webmaster-gateway providers
-webmaster-gateway-server
+webmaster-gateway serve
 ```
 
 Komutlar bulunduğunuz dizindeki `.env` dosyasını veya `ENV_FILE` ile verilen dosyayı okur. Bu dosyadaki göreli kimlik bilgisi yolları dosyanın kendi dizinine göre çözülür. Pakette de bulunan [`.env.example`](.env.example) dosyasından başlayın. Aynı komutlar Windows CMD ve PowerShell'de de çalışır. Kurmadan tek komut çalıştırmak için `npx -y webmaster-gateway providers` kullanın.
@@ -228,14 +228,14 @@ Komutlar Windows CMD'de de çalışır. PowerShell'de `pnpm.cmd` kullanın. Yaln
 }
 ```
 
-**npm paketi.** Aşağıdaki kaydı istemcinizin `mcpServers` ayarına ekleyin ve `ENV_FILE` değerini kendi `.env` dosyanıza yöneltin. Windows'ta `"command": "cmd"` kullanın ve diğer argümanların önüne `"/c", "npx"` ekleyin. `npm install -g webmaster-gateway` sonrasında bunun yerine argümansız `"command": "webmaster-gateway-mcp"` da kullanabilirsiniz. [npm MCP yapılandırması](examples/mcp/npm.json)
+**npm paketi.** Aşağıdaki kaydı istemcinizin `mcpServers` ayarına ekleyin ve `ENV_FILE` değerini kendi `.env` dosyanıza yöneltin. Windows'ta `"command": "cmd"` kullanın ve diğer argümanların önüne `"/c", "npx"` ekleyin. `npm install -g webmaster-gateway` sonrasında bunun yerine `"command": "webmaster-gateway"` ve `"args": ["mcp"]` da kullanabilirsiniz. [npm MCP yapılandırması](examples/mcp/npm.json)
 
 ```json
 {
   "mcpServers": {
     "webmaster": {
       "command": "npx",
-      "args": ["-y", "--package=webmaster-gateway", "webmaster-gateway-mcp"],
+      "args": ["-y", "webmaster-gateway", "mcp"],
       "env": {
         "ENV_FILE": "/home/user/webmaster/.env"
       }

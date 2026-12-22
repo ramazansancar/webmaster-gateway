@@ -34,9 +34,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "webmaster-gateway": "dist/src/cli.js",
-    "webmaster-gateway-mcp": "dist/src/mcp-stdio.js",
-    "webmaster-gateway-server": "dist/src/http-main.js"
+    "webmaster-gateway": "dist/src/cli.js"
   },
   "files": [
     "dist/src",

@@ -80,7 +80,7 @@ test("HTTP, CLI and MCP share inputs and envelopes for a Bing site read", async 
 test("compiled CLI and actual stdio process negotiate MCP with clean stdout", async () => {
   const startDir = await mkdtemp(join(tmpdir(), "webmaster-mcp-"));
   const appDir = process.cwd();
-  const transport = new StdioClientTransport({ command: process.execPath, args: [join(appDir, "dist/src/mcp-stdio.js")], cwd: startDir });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [join(appDir, "dist/src/cli.js"), "mcp"], cwd: startDir });
   const client = new Client({ name: "stdio-fixture", version: "0.1.0" });
   try {
     const { stdout, stderr } = await run(process.execPath, [join(appDir, "dist/src/cli.js"), "providers"], { cwd: startDir });
@@ -343,9 +343,12 @@ test("compiled CLI runs when started through a linked bin path", async t => {
     const link = join(linkDir, "webmaster-gateway");
     try { await symlink(join(process.cwd(), "dist/src/cli.js"), link); }
     catch { t.skip("symbolic links are not available to this user"); return; }
-    const { stdout, stderr } = await run(process.execPath, [link, "providers"], { cwd: linkDir, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== "ENV_FILE")) });
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== "ENV_FILE"));
+    const { stdout, stderr } = await run(process.execPath, [link, "providers"], { cwd: linkDir, env });
     assert.equal(stderr, "");
     assert.ok(Array.isArray(JSON.parse(stdout).providers));
+    await assert.rejects(run(process.execPath, [link, "serve", "--port", "1"], { cwd: linkDir, env }),
+      (error: { code?: number; stderr?: string }) => error.code === 1 && /invalid_arguments/.test(error.stderr ?? ""));
   } finally {
     await rm(linkDir, { recursive: true, force: true });
   }
