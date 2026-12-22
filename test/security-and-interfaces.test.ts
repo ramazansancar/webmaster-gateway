@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
@@ -15,7 +15,7 @@ import { GatewayError } from "../src/core.js";
 import { createApp } from "../src/http.js";
 import { createMcpServer } from "../src/mcp.js";
 import { createPublicFetch, publicAddress } from "../src/public-web.js";
-import { createService } from "../src/runtime.js";
+import { createService, version } from "../src/runtime.js";
 import { parseSitemap } from "../src/providers/seo/index.js";
 
 const site = "https://example.com/";
@@ -352,4 +352,9 @@ test("compiled CLI runs when started through a linked bin path", async t => {
   } finally {
     await rm(linkDir, { recursive: true, force: true });
   }
+});
+
+test("reported gateway version matches package.json", async () => {
+  const { version: published } = JSON.parse(await readFile(join(process.cwd(), "package.json"), "utf8")) as { version: string };
+  assert.equal(version, published);
 });
