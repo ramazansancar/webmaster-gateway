@@ -1,4 +1,10 @@
-# Webmaster Gateway
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ramazansancar/webmaster-gateway/main/docs/assets/hero.tr.svg" alt="Webmaster Gateway: yapay zekâ ajanları, CLI ve uygulamalar Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam, Baidu ve teknik SEO denetimlerine kendi sunucunuzdaki tek bir geçitten ulaşır" width="100%">
+</p>
+
+<p align="center"><b>Yapay zekâ ajanınıza sorun, CLI ile betik yazın ya da REST API'yi çağırın. Kendi sunucunuzdaki tek bir geçit, sitelerinizi Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam ve Baidu'da okur ve yönetir.</b></p>
+
+<div align="center">
 
 [![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
 [![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
@@ -15,11 +21,18 @@
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-openapi-ve-raporlar)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
 
-[Belge dizini](docs/Readme.md) · [English](README.md)
+[İlk kurulum](#i̇lk-kurulum) · [MCP](#mcp-kurulumu) · [Sağlayıcılar](#sağlayıcıları-bağlama) · [Belgeler](docs/Readme.md) · [English](README.md)
 
-Kendi siteleriniz için aynı servis üzerinden Webmaster API erişimi. Google Search Console, Bing, Yandex, IndexNow ve onaylı Naver iş ortağı işlemleri TypeScript, Hono, REST, OpenAPI, CLI ve stdio MCP ile sunulur. Google Indexing API ayrı ve kapalı başlar. Teknik SEO kontrolleri sağlayıcı kimliği gerektirmez. Lisans MIT.
+</div>
 
-[Sağlayıcı matrisi](docs/tr-TR/provider-matrix.md) erişimi, uç başına kotaları, ücret kaynaklarını, bölgesel motorları ve eklenti adaylarını gösterir.
+## Neler yapabilirsiniz
+
+- **Sitelerinizi yapay zekâ ajanına sorun.** `webmaster-gateway mcp` komutunu Claude, Cursor veya herhangi bir MCP istemcisine bağlayın. Ajan bu haftanın Google tıklamalarını geçen haftayla karşılaştırabilir (`google_compare`), bir sayfanın Bing ve Seznam'da dizinde olup olmadığına bakabilir (`bing_url_info`, `seznam_document`) veya Google'ın üretken yapay zekâ performansını okuyabilir (`scope: "generativeAi"`).
+- **Raporları terminalden alın.** `webmaster-gateway google queries --input '{"days":28,"format":"md"}' --raw` bir Markdown tablosu yazar. `webmaster-gateway "google,bing,yandex" sites` aynı işlemi birden fazla motorda paralel çalıştırır, `batch` farklı isteklerden oluşan bir JSON listesi alır.
+- **Panel ve betiklere sunun.** `webmaster-gateway serve` her işlemi `/v1/{provider}/{account}/{operation}` altında açar ve `GET /openapi.json` ile tanımlar.
+- **Kontrol sizde kalır.** Yazma ve silme siz açana kadar kapalıdır. Kimlik bilgileri sunucunuzda kalır. Kota, yeniden deneme ve önbellek her sağlayıcının belgelenmiş sınırlarına uyar, hatalar sağlayıcının HTTP durumunu korur.
+
+Google Indexing API ayrıdır ve kapalı başlar. Teknik SEO denetimleri sağlayıcı kimliği gerektirmez. [Sağlayıcı matrisi](docs/tr-TR/provider-matrix.md) erişimi, uç başına kotaları, ücret kaynaklarını, bölgesel motorları ve eklenti adaylarını gösterir.
 
 ## İlk kurulum
 

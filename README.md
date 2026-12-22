@@ -1,4 +1,10 @@
-# Webmaster Gateway
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ramazansancar/webmaster-gateway/main/docs/assets/hero.svg" alt="Webmaster Gateway: AI agents, the CLI and apps reach Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam, Baidu and technical SEO checks through one self-hosted gateway" width="100%">
+</p>
+
+<p align="center"><b>Ask your AI agent, script the CLI or call the REST API. One self-hosted gateway reads and manages your sites in Google Search Console, Bing, Yandex, IndexNow, Naver, Seznam and Baidu.</b></p>
+
+<div align="center">
 
 [![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
 [![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
@@ -15,9 +21,16 @@
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](#http-and-reports)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#docker-compose)
 
-[Documentation index](docs/Readme.md) · [Türkçe](Readme_tr-TR.md)
+[Quick start](#quick-start) · [MCP](#mcp) · [Providers](#connect-providers) · [Documentation](docs/Readme.md) · [Türkçe](Readme_tr-TR.md)
 
-Manage your own sites across search engines from a self-hosted API. Webmaster Gateway exposes the same operations through REST, OpenAPI, a CLI and a stdio MCP server. It ships with Docker Compose and uses TypeScript, Hono and pnpm.
+</div>
+
+## What you can do
+
+- **Ask an AI agent about your sites.** Connect `webmaster-gateway mcp` to Claude, Cursor or any MCP client. The agent can compare this week's Google clicks with last week (`google_compare`), check whether a page is indexed in Bing and Seznam (`bing_url_info`, `seznam_document`) or read Google's generative AI performance (`scope: "generativeAi"`).
+- **Run reports from the terminal.** `webmaster-gateway google queries --input '{"days":28,"format":"md"}' --raw` prints a Markdown table. `webmaster-gateway "google,bing,yandex" sites` runs one operation against several engines in parallel, and `batch` takes a JSON list of different requests.
+- **Serve dashboards and scripts.** `webmaster-gateway serve` exposes every operation under `/v1/{provider}/{account}/{operation}`, described by `GET /openapi.json`.
+- **Keep control.** Writes and deletes stay off until you enable them. Credentials stay on your server. Quotas, retries and caching follow each provider's documented limits, and errors keep the provider's HTTP status.
 
 The [provider matrix](docs/en/provider-matrix.md) records access requirements, endpoint quotas, pricing sources and verification dates. It also covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
 

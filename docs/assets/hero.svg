@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title">
+<title id="title">Webmaster Gateway: AI agents, the CLI and apps reach search engine webmaster tools through one self-hosted gateway</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#151B3A"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.55" r="0.45">
+    <stop offset="0" stop-color="#7C5CFF" stop-opacity="0.28"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#2DD4BF"/>
+  </linearGradient>
+  <linearGradient id="flowL" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#60A5FA" stop-opacity="0.25"/><stop offset="1" stop-color="#A78BFA"/>
+  </linearGradient>
+  <linearGradient id="flowR" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0.25"/>
+  </linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+    <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035"/>
+  </pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#A78BFA"/>
+  </marker>
+</defs>
+<rect width="1280" height="720" rx="24" fill="url(#bg)"/>
+<rect width="1280" height="720" rx="24" fill="url(#grid)"/>
+<rect width="1280" height="720" rx="24" fill="url(#glow)"/>
+<g transform="translate(64 52)">
+<rect width="64" height="64" rx="16" fill="url(#core)"/>
+<path d="M16 22h32 M20 22v22 M44 22v22 M28 30v14 M36 30v14 M14 46h36" stroke="#0B1020" stroke-width="4" stroke-linecap="round" fill="none"/>
+</g>
+<text x="148" y="92" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="start">Webmaster Gateway</text>
+<text x="150" y="124" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#A9B4D0" text-anchor="start">One self-hosted gateway for every search engine's webmaster tools</text>
+<text x="64" y="196" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#7D8BB0" text-anchor="start" letter-spacing="2">YOU AND YOUR AGENTS</text>
+<text x="640" y="196" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#7D8BB0" text-anchor="middle" letter-spacing="2">YOUR SERVER</text>
+<text x="916" y="196" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#7D8BB0" text-anchor="start" letter-spacing="2">SEARCH ENGINES</text>
+<rect x="64" y="218" width="300" height="92" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="104" cy="264.0" r="22" fill="#A78BFA" fill-opacity="0.14"/>
+<g transform="translate(92 252.0)"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="140" y="259" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start">AI agents</text>
+<text x="140" y="284" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#A9B4D0" text-anchor="start">MCP tools over stdio</text>
+<path d="M366 264.0 C 420 264.0, 420 288, 466 288" fill="none" stroke="url(#flowL)" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="64" y="330" width="300" height="92" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="104" cy="376.0" r="22" fill="#2DD4BF" fill-opacity="0.14"/>
+<g transform="translate(92 364.0)"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M7 9l3 3-3 3 M12 15h5" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="140" y="371" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start">Terminal and scripts</text>
+<text x="140" y="396" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#A9B4D0" text-anchor="start">CLI · parallel · batch</text>
+<path d="M366 376.0 C 420 376.0, 420 376, 466 376" fill="none" stroke="url(#flowL)" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="64" y="442" width="300" height="92" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="104" cy="488.0" r="22" fill="#60A5FA" fill-opacity="0.14"/>
+<g transform="translate(92 476.0)"><path d="M4 4h16v16H4z M4 9h16 M9 9v11" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="140" y="483" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start">Apps and dashboards</text>
+<text x="140" y="508" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#A9B4D0" text-anchor="start">REST API · OpenAPI 3.1</text>
+<path d="M366 488.0 C 420 488.0, 420 464, 466 464" fill="none" stroke="url(#flowL)" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="464" y="212" width="352" height="328" rx="22" fill="url(#core)" opacity="0.35"/>
+<rect x="470" y="218" width="340" height="316" rx="18" fill="#0F1530" stroke="url(#core)" stroke-width="2"/>
+<text x="640.0" y="266" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">webmaster-gateway</text>
+<line x1="498" y1="288" x2="782" y2="288" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="510" cy="318" r="9" fill="#2DD4BF" fill-opacity="0.16"/>
+<path d="M505.5 318 l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="324" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#DCE3F2" text-anchor="start">One schema for every engine</text>
+<circle cx="510" cy="360" r="9" fill="#2DD4BF" fill-opacity="0.16"/>
+<path d="M505.5 360 l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="366" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#DCE3F2" text-anchor="start">Quotas, retries and caching</text>
+<circle cx="510" cy="402" r="9" fill="#2DD4BF" fill-opacity="0.16"/>
+<path d="M505.5 402 l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="408" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#DCE3F2" text-anchor="start">Writes and deletes off by default</text>
+<circle cx="510" cy="444" r="9" fill="#2DD4BF" fill-opacity="0.16"/>
+<path d="M505.5 444 l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="450" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#DCE3F2" text-anchor="start">Credentials stay on your server</text>
+<circle cx="510" cy="486" r="9" fill="#2DD4BF" fill-opacity="0.16"/>
+<path d="M505.5 486 l3 3 l5.5 -6" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="492" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#DCE3F2" text-anchor="start">JSON, CSV and Markdown reports</text>
+<path d="M812 376.0 C 862 376.0, 862 233.0, 914 233.0" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="218.0" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="233.0" r="5" fill="#4285F4"/>
+<text x="948" y="238.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Google Search Console</text>
+<text x="1204" y="237.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 268.75, 914 268.75" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="253.75" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="268.75" r="5" fill="#34A853"/>
+<text x="948" y="273.75" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Google Indexing API</text>
+<text x="1204" y="273.25" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 304.5, 914 304.5" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="289.5" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="304.5" r="5" fill="#00A4EF"/>
+<text x="948" y="309.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Bing Webmaster Tools</text>
+<text x="1204" y="309.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 340.25, 914 340.25" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="325.25" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="340.25" r="5" fill="#FC3F1D"/>
+<text x="948" y="345.25" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Yandex Webmaster</text>
+<text x="1204" y="344.75" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 376.0, 914 376.0" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="361.0" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="376.0" r="5" fill="#7C5CFF"/>
+<text x="948" y="381.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">IndexNow</text>
+<text x="1204" y="380.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 411.75, 914 411.75" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="396.75" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="411.75" r="5" fill="#03C75A"/>
+<text x="948" y="416.75" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Naver Search Advisor</text>
+<text x="1204" y="416.25" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 447.5, 914 447.5" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="432.5" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="447.5" r="5" fill="#CC0000"/>
+<text x="948" y="452.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Seznam Webmaster</text>
+<text x="1204" y="452.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 483.25, 914 483.25" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="468.25" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="483.25" r="5" fill="#2932E1"/>
+<text x="948" y="488.25" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Baidu push</text>
+<text x="1204" y="487.75" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read · write</text>
+<path d="M812 376.0 C 862 376.0, 862 519.0, 914 519.0" fill="none" stroke="url(#flowR)" stroke-width="1.6"/>
+<rect x="916" y="504.0" width="300" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10"/>
+<circle cx="934" cy="519.0" r="5" fill="#2DD4BF"/>
+<text x="948" y="524.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#E6EDF7" text-anchor="start">Technical SEO checks</text>
+<text x="1204" y="523.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8B98BC" text-anchor="end">read</text>
+<rect x="64" y="604" width="420" height="52" rx="12" fill="#05070F" stroke="#FFFFFF" stroke-opacity="0.12"/>
+<text x="88" y="637" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#2DD4BF" text-anchor="start">$</text>
+<text x="108" y="637" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="17" font-weight="500" fill="#E6EDF7" text-anchor="start">npx -y webmaster-gateway mcp</text>
+<text x="1216" y="637" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#7D8BB0" text-anchor="end">Self-hosted · MIT · Node.js 22.18+ · Docker Compose</text>
+</svg>
