@@ -1,4 +1,4 @@
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { publicError } from "./core.js";
 import { loadEnv } from "./env.js";
 import { createMcpServer } from "./mcp.js";

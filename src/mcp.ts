@@ -1,6 +1,5 @@
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import { Server } from "@modelcontextprotocol/server";
+import type { Tool } from "@modelcontextprotocol/server";
 import { describeOperations } from "./discovery.js";
 import { accountId, GatewayError, publicError } from "./core.js";
 import { version } from "./runtime.js";
@@ -18,14 +17,14 @@ export function createMcpServer(service: Service) {
   }));
   const providers: Tool = { name: "providers", description: "List provider capabilities, accounts and connection state",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } };
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [providers, ...[...tools.values()].map(item => item.description)] }));
+  server.setRequestHandler("tools/list", async () => ({ tools: [providers, ...[...tools.values()].map(item => item.description)] }));
 
   const result = (value: Record<string, unknown>, isError = false) => ({
     structuredContent: value,
     content: [{ type: "text" as const, text: JSON.stringify(value) }],
     ...(isError ? { isError } : {}),
   });
-  server.setRequestHandler(CallToolRequestSchema, async request => {
+  server.setRequestHandler("tools/call", async request => {
     try {
       const { name, arguments: args = {} } = request.params;
       if (name === "providers") {
