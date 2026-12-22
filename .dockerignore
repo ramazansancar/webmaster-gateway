@@ -7,3 +7,10 @@ secrets
 *.key
 .pnpm-store
 website
+docs
+e2e
+scripts
+test
+examples
+.github
+*.md

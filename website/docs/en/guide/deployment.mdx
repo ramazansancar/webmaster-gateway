@@ -24,7 +24,7 @@ curl -fsS http://127.0.0.1:8787/health
 | `0.3.0`, `0.3`, `latest` | a `v0.3.0` tag (from 1.0, also the major version) |
 | `sha-<short>` | every build |
 
-Platforms: `linux/amd64`, `linux/arm64`. Base image: `node:26-trixie-slim`, runs as the `node` user. Each image has an SBOM and a build provenance attestation.
+Platforms: `linux/amd64`, `linux/arm64`. Runtime: `alpine:3.24` with the Node.js 26 binary from `node:26-alpine` (no npm), about 177 MB; runs as the `node` user. Each image has an SBOM and a build provenance attestation.
 
 ```sh
 docker run --rm -p 127.0.0.1:8787:8787 \
