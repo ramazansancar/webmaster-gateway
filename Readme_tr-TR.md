@@ -8,6 +8,7 @@
 
 <div align="center">
 
+[![CI](https://github.com/ramazansancar/webmaster-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ramazansancar/webmaster-gateway/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
 [![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
 [![Node.js](https://img.shields.io/node/v/webmaster-gateway?style=flat-square)](https://nodejs.org/)
