@@ -1,4 +1,6 @@
-FROM node:26-alpine AS build
+# Both stages name the same Alpine release: the runtime stage copies this stage's node binary,
+# which must run against the same musl and libstdc++. Dependabot bumps them together (docker group).
+FROM node:26-alpine3.25 AS build
 WORKDIR /app
 RUN npm install --global pnpm@10.34.9 --ignore-scripts
 COPY package.json pnpm-lock.yaml ./
@@ -11,9 +13,9 @@ RUN pnpm run build && pnpm prune --prod --ignore-scripts
 RUN find node_modules -type f \( -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" -o -name "*.map" \
       -o \( -iname "*.md" ! -iname "licen*" ! -iname "notice*" \) \) -delete
 
-# The runtime is plain Alpine with only the node binary from the official image (same Alpine
-# release), so npm, npx, corepack and the image's entrypoint script are not shipped.
-FROM alpine:3.24
+# The runtime is plain Alpine with only the node binary from the build stage, so npm, npx,
+# corepack and the official image's entrypoint script are not shipped.
+FROM alpine:3.25
 LABEL org.opencontainers.image.source="https://github.com/ramazansancar/webmaster-gateway" \
       org.opencontainers.image.description="Self-hosted gateway for search engine webmaster tools with REST, CLI and MCP interfaces" \
       org.opencontainers.image.licenses="MIT"
