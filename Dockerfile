@@ -6,6 +6,10 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY tsconfig.json ./
 COPY src ./src
 RUN pnpm run build && pnpm prune --prod --ignore-scripts
+# The runtime needs only JavaScript: drop type declarations, source maps and the dependencies'
+# READMEs and changelogs (about 10 MB). License and notice files stay.
+RUN find node_modules -type f \( -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" -o -name "*.map" \
+      -o \( -iname "*.md" ! -iname "licen*" ! -iname "notice*" \) \) -delete
 
 # The runtime is plain Alpine with only the node binary from the official image (same Alpine
 # release), so npm, npx, corepack and the image's entrypoint script are not shipped.
