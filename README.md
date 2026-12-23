@@ -37,7 +37,7 @@
 - **Serve dashboards and scripts.** `webmaster-gateway serve` exposes every operation under `/v1/{provider}/{account}/{operation}`, described by `GET /openapi.json`.
 - **Keep control.** Writes and deletes stay off until you enable them. Credentials stay on your server. Quotas, retries and caching follow each provider's documented limits, and errors keep the provider's HTTP status.
 
-The [provider matrix](docs/en/provider-matrix.md) records access requirements, endpoint quotas, pricing sources and verification dates. It also covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
+The [provider pages](https://ramazansancar.github.io/webmaster-gateway/providers/) record access requirements, endpoint quotas, pricing sources and [verification dates](https://ramazansancar.github.io/webmaster-gateway/reference/verification). [Other engines and candidates](https://ramazansancar.github.io/webmaster-gateway/providers/candidates) covers regional and independent engines such as Brave, Qwant, Marginalia and YaCy.
 
 ## Quick start
 
@@ -121,7 +121,7 @@ docker run --rm -p 127.0.0.1:8787:8787 \
 
 ### HTTPS deployment
 
-Use the [HTTPS deployment guide](docs/en/https-deployment.md) for a reverse proxy or native Node TLS, with provider-specific setup for Baidu and Seznam.
+Use the [deployment guide](https://ramazansancar.github.io/webmaster-gateway/guide/deployment#https) for a reverse proxy or native Node TLS. Provider-specific steps are on the [Baidu](https://ramazansancar.github.io/webmaster-gateway/providers/baidu#transport) and [Seznam](https://ramazansancar.github.io/webmaster-gateway/providers/seznam#setup) pages.
 
 ## Connect providers
 
@@ -136,7 +136,7 @@ Set the relevant variables from [`.env.example`](.env.example), then run the cor
 | IndexNow | Set `INDEXNOW_HOST` and `INDEXNOW_KEY`. Publish the UTF-8 `<key>.txt` file at the HTTPS root, or configure a same-host `INDEXNOW_KEY_LOCATION`. URLs must fall within the selected key-file directory. | `pnpm cli indexnow verify_key` |
 | Naver Search Advisor | Obtain a Bearer token from an approved Crawl Request API partnership. Set `NAVER_ACCESS_TOKEN`, `NAVER_SITE_URL` and, if available, `NAVER_DAILY_QUOTA`. The verify operation checks submission syntax. | `pnpm cli naver verify --file naver-verify.json` |
 | Seznam Webmaster | Verify the property and generate its API key in Seznam Webmaster. Set `SEZNAM_SITE_URL` and `SEZNAM_API_KEY` for the site overview, URL samples, URL details and index history. Recrawl requires property write rights. | `pnpm cli seznam database_info` (public), then `pnpm cli seznam site` (property key) |
-| Baidu Search Resource Platform | Set `BAIDU_SITE` and `BAIDU_TOKEN` from the verified site's standard submission panel. The gateway supports standard push and account-configured fast push. Check the [provider transport](docs/en/https-deployment.md#baidu-transport) from your server. | `pnpm cli baidu quota` |
+| Baidu Search Resource Platform | Set `BAIDU_SITE` and `BAIDU_TOKEN` from the verified site's standard submission panel. The gateway supports standard push and account-configured fast push. Check the [provider transport](https://ramazansancar.github.io/webmaster-gateway/providers/baidu#transport) from your server. | `pnpm cli baidu quota` |
 
 Provider setup references [Google Search Console OAuth](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing), [Google Indexing prerequisites](https://developers.google.com/search/apis/indexing-api/v3/prereqs), [Bing OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2), [Yandex OAuth](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) and [Naver Crawl Request API](https://searchadvisor.naver.com/guide/crawl-request-api).
 
@@ -159,7 +159,7 @@ The Bing account uses `AGENCY_BING_API_KEY` and the Google account uses `EDITORI
 
 ## Bing Webmaster
 
-The gateway provides 33 reads and 24 writes for Bing. To read crawl settings, save `{"siteUrl":"https://example.com/"}` as `site.json`, using the exact property returned by `bing sites`. In MCP, call `bing_crawl_settings` with the same JSON. [Complete Bing operation list](docs/en/provider-matrix.md#bing-webmaster-operations)
+The gateway provides 33 reads and 24 writes for Bing. To read crawl settings, save `{"siteUrl":"https://example.com/"}` as `site.json`, using the exact property returned by `bing sites`. In MCP, call `bing_crawl_settings` with the same JSON. [Complete Bing operation list](https://ramazansancar.github.io/webmaster-gateway/providers/bing)
 
 Linux and macOS
 
@@ -317,7 +317,7 @@ Start with the `providers` tool, then call a read such as `google_sites`, `bing_
 | `all predefined address pools have been fully subnetted` | In the project's `.env`, set `GATEWAY_DOCKER_SUBNET` to an unused private CIDR (for example, `10.254.87.0/24` if it is free across Docker, LAN and VPN routes). Rerun `docker compose -f compose.yaml up -d --build gateway`. |
 | MCP fails to connect | Verify the compiled server path, `ENV_FILE`, and that Compose is running when using Docker. Keep stdout reserved for MCP messages. |
 
-Run `pnpm test` for the build, provider fixtures, request validation, quota behavior, security checks and HTTP/CLI/MCP integration tests. Run `pnpm audit --audit-level low` to check the lockfile against npm advisories. The [provider matrix](docs/en/provider-matrix.md#live-verification) records the latest live reads.
+Run `pnpm test` for the build, provider fixtures, request validation, quota behavior, security checks and HTTP/CLI/MCP integration tests. Run `pnpm audit --audit-level low` to check the lockfile against npm advisories. The [live verification log](https://ramazansancar.github.io/webmaster-gateway/reference/verification) records the latest live reads.
 
 ## License
 

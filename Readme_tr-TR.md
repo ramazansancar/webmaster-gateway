@@ -37,7 +37,7 @@
 - **Panel ve betiklere sunun.** `webmaster-gateway serve` her işlemi `/v1/{provider}/{account}/{operation}` altında açar ve `GET /openapi.json` ile tanımlar.
 - **Kontrol sizde kalır.** Yazma ve silme siz açana kadar kapalıdır. Kimlik bilgileri sunucunuzda kalır. Kota, yeniden deneme ve önbellek her sağlayıcının belgelenmiş sınırlarına uyar, hatalar sağlayıcının HTTP durumunu korur.
 
-Google Indexing API ayrıdır ve kapalı başlar. Teknik SEO denetimleri sağlayıcı kimliği gerektirmez. [Sağlayıcı matrisi](docs/tr-TR/provider-matrix.md) erişimi, uç başına kotaları, ücret kaynaklarını, bölgesel motorları ve eklenti adaylarını gösterir.
+Google Indexing API ayrıdır ve kapalı başlar. Teknik SEO denetimleri sağlayıcı kimliği gerektirmez. [Sağlayıcı sayfaları](https://ramazansancar.github.io/webmaster-gateway/tr/providers/) erişimi, uç başına kotaları ve ücret kaynaklarını; [Diğer motorlar ve adaylar](https://ramazansancar.github.io/webmaster-gateway/tr/providers/candidates) bölgesel motorları ve eklenti adaylarını gösterir.
 
 ## İlk kurulum
 
@@ -121,7 +121,7 @@ docker run --rm -p 127.0.0.1:8787:8787 \
 
 ### HTTPS dağıtımı
 
-Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](docs/tr-TR/https-deployment.md) izleyin. Rehberde Baidu ve Seznam için ayrı bağlantı adımları bulunur.
+Ters vekil veya doğrudan Node TLS kurulumu için [dağıtım rehberini](https://ramazansancar.github.io/webmaster-gateway/tr/guide/deployment#https) izleyin. Sağlayıcıya özgü adımlar [Baidu](https://ramazansancar.github.io/webmaster-gateway/tr/providers/baidu#bağlantı) ve [Seznam](https://ramazansancar.github.io/webmaster-gateway/tr/providers/seznam#kurulum) sayfalarında.
 
 ## Sağlayıcıları bağlama
 
@@ -134,7 +134,7 @@ Ters vekil veya doğrudan Node TLS kurulumu için [HTTPS dağıtım rehberini](d
 | IndexNow | `INDEXNOW_HOST` ve `INDEXNOW_KEY` değerlerini verin. Varsayılan anahtar dosyasını hostun HTTPS kök dizininde `<key>.txt` olarak yayınlayın. Farklı konum için `INDEXNOW_KEY_LOCATION` kullanın. Bildirilecek URL'ler bu konumun dizin kapsamı içinde olmalı. | `pnpm cli indexnow verify_key` |
 | Naver | Onaylanmış iş ortağı hesabında Sözleşme/API ekranından Bearer token alın. `NAVER_ACCESS_TOKEN`, bildirime yetkili `NAVER_SITE_URL` ve varsa hesabın `NAVER_DAILY_QUOTA` değerini verin. Verify sadece istek gövdesini kontrol eder. | `pnpm cli naver verify --file naver-verify.json` |
 | Seznam | Site özeti, URL örnekleri, URL ayrıntısı ve indeks geçmişi için mülkü doğrulayıp `SEZNAM_SITE_URL` ve `SEZNAM_API_KEY` ayarlarını girin. Anahtarı Seznam Webmaster panelinden alabilirsiniz. Yeniden tarama için mülkte yazma yetkisi gerekir. | `pnpm cli seznam database_info` (anahtarsız), ardından `pnpm cli seznam site` (mülk anahtarıyla) |
-| Baidu | Doğrulanmış mülkün standart gönderim panelinden `BAIDU_SITE` ve `BAIDU_TOKEN` değerlerini alın. Standart ve hesapta etkinleştirilmiş hızlı gönderim desteklenir. [Baidu taşıma ayarını](docs/tr-TR/https-deployment.md#baidu-bağlantısı) sunucunuzdan doğrulayın. | `pnpm cli baidu quota` |
+| Baidu | Doğrulanmış mülkün standart gönderim panelinden `BAIDU_SITE` ve `BAIDU_TOKEN` değerlerini alın. Standart ve hesapta etkinleştirilmiş hızlı gönderim desteklenir. [Baidu bağlantı ayarını](https://ramazansancar.github.io/webmaster-gateway/tr/providers/baidu#bağlantı) sunucunuzdan doğrulayın. | `pnpm cli baidu quota` |
 
 OAuth ve panel kaynakları [Google Search Console](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing), [Google Indexing](https://developers.google.com/search/apis/indexing-api/v3/prereqs), [Bing OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2), [Yandex OAuth](https://yandex.ru/dev/webmaster/doc/en/tasks/how-to-get-oauth) ve [Naver](https://searchadvisor.naver.com/guide/crawl-request-api) belgelerindedir.
 
@@ -157,7 +157,7 @@ Bing örneğinde `AGENCY_BING_API_KEY`, Google örneğinde `EDITORIAL_GOOGLE_SER
 
 ## Bing Webmaster
 
-Gateway, Bing için 33 okuma ve 24 yazma işlemi sunar. Tarama ayarlarını okumak için `bing sites` çıktısındaki mülk adresini aynen kullanarak `site.json` dosyasına `{"siteUrl":"https://example.com/"}` yazın. MCP’de aynı JSON ile `bing_crawl_settings` aracını çağırın. [Bing işlemlerinin tamamı](docs/tr-TR/provider-matrix.md#bing-webmaster-işlemleri)
+Gateway, Bing için 33 okuma ve 24 yazma işlemi sunar. Tarama ayarlarını okumak için `bing sites` çıktısındaki mülk adresini aynen kullanarak `site.json` dosyasına `{"siteUrl":"https://example.com/"}` yazın. MCP’de aynı JSON ile `bing_crawl_settings` aracını çağırın. [Bing işlemlerinin tamamı](https://ramazansancar.github.io/webmaster-gateway/tr/providers/bing)
 
 Linux ve macOS
 

@@ -79,6 +79,26 @@ webmaster-gateway bing crawl_settings --input '{"siteUrl":"https://example.com/"
 | [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | yazma + silme | Remove a geographic target from the site |
 {/* operations:bing:end */}
 
+## İşlem alanları
+
+Gateway 57 Bing metodu sunar (33 okuma ve 24 yazma). Aşağıdaki adları CLI komutunda veya HTTP yolunda kullanın. MCP araçlarında adın başına `bing_` ekleyin. `GET /providers` her işlemin gereken iznini ve yıkıcı işlem işaretini gösterir.
+
+| Alan | Gateway işlemleri |
+| --- | --- |
+| Siteler ve erişim | `sites`, `site_roles`, `add_site`, `verify_site`, `remove_site`, `add_site_role`, `remove_site_role` |
+| Arama trafiği | `timeseries`, `queries`, `pages`, `query_traffic`, `query_pages`, `page_queries`, `query_page_detail` |
+| Tarama ve Site Explorer | `crawl_stats`, `crawl_issues`, `crawl_settings`, `save_crawl_settings`, `fetched_urls`, `fetched_url_details`, `fetch_url`, `url_info`, `url_traffic`, `url_children`, `url_children_traffic` |
+| Bağlantılar ve bağlı sayfalar | `backlink_counts`, `url_backlinks`, `connected_pages`, `add_connected_page` |
+| Sitemap yönetimi | `sitemaps`, `sitemap_details`, `submit_sitemap`, `remove_sitemap` |
+| Anahtar kelime araştırması | `keyword`, `related_keywords`, `keyword_stats` |
+| URL ve içerik gönderimi | `submission_quota`, `submit_url`, `submit_urls`, `content_quota`, `submit_content` |
+| Engelleme | `blocked_urls`, `block_url`, `unblock_url`, `page_preview_blocks`, `block_page_preview`, `unblock_page_preview`, `deep_link_blocks`, `block_deep_link`, `unblock_deep_link` |
+| URL parametreleri ve bölge hedefleri | `query_parameters`, `add_query_parameter`, `remove_query_parameter`, `toggle_query_parameter`, `country_settings`, `add_country_setting`, `remove_country_setting` |
+
+`submission_quota` ve `content_quota`, mülkün güncel kotalarını doğrudan Bing’den okur. Gateway gönderimden önce ilgili günlük ve varsa aylık bakiyeyi kontrol eder. Bir grupta en fazla 500 URL gönderilebilir. `submit_content` için `httpMessage` ve `structuredData` alanlarının Base64 çözümünden sonraki toplam boyutu en fazla 10 MiB olabilir. IndexNow’un ayrı `indexnow notify` işlemi istek başına en fazla 10.000 URL kabul eder. [İçerik kotası](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcontentsubmissionquota?view=bing-webmaster-dotnet) · [İçerik gönderim biçimi](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.submitcontent?view=bing-webmaster-dotnet) · [IndexNow protokolü](https://www.indexnow.org/documentation)
+
+Site taşımak için hesabınızda açıksa Bing Webmaster Tools panelini kullanın. Referans projede iki site taşıma metodunun JSON ucunda HTTP 404 döndürdüğü kaydedildi. [Referans sürüm](https://github.com/ramazansancar/bing-webmaster-api/commit/a71f802)
+
 ## Davranış
 
 | Konu | Davranış |

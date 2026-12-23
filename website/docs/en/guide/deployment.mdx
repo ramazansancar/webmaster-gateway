@@ -53,7 +53,66 @@ MCP from the image:
 | Reverse proxy | Keep the gateway on loopback; the proxy terminates TLS and forwards to `127.0.0.1:8787`. |
 | Native TLS | Set `API_TLS_CERT_FILE` and `API_TLS_KEY_FILE`. |
 
-Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. The step-by-step guide, including Baidu and Seznam transport notes, is [docs/en/https-deployment.md](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/https-deployment.md).
+Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. Generate the token with `openssl rand -hex 32` and keep it separate from provider credentials.
+
+### Docker Compose and a reverse proxy
+
+On the server, create the gateway environment and run Compose. Use `openssl rand -hex 32` to generate the value for `API_TOKEN` and store it in `.env` or your secret manager. Set `ALLOWED_HOSTS` to the public gateway hostname.
+
+```dotenv
+ALLOWED_HOSTS=gateway.example.com
+# Set API_TOKEN using your secret manager or a private .env file.
+```
+
+```sh
+cp .env.example .env
+# Edit .env before launching.
+docker compose up -d --build
+```
+
+Point DNS for your gateway hostname to the server. The following Caddy configuration terminates TLS on the server and forwards to Compose's loopback port. Allow inbound TCP 80 and 443 for certificate issuance and HTTPS.
+
+```text title="Caddyfile"
+gateway.example.com {
+    reverse_proxy 127.0.0.1:8787
+}
+```
+
+Validate and reload Caddy using the service manager on your server. Then read the status and provider capabilities.
+
+```sh
+curl -fsS https://gateway.example.com/health
+curl -fsS -H "Authorization: Bearer $GATEWAY_TOKEN" \
+  https://gateway.example.com/providers
+```
+
+```bat
+curl.exe -fsS https://gateway.example.com/health
+curl.exe -fsS -H "Authorization: Bearer %GATEWAY_TOKEN%" https://gateway.example.com/providers
+```
+
+Set `GATEWAY_TOKEN` in your client environment. Keep credentials out of proxy access logs and authorization headers out of traces.
+
+### Direct Node TLS
+
+Provide the certificate chain and its private key, then run the gateway with the HTTPS hostname in `ALLOWED_HOSTS`.
+
+```dotenv
+HOST=0.0.0.0
+PORT=8443
+ALLOWED_HOSTS=gateway.example.com
+API_TLS_CERT_FILE=./secrets/fullchain.pem
+API_TLS_KEY_FILE=./secrets/privkey.pem
+# Set API_TOKEN using your secret manager or a private .env file.
+```
+
+```sh
+pnpm build
+pnpm start
+curl -fsS https://gateway.example.com:8443/health
+```
+
+Restrict inbound access to the required service port. Set file permissions so the Node or container user can read its TLS files. With Compose, port 8787 inside the container is mapped to the configured loopback host port.
 
 ## Outbound requests
 

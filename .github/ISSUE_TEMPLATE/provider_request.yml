@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The gateway only integrates **official, documented APIs** that site owners may use for their own properties. Check the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md) first: it tracks access requirements and candidates that were already researched.
+        The gateway only integrates **official, documented APIs** that site owners may use for their own properties. Check the [provider pages](https://ramazansancar.github.io/webmaster-gateway/providers/) and [other engines and candidates](https://ramazansancar.github.io/webmaster-gateway/providers/candidates) first: it tracks access requirements and candidates that were already researched.
   - type: input
     id: name
     attributes:
@@ -56,5 +56,5 @@ body:
       options:
         - label: The service publishes an official API that site owners may use for their own sites (no scraping).
           required: true
-        - label: The provider matrix does not already cover it.
+        - label: The provider pages and the candidates page do not already cover it.
           required: true

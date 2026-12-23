@@ -11,4 +11,4 @@ Rspress site published to https://ramazansancar.github.io/webmaster-gateway/ by 
 
 Run `pnpm build` in the repository root first: `scripts/catalog.mjs` reads the compiled gateway and rewrites the sections between `{/* operations:<id>:start */}` / `{/* parameters:<id>:start */}` markers in `docs/*/providers/`. Edit the text around the markers, not inside them.
 
-Pages live in `docs/en/` and `docs/tr/` with the same file names.
+Pages live in `docs/en/` and `docs/tr/` with the same file names. This site is the only documentation besides the READMEs; the former `docs/en` and `docs/tr-TR` Markdown guides were moved here.

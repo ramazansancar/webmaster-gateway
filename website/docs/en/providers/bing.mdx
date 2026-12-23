@@ -79,6 +79,26 @@ webmaster-gateway bing crawl_settings --input '{"siteUrl":"https://example.com/"
 | [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | write + delete | Remove a geographic target from the site |
 {/* operations:bing:end */}
 
+## Operation areas
+
+The gateway exposes 57 Bing methods (33 reads and 24 writes). Use the identifiers below in the CLI or HTTP route. Prefix each with `bing_` in MCP. `GET /providers` lists the permission and destructive flag for each operation.
+
+| Area | Gateway operations |
+| --- | --- |
+| Sites and access | `sites`, `site_roles`, `add_site`, `verify_site`, `remove_site`, `add_site_role`, `remove_site_role` |
+| Search traffic | `timeseries`, `queries`, `pages`, `query_traffic`, `query_pages`, `page_queries`, `query_page_detail` |
+| Crawl and Site Explorer | `crawl_stats`, `crawl_issues`, `crawl_settings`, `save_crawl_settings`, `fetched_urls`, `fetched_url_details`, `fetch_url`, `url_info`, `url_traffic`, `url_children`, `url_children_traffic` |
+| Links and connected pages | `backlink_counts`, `url_backlinks`, `connected_pages`, `add_connected_page` |
+| Sitemaps | `sitemaps`, `sitemap_details`, `submit_sitemap`, `remove_sitemap` |
+| Keyword research | `keyword`, `related_keywords`, `keyword_stats` |
+| URL and content submission | `submission_quota`, `submit_url`, `submit_urls`, `content_quota`, `submit_content` |
+| Blocks | `blocked_urls`, `block_url`, `unblock_url`, `page_preview_blocks`, `block_page_preview`, `unblock_page_preview`, `deep_link_blocks`, `block_deep_link`, `unblock_deep_link` |
+| URL parameters and regional targets | `query_parameters`, `add_query_parameter`, `remove_query_parameter`, `toggle_query_parameter`, `country_settings`, `add_country_setting`, `remove_country_setting` |
+
+`submission_quota` and `content_quota` read the site's current allowances directly from Bing. Before a submission, the gateway checks the relevant daily and, when supplied, monthly balance. The URL limit is 500 per batch. For `submit_content`, the gateway accepts up to 10 MiB of decoded `httpMessage` and `structuredData` combined. IndexNow has a separate `indexnow notify` operation and accepts up to 10,000 URLs per request. [Content quota](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcontentsubmissionquota?view=bing-webmaster-dotnet) · [Content submission format](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.submitcontent?view=bing-webmaster-dotnet) · [IndexNow protocol](https://www.indexnow.org/documentation)
+
+For a site move, use Bing Webmaster Tools if the control is available for the account. The reference project recorded HTTP 404 for the two site-move methods on the JSON endpoint. [Reference revision](https://github.com/ramazansancar/bing-webmaster-api/commit/a71f802)
+
 ## Behavior
 
 | Topic | Behavior |

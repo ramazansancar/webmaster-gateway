@@ -15,6 +15,19 @@ webmaster-gateway seznam database_info
 webmaster-gateway seznam site
 ```
 
+Sitenin adresini protokolüyle birlikte Seznam Webmaster’da doğrulayın. Sitenin API bölümünde bir anahtar üretin. `SEZNAM_SITE_URL` değerini doğrulanmış adrese ayarlayın ve anahtarı `SEZNAM_API_KEY` olarak gizli tutun. Gateway, Seznam’ın resmî HTTPS API’sini kullanır. HTTP ve HTTPS mülkleri ayrı ayrı doğrulanabilir. [Seznam Webmaster](https://reporter.seznam.cz/wm/) · [Site doğrulama yardımı](https://o-seznam.cz/napoveda/vyhledavani/seznam-webmaster/) · [Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
+
+```sh
+curl -fsS -H "Authorization: Bearer $GATEWAY_TOKEN" \
+  https://gateway.example.com/v1/seznam/default/site
+```
+
+```bat
+curl.exe -fsS -H "Authorization: Bearer %GATEWAY_TOKEN%" https://gateway.example.com/v1/seznam/default/site
+```
+
+Yazmayı etkinleştirmeden önce site bilgisini okuyabildiğinizi doğrulayın. Seznam’ın yeniden tarama ucu yazma yetkisi gerektirir. URL değişikliklerini katılımcı arama motorlarına bildirmek için IndexNow’u da kullanabilirsiniz.
+
 ## İşlemler
 
 {/* operations:seznam:start */}
@@ -36,6 +49,8 @@ webmaster-gateway seznam site
 | `document` | `GET /web/document` |
 | `index_history` | `GET /web/documents-history` (`dateFrom`, `dateTo`) |
 | `recrawl` | `POST /web/document/reindex` |
+
+Altı işlem 2026-12-07 tarihinde Webmaster paneliyle karşılaştırıldı. Ham Swagger dosyasında ayrıca Seznam’ın hizmet izleme uçları `/__healthcheck` ve `/metrics` yer alır. Bunlar Webmaster panelinin kapsamı dışındadır. [Resmî Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
 ## Yanıtlar
 

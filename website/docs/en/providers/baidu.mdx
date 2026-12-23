@@ -27,6 +27,29 @@
 | Exhausted | `400 over quota` → `baidu_quota` |
 | TLS | On 2026-12-06 Baidu's HTTPS certificate failed hostname validation from the test host.Check the certificate from your own server before enabling pushes. |
 
+## Transport
+
+Use the endpoint and credentials shown in the verified property's `普通收录 → API提交` section. The standard contract posts one URL per line as UTF-8 text with a maximum of 2,000 URLs. [Baidu standard submission guide](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2).
+
+The gateway tries Baidu over HTTPS with normal certificate verification. On December 6, 2026 a credential-free probe of `https://data.zz.baidu.com/urls` failed hostname validation from the development environment. The official HTTP endpoint responded. Verify the transport from your server without attaching a site token.
+
+```sh
+curl --head --max-time 15 https://data.zz.baidu.com/urls
+```
+
+```bat
+curl.exe --head --max-time 15 https://data.zz.baidu.com/urls
+```
+
+If the HTTPS host remains unavailable, the dashboard offers manual submission. To use the officially documented HTTP push from the gateway, make the following explicit transport choice. Baidu's site token and the URL payload travel in plaintext on the provider connection in this mode. Client-to-gateway HTTPS remains available.
+
+```dotenv
+BAIDU_PUSH_PROTOCOL=http
+BAIDU_ALLOW_HTTP=true
+```
+
+Set `BAIDU_SITE` exactly as shown in the Baidu panel and provide `BAIDU_TOKEN` privately. Optionally set a process-local rolling `BAIDU_DAILY_QUOTA` from the panel. The endpoint reports `remain` after a submission. The `quota` read exposes the last observed value from the same gateway process. Standard and fast submission have separate configuration and quotas. For fast submission, configure `BAIDU_FAST_TYPE`, `BAIDU_FAST_TOKEN` and `BAIDU_FAST_BATCH_LIMIT` only when the entitled account's current API guide specifies a `type` on the same `/urls` endpoint. [Baidu fast submission help](https://so.baidu.com/m/wiki/help/3325.html).
+
 ## Parameters
 
 {/* parameters:baidu:start */}

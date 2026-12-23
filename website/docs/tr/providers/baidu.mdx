@@ -27,6 +27,29 @@
 | Kota bitti | `400 over quota` → `baidu_quota` |
 | TLS | 2026-12-06'da Baidu'nun HTTPS sertifikası test makinesinden ad doğrulamasını geçemedi.Gönderimi açmadan önce sertifikayı kendi sunucunuzdan denetleyin. |
 
+## Bağlantı
+
+Doğrulanmış mülkün panelinde `普通收录 → API提交` bölümünde gösterilen uç noktayı ve kimlik bilgilerini kullanın. Standart gönderimde her satıra bir URL yazılır. İstek gövdesi UTF-8 metindir ve en çok 2.000 URL içerir. [Baidu standart gönderim kılavuzu](https://ziyuan.baidu.com/college/courseinfo?id=267&page=2)
+
+Gateway, Baidu’ya HTTPS üzerinden bağlanırken sertifikayı doğrular. 6 Aralık 2026’da geliştirme ortamından `https://data.zz.baidu.com/urls` adresine kimlik bilgisi olmadan yapılan denemede sertifikadaki ad, sunucu adıyla eşleşmedi. Resmî HTTP uç noktası yanıt verdi. Sunucunuzdan aşağıdaki komutla HTTPS bağlantısını site tokenı eklemeden kontrol edin.
+
+```sh
+curl --head --max-time 15 https://data.zz.baidu.com/urls
+```
+
+```bat
+curl.exe --head --max-time 15 https://data.zz.baidu.com/urls
+```
+
+HTTPS bağlantısı kurulamıyorsa Baidu panelinden elle gönderim yapabilirsiniz. Sağlayıcının belgelediği HTTP gönderimini gateway’de etkinleştirmek için aşağıdaki iki ayarı birlikte kullanın. Bu modda gateway’den Baidu’ya giden site tokenı ve URL listesi ağ üzerinden açık metin olarak iletilir. İstemci ile gateway arasındaki bağlantıda HTTPS kullanılabilir.
+
+```dotenv
+BAIDU_PUSH_PROTOCOL=http
+BAIDU_ALLOW_HTTP=true
+```
+
+`BAIDU_SITE` değerini panelde göründüğü biçimde girin ve `BAIDU_TOKEN` değerini gizli tutun. İsterseniz paneldeki kotayı `BAIDU_DAILY_QUOTA` ile tanımlayabilirsiniz. Gateway bu sınırı çalışan süreçte kayan bir zaman penceresinde uygular. Baidu, gönderimden sonra kalan kotayı `remain` alanında döndürür. `quota` okuması, aynı gateway sürecinin en son gördüğü değeri verir. Standart ve hızlı gönderimin ayarları ve kotaları ayrıdır. `BAIDU_FAST_TYPE`, `BAIDU_FAST_TOKEN` ve `BAIDU_FAST_BATCH_LIMIT` değerlerini yalnızca hızlı gönderime yetkili hesabınızın güncel API kılavuzu aynı `/urls` ucu için bir `type` değeri belirtiyorsa tanımlayın. [Baidu hızlı gönderim yardımı](https://so.baidu.com/m/wiki/help/3325.html)
+
 ## Parametreler
 
 {/* parameters:baidu:start */}

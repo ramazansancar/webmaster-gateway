@@ -53,7 +53,66 @@ docker run --rm -p 127.0.0.1:8787:8787 \
 | Ters vekil | Gateway loopback'te kalır; vekil TLS'i sonlandırıp `127.0.0.1:8787` adresine iletir. |
 | Doğrudan TLS | `API_TLS_CERT_FILE` ve `API_TLS_KEY_FILE` verin. |
 
-Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. Baidu ve Seznam taşıma notlarını da içeren adım adım rehber: [docs/tr-TR/https-deployment.md](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/tr-TR/https-deployment.md).
+Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. Tokenı `openssl rand -hex 32` ile üretin ve sağlayıcı kimlik bilgilerinden ayrı tutun.
+
+### Docker Compose ve ters vekil
+
+Sunucuda proje dizinine geçin. `openssl rand -hex 32` ile bir `API_TOKEN` değeri üretip özel `.env` dosyanızda veya gizli bilgi yöneticinizde saklayın. `ALLOWED_HOSTS` değerini gateway’in dışarıdan erişilen alan adına ayarlayın.
+
+```dotenv
+ALLOWED_HOSTS=gateway.example.com
+# API_TOKEN değerini gizli bilgi yöneticinizde veya özel .env dosyanızda tanımlayın.
+```
+
+```sh
+cp .env.example .env
+# Servisi başlatmadan önce .env dosyasını düzenleyin.
+docker compose up -d --build
+```
+
+Alan adınızın DNS kaydını sunucuya yönlendirin. Aşağıdaki Caddy yapılandırması TLS bağlantısını sunucuda sonlandırır ve istekleri Compose’un yerel portuna iletir. Sertifika alımı ve HTTPS erişimi için gelen TCP bağlantılarına 80 ve 443 numaralı portlarda izin verin.
+
+```text title="Caddyfile"
+gateway.example.com {
+    reverse_proxy 127.0.0.1:8787
+}
+```
+
+Caddy yapılandırmasını doğrulayın ve sunucunuzun servis yöneticisiyle yeniden yükleyin. İstemci ortamında `GATEWAY_TOKEN` değerini sunucudaki `API_TOKEN` ile eşleştirin. Aşağıdaki komutlarla servisin durumunu ve sağlayıcıların desteklediği işlemleri okuyabilirsiniz.
+
+```sh
+curl -fsS https://gateway.example.com/health
+curl -fsS -H "Authorization: Bearer $GATEWAY_TOKEN" \
+  https://gateway.example.com/providers
+```
+
+```bat
+curl.exe -fsS https://gateway.example.com/health
+curl.exe -fsS -H "Authorization: Bearer %GATEWAY_TOKEN%" https://gateway.example.com/providers
+```
+
+Ters vekilin erişim günlüklerinde kimlik bilgilerini, izleme kayıtlarında da yetkilendirme başlıklarını saklamayın.
+
+### Node ile doğrudan TLS
+
+Sertifika zincirini ve özel anahtarını tanımlayın. `ALLOWED_HOSTS` değerine HTTPS üzerinden erişilecek alan adını ekleyip gateway’i başlatın.
+
+```dotenv
+HOST=0.0.0.0
+PORT=8443
+ALLOWED_HOSTS=gateway.example.com
+API_TLS_CERT_FILE=./secrets/fullchain.pem
+API_TLS_KEY_FILE=./secrets/privkey.pem
+# API_TOKEN değerini gizli bilgi yöneticinizde veya özel .env dosyanızda tanımlayın.
+```
+
+```sh
+pnpm build
+pnpm start
+curl -fsS https://gateway.example.com:8443/health
+```
+
+Gelen bağlantıları gerekli servis portuyla sınırlandırın. TLS dosyalarının izinlerini, Node sürecini veya container’ı çalıştıran kullanıcı dosyaları okuyabilecek şekilde ayarlayın. Compose kurulumunda container’ın 8787 numaralı portu, ana makinenin geri döngü (loopback) adresinde yapılandırdığınız porta eşlenir.
 
 ## Dışarı giden istekler
 

@@ -25,5 +25,10 @@
     "label": "Protokoller ve denetimler"
   },
   "indexnow",
-  "seo"
+  "seo",
+  {
+    "type": "section-header",
+    "label": "Araştırma"
+  },
+  "candidates"
 ]

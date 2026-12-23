@@ -25,5 +25,10 @@
     "label": "Protocols and checks"
   },
   "indexnow",
-  "seo"
+  "seo",
+  {
+    "type": "section-header",
+    "label": "Research"
+  },
+  "candidates"
 ]

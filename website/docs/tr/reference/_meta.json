@@ -1,1 +1,6 @@
-["errors", "reports", "limits"]
+[
+  "errors",
+  "reports",
+  "limits",
+  "verification"
+]

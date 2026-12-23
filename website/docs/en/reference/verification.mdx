@@ -1,0 +1,19 @@
+# Live verification
+
+On 2026-12-07, the public Seznam database read returned HTTP 200 with a string release. All four property reads were called with the configured key and returned HTTP 204 (data unavailable). The gateway preserved the missing data as `null`. Populated responses and the recrawl request were tested with fixtures. No live recrawl was requested.
+
+On 2026-12-20, after panel verification, `site`, `documents`, `index_history` and `document` for an indexed URL returned HTTP 200 with populated data. `document` returned HTTP 404 for two URLs absent from Seznam's database, reported as `document_not_found`. No live recrawl was requested.
+
+On 2026-12-06, 12 of the 13 newly ported Bing reads succeeded on a verified property. `crawl_settings` succeeded via REST, the compiled CLI and stdio MCP. The property returned no fetch record for `fetched_url_details`. That read and the 20 newly ported writes were verified with fixtures. No live submission or deletion was made.
+
+On 2026-12-23, Bing `keyword`, `related_keywords` and `keyword_stats` returned HTTP 200 with populated data via stdio MCP. `fetched_urls` returned an empty list, so `fetched_url_details` still awaits a fetch record.
+
+On 2026-12-23, read-only `searchAnalytics.query` calls with `scope: generativeAi` returned rows for `web`, `webMultimodal` and `discover` grouped by `date`, `hour`, `page`, `country` and `device`, with no `position`. Google answered HTTP 400 for the `image`, `news` and `googleNews` types and for grouping or filtering by `query`, `searchAppearance` and `brandedClassification`. The gateway now rejects those combinations before the request.
+
+On 2026-12-06, the local reference accounts successfully returned properties, Search Analytics, sitemaps and URL Inspection data from Google Search Console, and sites, query statistics and daily/monthly URL quotas from Bing. The verification log omits provider responses and account details. Yandex, IndexNow, Google Indexing API and Naver were verified with sample responses. Seznam's official Swagger document and keyless HTTPS route were verified. Baidu's official guide confirmed the API contract. A keyless probe received an HTTP response and found a certificate hostname mismatch over HTTPS. An authenticated live Baidu submission still requires site credentials and explicit approval.
+
+## Reference projects
+
+- The Google Search Console reference provides a default 28-day window, filter shorthand, pagination, weighted position, period comparisons and JSON/CSV/Markdown reports. The gateway returns `null` for a missing side of a comparison.
+- The Indexing Docker reference covers sitemap index traversal, URL Inspection and quota handling. Reading a sitemap or receiving an Inspection error does not trigger URL publication.
+- The Bing catalog matches all 57 Bing operation IDs in `a71f802`. The shared client handles WCF envelopes, raw GET arguments, OAuth refresh, empty write responses and read retries. IndexNow uses the gateway's existing adapter.

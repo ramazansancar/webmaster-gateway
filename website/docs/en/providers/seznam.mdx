@@ -15,6 +15,19 @@ webmaster-gateway seznam database_info
 webmaster-gateway seznam site
 ```
 
+Verify the exact site origin in [Seznam Webmaster](https://reporter.seznam.cz/wm/) and generate its API key in the site's API section. Set `SEZNAM_SITE_URL` and privately set `SEZNAM_API_KEY`. The service uses Seznam's official HTTPS API. HTTP and HTTPS properties can be verified separately. [Site verification help](https://o-seznam.cz/napoveda/vyhledavani/seznam-webmaster/) · [Swagger](https://reporter.seznam.cz/wm-api/swagger.json).
+
+```sh
+curl -fsS -H "Authorization: Bearer $GATEWAY_TOKEN" \
+  https://gateway.example.com/v1/seznam/default/site
+```
+
+```bat
+curl.exe -fsS -H "Authorization: Bearer %GATEWAY_TOKEN%" https://gateway.example.com/v1/seznam/default/site
+```
+
+Confirm site reads before enabling any writes. Seznam's recrawl endpoint requires write rights. IndexNow remains available for shared change notifications.
+
 ## Operations
 
 {/* operations:seznam:start */}
@@ -36,6 +49,8 @@ webmaster-gateway seznam site
 | `document` | `GET /web/document` |
 | `index_history` | `GET /web/documents-history` (`dateFrom`, `dateTo`) |
 | `recrawl` | `POST /web/document/reindex` |
+
+The six operations match the Webmaster panel on 2026-12-07. The raw Swagger file also lists Seznam’s service monitoring routes `/__healthcheck` and `/metrics`, which sit outside the Webmaster panel. [Official Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
 ## Responses
 

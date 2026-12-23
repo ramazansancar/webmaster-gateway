@@ -36,7 +36,7 @@ CI also packs the npm package, installs it into an empty project and runs `e2e/s
 
 - [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, for example `fix(seznam): ...`, `docs(website): ...`. The body explains why.
 - Keep provider code in its own folder under `src/providers/`, and keep the HTTP, CLI and MCP operation names in sync (they come from the same catalog).
-- Docs exist in English and Turkish with the same file names: `docs/en/` and `docs/tr-TR/`, `website/docs/en/` and `website/docs/tr/`, `README.md` and `Readme_tr-TR.md`. Change both.
+- Docs exist in English and Turkish with the same file names: `website/docs/en/` and `website/docs/tr/`, `README.md` and `Readme_tr-TR.md`. Change both.
 - Never commit credentials, tokens, `.env` files or real property data. Use `example.com` in fixtures and examples.
 
 ## Docs site
