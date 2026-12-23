@@ -13,7 +13,7 @@ RUN find node_modules -type f \( -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d
 
 # The runtime is plain Alpine with only the node binary from the official image (same Alpine
 # release), so npm, npx, corepack and the image's entrypoint script are not shipped.
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL org.opencontainers.image.source="https://github.com/ramazansancar/webmaster-gateway" \
       org.opencontainers.image.description="Self-hosted gateway for search engine webmaster tools with REST, CLI and MCP interfaces" \
       org.opencontainers.image.licenses="MIT"
