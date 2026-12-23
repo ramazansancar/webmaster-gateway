@@ -250,7 +250,7 @@ function renderTable(header: string[], rows: Cell[][], output: "csv" | "md") {
       const safe = typeof value === "string" && (/^[\t\r\n]/.test(str) || /^\s*[=+\-@]/.test(str)) ? "'" + str : str;
       return '"' + safe.replaceAll('"', '""') + '"';
     }
-    return str.replace(/[\\|<>&]/g, char => ({ "\\": "\\\\", "|": "\\|", "<": "&lt;", ">": "&gt;", "&": "&amp;" })[char]!).replace(/[\r\n]+/g, " ");
+    return str.replace(/[\\|<>&]/g, char => ({ "\\": "\\\\", "|": "\\|", "<": "&lt;", ">": "&gt;", "&": "&amp;" })[char]!).replace(/[\r\n\u2028\u2029]+/g, " ");
   };
   const line = (cells: Cell[]) => output === "csv" ? cells.map(encode).join(",") : "| " + cells.map(encode).join(" | ") + " |";
   return [line(header), ...(output === "md" ? [line(header.map(() => "---"))] : []), ...rows.map(line)].join("\n") + "\n";

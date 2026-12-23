@@ -19,7 +19,7 @@ const rowsFetcher = (keys: string[]): Fetcher => async () =>
 // Text that stresses CSV and Markdown: separators, quotes, line breaks, HTML, formula prefixes, unicode.
 const cellText = fc.string({
   unit: fc.oneof(
-    fc.constantFrom(",", '"', "'", "|", "\\", "\n", "\r", "\t", "<", ">", "&", "=", "+", "-", "@", " ", "#"),
+    fc.constantFrom(",", '"', "'", "|", "\\", "\n", "\r", "\t", "\u2028", "\u2029", "<", ">", "&", "=", "+", "-", "@", " ", "#"),
     fc.string({ minLength: 1, maxLength: 1, unit: "grapheme" }),
   ),
   maxLength: 40,
@@ -68,8 +68,9 @@ test("Markdown reports keep one table row per provider row with a fixed column c
     // header, separator, the returned-rows total when there are rows, then one line per row
     assert.equal(lines.length, 2 + (keys.length ? 1 : 0) + keys.length);
     for (const line of lines) {
-      assert.match(line, /^\| .* \|$/);
-      assert.doesNotMatch(line, /[<>\r]/);
+      // [\s\S] instead of "." so a stray line or paragraph separator (U+2028, U+2029) cannot hide
+      assert.match(line, /^\| [\s\S]* \|$/);
+      assert.doesNotMatch(line, /[<>\r\u2028\u2029]/);
       // unescaped pipes separate the 5 columns: 6 delimiters per line
       assert.equal(line.replace(/\\\\/g, "").replace(/\\\|/g, "").split("|").length - 1, 6);
     }
