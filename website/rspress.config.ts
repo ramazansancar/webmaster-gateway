@@ -11,15 +11,20 @@ export default defineConfig({
   base: '/webmaster-gateway/',
   siteOrigin: 'https://ramazansancar.github.io',
   title: 'Webmaster Gateway',
-  description:
-    'Self-hosted gateway for Google Search Console, Bing Webmaster Tools, Yandex, IndexNow, Naver, Seznam and Baidu, with REST, CLI and MCP interfaces.',
+  // The page description comes from the locale entries below (a top-level description would
+  // override both languages).
   icon: '/logo.svg',
   logo: '/logo.svg',
   logoText: 'Webmaster Gateway',
   lang: 'en',
   locales: [
-    { lang: 'en', label: 'English' },
-    { lang: 'tr', label: 'Türkçe' },
+    { lang: 'en', label: 'English', description: 'Self-hosted gateway for Google Search Console, Bing Webmaster Tools, Yandex, IndexNow, Naver, Seznam and Baidu, with REST, CLI and MCP interfaces.' },
+    {
+      lang: 'tr',
+      label: 'Türkçe',
+      description:
+        'Google Search Console, Bing Webmaster Tools, Yandex, IndexNow, Naver, Seznam ve Baidu için REST, CLI ve MCP arayüzlü, kendi sunucunuzda çalışan geçit.',
+    },
   ],
   route: { cleanUrls: true },
   // Umami analytics for the docs site only (cookieless page views and the recorder); the gateway
