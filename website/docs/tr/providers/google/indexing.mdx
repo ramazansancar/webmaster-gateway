@@ -21,6 +21,14 @@ Indexing API, Search Console'dan ayrıdır ve kapalı başlar. Google bu API'yi 
 | [`remove`](#remove) | `google_indexing_remove` | `DELETE` | yazma + silme | Notify Google about deletion of a previously eligible page |
 {/* operations:google_indexing:end */}
 
+## Örnek
+
+Bir URL için Google'ın bildirim geçmişini okuyun:
+
+```sh
+webmaster-gateway google_indexing metadata --input '{"siteUrl":"sc-domain:example.com","url":"https://example.com/jobs/1"}'
+```
+
 ## Bildirimden önceki denetimler
 
 | İşlem | Gateway denetimi | Hata |

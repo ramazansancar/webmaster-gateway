@@ -5,7 +5,7 @@
 | Step | Detail |
 | --- | --- |
 | OAuth app | Register at Yandex OAuth. Scopes: `webmaster:hostinfo` (reads), `webmaster:verify` (management). |
-| Token | `YANDEX_ACCESS_TOKEN`. The gateway discovers the user ID; `YANDEX_USER_ID` can set it. |
+| Token | `YANDEX_ACCESS_TOKEN`. The gateway discovers the user ID with `GET /v4/user`; `YANDEX_USER_ID` skips that call. |
 | Property | Verified in Yandex Webmaster. Host IDs look like `https:example.com:443`. |
 
 ```sh

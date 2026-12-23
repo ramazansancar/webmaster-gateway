@@ -46,7 +46,7 @@ webmaster-gateway "google,bing,yandex" sites
 webmaster-gateway batch --file requests.json
 ```
 
-İstekler paralel çalışır. `results` girdi sırasını korur; her kayıtta `ok` ve `status` vardır.
+İstekler paralel çalışır. `results` girdi sırasını korur; her kayıtta `ok` ve `status` vardır. Verilmeyen `account` `default`, verilmeyen `input` `{}` olur. Küçük bir toplu girdi `--input` ile satır içinde de verilebilir, `--file -` stdin'den okur. Toplu girdi tek bir 16 MiB sınırını paylaşır; bunun en çok 4 MiB'ı Bing'in kodlanmış `submit_content` içeriği dışında kalabilir.
 
 Bir kaydı hatalı örnek (gerçek çıktı, 2026-12-23; `bing` sağlayıcısında `robots` işlemi yok):
 

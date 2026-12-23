@@ -21,6 +21,14 @@ The Indexing API is separate from Search Console and starts disabled. Google lim
 | [`remove`](#remove) | `google_indexing_remove` | `DELETE` | write + delete | Notify Google about deletion of a previously eligible page |
 {/* operations:google_indexing:end */}
 
+## Example
+
+Read Google's notification history for one URL:
+
+```sh
+webmaster-gateway google_indexing metadata --input '{"siteUrl":"sc-domain:example.com","url":"https://example.com/jobs/1"}'
+```
+
 ## Checks before a notification
 
 | Operation | Gateway check | Error |

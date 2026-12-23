@@ -13,7 +13,8 @@ curl -fsS http://127.0.0.1:8787/health
 | Ana makine portu | `127.0.0.1:8787` | `GATEWAY_HTTP_PORT` ile değişir. |
 | Ortam dosyası | `.env` | `GATEWAY_ENV_FILE` ile değişir. |
 | Gizli dosyalar | `./secrets` → `/app/secrets` (salt okunur) | `GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/google.json` hem ana makinede hem kapsayıcıda çalışır. |
-| Ağ | Docker varsayılan havuzu | Docker adres havuzunun dolduğunu bildirirse `GATEWAY_DOCKER_SUBNET` (örneğin `10.254.87.0/24`) verin. |
+| Ağ | Docker varsayılan havuzu | Docker `all predefined address pools have been fully subnetted` hatası verirse `.env` içinde `GATEWAY_DOCKER_SUBNET` değerini Docker, yerel ağ ve VPN'in kullanmadığı özel bir CIDR'a ayarlayın (örneğin `10.254.87.0/24`) ve `docker compose -f compose.yaml up -d --build gateway` komutunu yeniden çalıştırın. Bu ağa yalnız güvendiğiniz kapsayıcıları bağlayın. |
+| Dosya izinleri | | Linux'ta kapsayıcının `node` kullanıcısının (uid 1000) `secrets/` altındaki dosyaları okuyabildiğinden emin olun. |
 
 
 ## Hazır imaj
@@ -39,6 +40,8 @@ docker run --rm -p 127.0.0.1:8787:8787 \
 | `-p 127.0.0.1:8787:8787` | Yalnız loopback üzerinde yayın. |
 | `HOST=0.0.0.0`, `COMPOSE_LOOPBACK_ONLY=true` | Kapsayıcı `API_TOKEN` olmadan tüm arayüzlerde dinler; yalnız loopback port eşlemesiyle güvenlidir. Aksi halde `API_TOKEN` ve `ALLOWED_HOSTS` verin. |
 | `-v ./secrets:/app/secrets:ro` | Kimlik bilgisi dosyaları, salt okunur. |
+
+CLI aynı imajda çalışır: `docker run --rm --env-file .env ghcr.io/ramazansancar/webmaster-gateway:latest node dist/src/cli.js providers`.
 
 İmajdan MCP:
 

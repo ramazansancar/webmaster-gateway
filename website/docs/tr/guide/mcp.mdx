@@ -23,6 +23,8 @@
 }
 ```
 
+Kaynak koddan çalışırken `pnpm build` çalıştırın: proje düzeyinde [`.mcp.json`](https://github.com/ramazansancar/webmaster-gateway/blob/main/.mcp.json) okuyan istemciler `webmaster` sunucusunu depo kökünden ve projenin `.env` dosyasıyla başlatır. Sunucuları başka dizinden başlatan istemcide `args` ve `ENV_FILE` mutlak yol olmalı; Windows'ta eğik çizgi kullanılabilir, örneğin `C:/Projects/webmaster-gateway/.env`. Docker kaydı (`examples/mcp/docker.json` içindeki `webmaster-docker`) `docker compose up -d --build gateway` ile başlatılmış Compose servisinin içinde çalışır.
+
 Windows'ta süreci kabuksuz başlatan istemciler `"command": "cmd"` ve `"args": ["/c", "npx", "-y", "webmaster-gateway", "mcp"]` ister. Örnekler: [`examples/mcp/`](https://github.com/ramazansancar/webmaster-gateway/blob/main/examples/mcp).
 
 ## Araçlar

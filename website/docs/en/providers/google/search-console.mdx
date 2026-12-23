@@ -94,6 +94,10 @@ webmaster-gateway google compare --input '{"siteUrl":"sc-domain:example.com","da
 
 `compare` uses the preceding period of the same length unless `compareStartDate` and `compareEndDate` are given. Rows missing in one period keep `null` on that side.
 
+## Sitemaps
+
+Google deprecated `contents[].indexed` in sitemap responses. The gateway keeps the field as Google sends it but treats the indexed count as unknown and reports `missingDataReason: "google_sitemap_indexed_field_deprecated"`. Reading a sitemap never triggers a URL notification. [Sitemaps reference](https://developers.google.com/webmaster-tools/v1/sitemaps)
+
 ## Quotas
 
 | Method | Limit (Google) |

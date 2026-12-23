@@ -46,7 +46,7 @@ webmaster-gateway "google,bing,yandex" sites
 webmaster-gateway batch --file requests.json
 ```
 
-Requests run in parallel. `results` keeps the input order. Each entry has `ok` and `status`.
+Requests run in parallel. `results` keeps the input order. Each entry has `ok` and `status`. An omitted `account` is `default`, an omitted `input` is `{}`. A small batch can also go inline with `--input`, and `--file -` reads it from stdin. A batch shares one 16 MiB ceiling, of which at most 4 MiB may be outside Bing's encoded `submit_content` payload.
 
 Example with one failing entry (real output, 2026-12-23; `bing` has no `robots` operation):
 

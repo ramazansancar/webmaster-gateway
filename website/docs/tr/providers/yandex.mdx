@@ -5,7 +5,7 @@
 | Adım | Ayrıntı |
 | --- | --- |
 | OAuth uygulaması | Yandex OAuth'ta kaydedin. Kapsamlar: `webmaster:hostinfo` (okuma), `webmaster:verify` (yönetim). |
-| Token | `YANDEX_ACCESS_TOKEN`. Gateway kullanıcı kimliğini bulur; `YANDEX_USER_ID` ile verilebilir. |
+| Token | `YANDEX_ACCESS_TOKEN`. Gateway kullanıcı kimliğini `GET /v4/user` ile bulur; `YANDEX_USER_ID` verilirse bu çağrı yapılmaz. |
 | Mülk | Yandex Webmaster'da doğrulanmış olmalı. Host kimliği `https:example.com:443` biçimindedir. |
 
 ```sh

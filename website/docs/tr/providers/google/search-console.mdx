@@ -94,6 +94,10 @@ webmaster-gateway google compare --input '{"siteUrl":"sc-domain:example.com","da
 
 `compare`, `compareStartDate` ve `compareEndDate` verilmezse aynı uzunluktaki önceki dönemi kullanır. Bir dönemde olmayan satırın o tarafı `null` kalır.
 
+## Sitemap'ler
+
+Google, sitemap yanıtlarındaki `contents[].indexed` alanını kullanımdan kaldırdı. Gateway alanı Google'ın gönderdiği gibi korur, ama dizindeki URL sayısını bilinmiyor kabul eder ve `missingDataReason: "google_sitemap_indexed_field_deprecated"` döndürür. Sitemap okumak hiçbir zaman URL bildirimi tetiklemez. [Sitemaps başvurusu](https://developers.google.com/webmaster-tools/v1/sitemaps)
+
 ## Kotalar
 
 | Yöntem | Sınır (Google) |

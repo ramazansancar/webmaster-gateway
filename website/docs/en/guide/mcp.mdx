@@ -23,6 +23,8 @@
 }
 ```
 
+From a source checkout, run `pnpm build`: clients that read a project-level [`.mcp.json`](https://github.com/ramazansancar/webmaster-gateway/blob/main/.mcp.json) start the `webmaster` server from the repository root with the project's `.env`. A client that starts servers from another directory needs absolute paths in `args` and `ENV_FILE`; on Windows forward slashes work, for example `C:/Projects/webmaster-gateway/.env`. The Docker entry (`webmaster-docker` in `examples/mcp/docker.json`) runs inside a running Compose service started with `docker compose up -d --build gateway`.
+
 On Windows, clients that start processes without a shell need `"command": "cmd"` and `"args": ["/c", "npx", "-y", "webmaster-gateway", "mcp"]`. Examples: [`examples/mcp/`](https://github.com/ramazansancar/webmaster-gateway/blob/main/examples/mcp).
 
 ## Tools
