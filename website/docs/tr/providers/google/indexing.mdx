@@ -16,9 +16,9 @@ Indexing API, Search Console'dan ayrıdır ve kapalı başlar. Google bu API'yi 
 {/* operations:google_indexing:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`metadata`](#metadata) | `google_indexing_metadata` | `GET` | okuma | Read Google Indexing API notification history |
-| [`notify`](#notify) | `google_indexing_notify` | `POST` | yazma | Notify Google about an eligible updated page |
-| [`remove`](#remove) | `google_indexing_remove` | `DELETE` | yazma + silme | Notify Google about deletion of a previously eligible page |
+| [`metadata`](#metadata) | `google_indexing_metadata` | `GET` | okuma | Google Indexing API bildirim geçmişini okur |
+| [`notify`](#notify) | `google_indexing_notify` | `POST` | yazma | Uygun bir sayfanın güncellendiğini Google'a bildirir |
+| [`remove`](#remove) | `google_indexing_remove` | `DELETE` | yazma + silme | Önceden uygun bir sayfanın silindiğini Google'a bildirir |
 {/* operations:google_indexing:end */}
 
 ## Örnek
@@ -52,7 +52,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `notify`
 
-`POST /v1/google_indexing/{account}/notify` · yazma · sağlayıcı izni: `https://www.googleapis.com/auth/indexing and verified site ownership`
+`POST /v1/google_indexing/{account}/notify` · yazma · sağlayıcı izni: `https://www.googleapis.com/auth/indexing ve doğrulanmış site sahipliği`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `remove`
 
-`DELETE /v1/google_indexing/{account}/remove` · yazma + silme · sağlayıcı izni: `https://www.googleapis.com/auth/indexing and verified site ownership`
+`DELETE /v1/google_indexing/{account}/remove` · yazma + silme · sağlayıcı izni: `https://www.googleapis.com/auth/indexing ve doğrulanmış site sahipliği`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

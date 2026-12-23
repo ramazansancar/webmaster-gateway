@@ -20,63 +20,63 @@ webmaster-gateway bing crawl_settings --input '{"siteUrl":"https://example.com/"
 {/* operations:bing:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`sites`](#sites) | `bing_sites` | `GET` | okuma | List sites available to the Bing account |
-| [`site_roles`](#site_roles) | `bing_site_roles` | `GET` | okuma | List delegated access to the site |
-| [`add_site`](#add_site) | `bing_add_site` | `POST` | yazma | Register an explicit site in the Bing account |
-| [`remove_site`](#remove_site) | `bing_remove_site` | `DELETE` | yazma + silme | Remove an explicit site from the Bing account |
-| [`verify_site`](#verify_site) | `bing_verify_site` | `POST` | yazma | Ask Bing to verify an explicit site |
-| [`add_site_role`](#add_site_role) | `bing_add_site_role` | `POST` | yazma | Grant another user access to the site |
-| [`remove_site_role`](#remove_site_role) | `bing_remove_site_role` | `DELETE` | yazma + silme | Revoke another user's site access |
-| [`timeseries`](#timeseries) | `bing_timeseries` | `GET` | okuma | Get Bing search traffic and ranking over time |
-| [`queries`](#queries) | `bing_queries` | `GET` | okuma | Get statistics for the top search queries |
-| [`pages`](#pages) | `bing_pages` | `GET` | okuma | Get statistics for the top pages |
-| [`query_traffic`](#query_traffic) | `bing_query_traffic` | `GET` | okuma | Get traffic over time for a search query |
-| [`query_pages`](#query_pages) | `bing_query_pages` | `GET` | okuma | Get page statistics for a search query |
-| [`page_queries`](#page_queries) | `bing_page_queries` | `GET` | okuma | Get search query statistics for a page |
-| [`query_page_detail`](#query_page_detail) | `bing_query_page_detail` | `GET` | okuma | Get detailed statistics for a query and page |
-| [`crawl_stats`](#crawl_stats) | `bing_crawl_stats` | `GET` | okuma | Get Bingbot crawl statistics |
-| [`crawl_issues`](#crawl_issues) | `bing_crawl_issues` | `GET` | okuma | Get URLs with reported crawl issues |
-| [`crawl_settings`](#crawl_settings) | `bing_crawl_settings` | `GET` | okuma | Read Bingbot crawl settings |
-| [`save_crawl_settings`](#save_crawl_settings) | `bing_save_crawl_settings` | `POST` | yazma | Update the site's Bingbot crawl settings |
-| [`fetched_urls`](#fetched_urls) | `bing_fetched_urls` | `GET` | okuma | List recent Bingbot fetch requests |
-| [`fetched_url_details`](#fetched_url_details) | `bing_fetched_url_details` | `GET` | okuma | Get the status and details of a Bingbot fetch |
-| [`fetch_url`](#fetch_url) | `bing_fetch_url` | `POST` | yazma | Request a Bingbot fetch for a page |
-| [`url_info`](#url_info) | `bing_url_info` | `GET` | okuma | Get Bing crawl and index information for a URL or domain |
-| [`url_traffic`](#url_traffic) | `bing_url_traffic` | `GET` | okuma | Get Bing search traffic for a URL |
-| [`url_children`](#url_children) | `bing_url_children` | `GET` | okuma | List child URLs for a Site Explorer directory |
-| [`url_children_traffic`](#url_children_traffic) | `bing_url_children_traffic` | `GET` | okuma | Get Bing search traffic for child URLs |
-| [`backlink_counts`](#backlink_counts) | `bing_backlink_counts` | `GET` | okuma | Get backlink counts by target URL |
-| [`url_backlinks`](#url_backlinks) | `bing_url_backlinks` | `GET` | okuma | Get inbound links for a target URL |
-| [`connected_pages`](#connected_pages) | `bing_connected_pages` | `GET` | okuma | List connected pages in Bing |
-| [`add_connected_page`](#add_connected_page) | `bing_add_connected_page` | `POST` | yazma | Register a connected page |
-| [`sitemaps`](#sitemaps) | `bing_sitemaps` | `GET` | okuma | List registered sitemaps and feeds |
-| [`sitemap_details`](#sitemap_details) | `bing_sitemap_details` | `GET` | okuma | Get child feeds and details for a sitemap index |
-| [`keyword`](#keyword) | `bing_keyword` | `GET` | okuma | Get Bing search impressions for a keyword in a market and period |
-| [`related_keywords`](#related_keywords) | `bing_related_keywords` | `GET` | okuma | Get related keywords and their Bing impressions in a market and period |
-| [`keyword_stats`](#keyword_stats) | `bing_keyword_stats` | `GET` | okuma | Get weekly Bing impressions for a keyword in a market |
-| [`submission_quota`](#submission_quota) | `bing_submission_quota` | `GET` | okuma | Get the site's current Bing URL submission quota |
-| [`content_quota`](#content_quota) | `bing_content_quota` | `GET` | okuma | Get the site's current Bing content submission quota |
-| [`submit_content`](#submit_content) | `bing_submit_content` | `POST` | yazma | Send page content as a base64-encoded HTTP response to Bing |
-| [`submit_url`](#submit_url) | `bing_submit_url` | `POST` | yazma | Submit a URL for Bing to consider for crawling and indexing |
-| [`submit_urls`](#submit_urls) | `bing_submit_urls` | `POST` | yazma | Submit a batch of up to 500 URLs to Bing |
-| [`submit_sitemap`](#submit_sitemap) | `bing_submit_sitemap` | `POST` | yazma | Submit a sitemap or feed to Bing |
-| [`remove_sitemap`](#remove_sitemap) | `bing_remove_sitemap` | `DELETE` | yazma + silme | Remove a registered sitemap or feed from Bing |
-| [`blocked_urls`](#blocked_urls) | `bing_blocked_urls` | `GET` | okuma | List URLs and directories blocked in Bing |
-| [`block_url`](#block_url) | `bing_block_url` | `POST` | yazma + silme | Block a page or directory in Bing |
-| [`unblock_url`](#unblock_url) | `bing_unblock_url` | `DELETE` | yazma | Remove a URL or directory block |
-| [`page_preview_blocks`](#page_preview_blocks) | `bing_page_preview_blocks` | `GET` | okuma | List active page preview blocks |
-| [`block_page_preview`](#block_page_preview) | `bing_block_page_preview` | `POST` | yazma + silme | Block the search preview for a page |
-| [`unblock_page_preview`](#unblock_page_preview) | `bing_unblock_page_preview` | `DELETE` | yazma | Remove a page preview block |
-| [`deep_link_blocks`](#deep_link_blocks) | `bing_deep_link_blocks` | `GET` | okuma | List Bing deep link blocks |
-| [`block_deep_link`](#block_deep_link) | `bing_block_deep_link` | `POST` | yazma + silme | Block a deep link for a market |
-| [`unblock_deep_link`](#unblock_deep_link) | `bing_unblock_deep_link` | `DELETE` | yazma | Remove a deep link block |
-| [`query_parameters`](#query_parameters) | `bing_query_parameters` | `GET` | okuma | List URL normalization parameters |
-| [`add_query_parameter`](#add_query_parameter) | `bing_add_query_parameter` | `POST` | yazma | Register a URL normalization parameter |
-| [`remove_query_parameter`](#remove_query_parameter) | `bing_remove_query_parameter` | `DELETE` | yazma + silme | Remove a URL normalization parameter |
-| [`toggle_query_parameter`](#toggle_query_parameter) | `bing_toggle_query_parameter` | `POST` | yazma | Enable or disable URL normalization for a parameter |
-| [`country_settings`](#country_settings) | `bing_country_settings` | `GET` | okuma | List regional targets for the site |
-| [`add_country_setting`](#add_country_setting) | `bing_add_country_setting` | `POST` | yazma | Add a geographic target to the site |
-| [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | yazma + silme | Remove a geographic target from the site |
+| [`sites`](#sites) | `bing_sites` | `GET` | okuma | Bing hesabındaki siteleri listeler |
+| [`site_roles`](#site_roles) | `bing_site_roles` | `GET` | okuma | Siteye verilmiş erişim yetkilerini listeler |
+| [`add_site`](#add_site) | `bing_add_site` | `POST` | yazma | Bing hesabına açıkça belirtilen bir site ekler |
+| [`remove_site`](#remove_site) | `bing_remove_site` | `DELETE` | yazma + silme | Açıkça belirtilen bir siteyi Bing hesabından kaldırır |
+| [`verify_site`](#verify_site) | `bing_verify_site` | `POST` | yazma | Açıkça belirtilen bir site için Bing'den doğrulama ister |
+| [`add_site_role`](#add_site_role) | `bing_add_site_role` | `POST` | yazma | Başka bir kullanıcıya siteye erişim verir |
+| [`remove_site_role`](#remove_site_role) | `bing_remove_site_role` | `DELETE` | yazma + silme | Başka bir kullanıcının site erişimini kaldırır |
+| [`timeseries`](#timeseries) | `bing_timeseries` | `GET` | okuma | Bing arama trafiğini ve sıralamasını zamana göre getirir |
+| [`queries`](#queries) | `bing_queries` | `GET` | okuma | En çok aranan sorguların istatistiklerini getirir |
+| [`pages`](#pages) | `bing_pages` | `GET` | okuma | En çok gösterilen sayfaların istatistiklerini getirir |
+| [`query_traffic`](#query_traffic) | `bing_query_traffic` | `GET` | okuma | Bir sorgunun zaman içindeki trafiğini getirir |
+| [`query_pages`](#query_pages) | `bing_query_pages` | `GET` | okuma | Bir sorgu için sayfa istatistiklerini getirir |
+| [`page_queries`](#page_queries) | `bing_page_queries` | `GET` | okuma | Bir sayfa için sorgu istatistiklerini getirir |
+| [`query_page_detail`](#query_page_detail) | `bing_query_page_detail` | `GET` | okuma | Bir sorgu ve sayfa için ayrıntılı istatistikleri getirir |
+| [`crawl_stats`](#crawl_stats) | `bing_crawl_stats` | `GET` | okuma | Bingbot tarama istatistiklerini getirir |
+| [`crawl_issues`](#crawl_issues) | `bing_crawl_issues` | `GET` | okuma | Tarama sorunu bildirilen URL'leri getirir |
+| [`crawl_settings`](#crawl_settings) | `bing_crawl_settings` | `GET` | okuma | Bingbot tarama ayarlarını okur |
+| [`save_crawl_settings`](#save_crawl_settings) | `bing_save_crawl_settings` | `POST` | yazma | Sitenin Bingbot tarama ayarlarını günceller |
+| [`fetched_urls`](#fetched_urls) | `bing_fetched_urls` | `GET` | okuma | Son Bingbot getirme isteklerini listeler |
+| [`fetched_url_details`](#fetched_url_details) | `bing_fetched_url_details` | `GET` | okuma | Bir Bingbot getirme isteğinin durumunu ve ayrıntılarını getirir |
+| [`fetch_url`](#fetch_url) | `bing_fetch_url` | `POST` | yazma | Bir sayfa için Bingbot getirmesi ister |
+| [`url_info`](#url_info) | `bing_url_info` | `GET` | okuma | Bir URL veya alan adı için Bing tarama ve dizin bilgisini getirir |
+| [`url_traffic`](#url_traffic) | `bing_url_traffic` | `GET` | okuma | Bir URL'nin Bing arama trafiğini getirir |
+| [`url_children`](#url_children) | `bing_url_children` | `GET` | okuma | Site Explorer dizinindeki alt URL'leri listeler |
+| [`url_children_traffic`](#url_children_traffic) | `bing_url_children_traffic` | `GET` | okuma | Alt URL'lerin Bing arama trafiğini getirir |
+| [`backlink_counts`](#backlink_counts) | `bing_backlink_counts` | `GET` | okuma | Hedef URL'ye göre geri bağlantı sayılarını getirir |
+| [`url_backlinks`](#url_backlinks) | `bing_url_backlinks` | `GET` | okuma | Bir hedef URL'ye gelen bağlantıları getirir |
+| [`connected_pages`](#connected_pages) | `bing_connected_pages` | `GET` | okuma | Bing'deki bağlı sayfaları listeler |
+| [`add_connected_page`](#add_connected_page) | `bing_add_connected_page` | `POST` | yazma | Bağlı sayfa kaydeder |
+| [`sitemaps`](#sitemaps) | `bing_sitemaps` | `GET` | okuma | Kayıtlı sitemap ve beslemeleri listeler |
+| [`sitemap_details`](#sitemap_details) | `bing_sitemap_details` | `GET` | okuma | Bir sitemap dizininin alt beslemelerini ve ayrıntılarını getirir |
+| [`keyword`](#keyword) | `bing_keyword` | `GET` | okuma | Bir pazar ve dönem için anahtar kelimenin Bing gösterimlerini getirir |
+| [`related_keywords`](#related_keywords) | `bing_related_keywords` | `GET` | okuma | Bir pazar ve dönem için ilgili anahtar kelimeleri ve Bing gösterimlerini getirir |
+| [`keyword_stats`](#keyword_stats) | `bing_keyword_stats` | `GET` | okuma | Bir pazarda anahtar kelimenin haftalık Bing gösterimlerini getirir |
+| [`submission_quota`](#submission_quota) | `bing_submission_quota` | `GET` | okuma | Sitenin güncel Bing URL gönderim kotasını getirir |
+| [`content_quota`](#content_quota) | `bing_content_quota` | `GET` | okuma | Sitenin güncel Bing içerik gönderim kotasını getirir |
+| [`submit_content`](#submit_content) | `bing_submit_content` | `POST` | yazma | Sayfa içeriğini base64 kodlu HTTP yanıtı olarak Bing'e gönderir |
+| [`submit_url`](#submit_url) | `bing_submit_url` | `POST` | yazma | Taranıp dizine alınması için Bing'e bir URL gönderir |
+| [`submit_urls`](#submit_urls) | `bing_submit_urls` | `POST` | yazma | Bing'e en çok 500 URL'lik toplu gönderim yapar |
+| [`submit_sitemap`](#submit_sitemap) | `bing_submit_sitemap` | `POST` | yazma | Bing'e sitemap veya besleme gönderir |
+| [`remove_sitemap`](#remove_sitemap) | `bing_remove_sitemap` | `DELETE` | yazma + silme | Kayıtlı bir sitemap veya beslemeyi Bing'den kaldırır |
+| [`blocked_urls`](#blocked_urls) | `bing_blocked_urls` | `GET` | okuma | Bing'de engellenen URL ve dizinleri listeler |
+| [`block_url`](#block_url) | `bing_block_url` | `POST` | yazma + silme | Bing'de bir sayfayı veya dizini engeller |
+| [`unblock_url`](#unblock_url) | `bing_unblock_url` | `DELETE` | yazma | Bir URL veya dizin engelini kaldırır |
+| [`page_preview_blocks`](#page_preview_blocks) | `bing_page_preview_blocks` | `GET` | okuma | Etkin sayfa önizleme engellerini listeler |
+| [`block_page_preview`](#block_page_preview) | `bing_block_page_preview` | `POST` | yazma + silme | Bir sayfanın arama önizlemesini engeller |
+| [`unblock_page_preview`](#unblock_page_preview) | `bing_unblock_page_preview` | `DELETE` | yazma | Bir sayfa önizleme engelini kaldırır |
+| [`deep_link_blocks`](#deep_link_blocks) | `bing_deep_link_blocks` | `GET` | okuma | Bing derin bağlantı engellerini listeler |
+| [`block_deep_link`](#block_deep_link) | `bing_block_deep_link` | `POST` | yazma + silme | Bir pazar için derin bağlantıyı engeller |
+| [`unblock_deep_link`](#unblock_deep_link) | `bing_unblock_deep_link` | `DELETE` | yazma | Bir derin bağlantı engelini kaldırır |
+| [`query_parameters`](#query_parameters) | `bing_query_parameters` | `GET` | okuma | URL normalleştirme parametrelerini listeler |
+| [`add_query_parameter`](#add_query_parameter) | `bing_add_query_parameter` | `POST` | yazma | URL normalleştirme parametresi kaydeder |
+| [`remove_query_parameter`](#remove_query_parameter) | `bing_remove_query_parameter` | `DELETE` | yazma + silme | Bir URL normalleştirme parametresini kaldırır |
+| [`toggle_query_parameter`](#toggle_query_parameter) | `bing_toggle_query_parameter` | `POST` | yazma | Bir parametre için URL normalleştirmeyi açar veya kapatır |
+| [`country_settings`](#country_settings) | `bing_country_settings` | `GET` | okuma | Sitenin bölge hedeflerini listeler |
+| [`add_country_setting`](#add_country_setting) | `bing_add_country_setting` | `POST` | yazma | Siteye coğrafi hedef ekler |
+| [`remove_country_setting`](#remove_country_setting) | `bing_remove_country_setting` | `DELETE` | yazma + silme | Siteden coğrafi hedefi kaldırır |
 {/* operations:bing:end */}
 
 ## İşlem alanları

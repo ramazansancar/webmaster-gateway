@@ -17,22 +17,22 @@ webmaster-gateway yandex sites
 {/* operations:yandex:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`sites`](#sites) | `yandex_sites` | `GET` | okuma | List Yandex Webmaster properties |
-| [`site`](#site) | `yandex_site` | `GET` | okuma | Get Yandex property |
-| [`summary`](#summary) | `yandex_summary` | `GET` | okuma | Get Yandex site health and index counts |
-| [`diagnostics`](#diagnostics) | `yandex_diagnostics` | `GET` | okuma | Read Yandex diagnostic issues |
-| [`queries`](#queries) | `yandex_queries` | `GET` | okuma | Read popular Yandex search queries |
-| [`query_history`](#query_history) | `yandex_query_history` | `GET` | okuma | Read Yandex query metric history |
-| [`index_history`](#index_history) | `yandex_index_history` | `GET` | okuma | Read history of Yandex crawler indexing HTTP outcomes |
-| [`sitemaps`](#sitemaps) | `yandex_sitemaps` | `GET` | okuma | List sitemaps discovered by Yandex |
-| [`submitted_sitemaps`](#submitted_sitemaps) | `yandex_submitted_sitemaps` | `GET` | okuma | List user-submitted sitemaps |
-| [`sitemap`](#sitemap) | `yandex_sitemap` | `GET` | okuma | Read a sitemap entry |
-| [`submit_sitemap`](#submit_sitemap) | `yandex_submit_sitemap` | `POST` | yazma | Register a Yandex sitemap |
-| [`remove_sitemap`](#remove_sitemap) | `yandex_remove_sitemap` | `DELETE` | yazma + silme | Remove a user-registered Yandex sitemap |
-| [`recrawl_quota`](#recrawl_quota) | `yandex_recrawl_quota` | `GET` | okuma | Read the remaining daily Yandex recrawl quota |
-| [`recrawl_tasks`](#recrawl_tasks) | `yandex_recrawl_tasks` | `GET` | okuma | List Yandex recrawl tasks |
-| [`recrawl_status`](#recrawl_status) | `yandex_recrawl_status` | `GET` | okuma | Read Yandex recrawl task status |
-| [`recrawl`](#recrawl) | `yandex_recrawl` | `POST` | yazma | Request Yandex to recrawl a URL |
+| [`sites`](#sites) | `yandex_sites` | `GET` | okuma | Yandex Webmaster mülklerini listeler |
+| [`site`](#site) | `yandex_site` | `GET` | okuma | Bir Yandex mülkünü getirir |
+| [`summary`](#summary) | `yandex_summary` | `GET` | okuma | Yandex site sağlığını ve dizin sayılarını getirir |
+| [`diagnostics`](#diagnostics) | `yandex_diagnostics` | `GET` | okuma | Yandex teşhis sorunlarını okur |
+| [`queries`](#queries) | `yandex_queries` | `GET` | okuma | Popüler Yandex arama sorgularını okur |
+| [`query_history`](#query_history) | `yandex_query_history` | `GET` | okuma | Yandex sorgu metriklerinin geçmişini okur |
+| [`index_history`](#index_history) | `yandex_index_history` | `GET` | okuma | Yandex tarayıcısının dizine alma HTTP sonuçlarının geçmişini okur |
+| [`sitemaps`](#sitemaps) | `yandex_sitemaps` | `GET` | okuma | Yandex'in bulduğu sitemap'leri listeler |
+| [`submitted_sitemaps`](#submitted_sitemaps) | `yandex_submitted_sitemaps` | `GET` | okuma | Kullanıcının eklediği sitemap'leri listeler |
+| [`sitemap`](#sitemap) | `yandex_sitemap` | `GET` | okuma | Bir sitemap kaydını okur |
+| [`submit_sitemap`](#submit_sitemap) | `yandex_submit_sitemap` | `POST` | yazma | Yandex'e sitemap kaydeder |
+| [`remove_sitemap`](#remove_sitemap) | `yandex_remove_sitemap` | `DELETE` | yazma + silme | Kullanıcının eklediği bir Yandex sitemap'ini kaldırır |
+| [`recrawl_quota`](#recrawl_quota) | `yandex_recrawl_quota` | `GET` | okuma | Kalan günlük Yandex yeniden tarama kotasını okur |
+| [`recrawl_tasks`](#recrawl_tasks) | `yandex_recrawl_tasks` | `GET` | okuma | Yandex yeniden tarama görevlerini listeler |
+| [`recrawl_status`](#recrawl_status) | `yandex_recrawl_status` | `GET` | okuma | Bir Yandex yeniden tarama görevinin durumunu okur |
+| [`recrawl`](#recrawl) | `yandex_recrawl` | `POST` | yazma | Yandex'ten bir URL'yi yeniden taramasını ister |
 {/* operations:yandex:end */}
 
 ## Davranış
@@ -147,7 +147,7 @@ Parametre yok.
 
 ### `submit_sitemap`
 
-`POST /v1/yandex/{account}/submit_sitemap` · yazma · sağlayıcı izni: `webmaster:verify + verified site`
+`POST /v1/yandex/{account}/submit_sitemap` · yazma · sağlayıcı izni: `webmaster:verify + doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ Parametre yok.
 
 ### `remove_sitemap`
 
-`DELETE /v1/yandex/{account}/remove_sitemap` · yazma + silme · sağlayıcı izni: `webmaster:verify + verified site`
+`DELETE /v1/yandex/{account}/remove_sitemap` · yazma + silme · sağlayıcı izni: `webmaster:verify + doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ Parametre yok.
 
 ### `recrawl`
 
-`POST /v1/yandex/{account}/recrawl` · yazma · sağlayıcı izni: `webmaster:verify + verified site`
+`POST /v1/yandex/{account}/recrawl` · yazma · sağlayıcı izni: `webmaster:verify + doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

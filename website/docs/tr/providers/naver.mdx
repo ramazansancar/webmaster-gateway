@@ -19,9 +19,9 @@ webmaster-gateway naver verify --input '{"urls":["https://example.com/article"],
 {/* operations:naver:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`verify`](#verify) | `naver_verify` | `POST` | okuma | Validate Naver crawl payload syntax |
-| [`update`](#update) | `naver_update` | `POST` | yazma | Submit Naver updates |
-| [`delete`](#delete) | `naver_delete` | `DELETE` | yazma + silme | Submit Naver deletions |
+| [`verify`](#verify) | `naver_verify` | `POST` | okuma | Naver tarama isteği gövdesinin söz dizimini denetler |
+| [`update`](#update) | `naver_update` | `POST` | yazma | Naver'e güncelleme bildirir |
+| [`delete`](#delete) | `naver_delete` | `DELETE` | yazma + silme | Naver'e silme bildirir |
 {/* operations:naver:end */}
 
 | Sınır | Değer |
@@ -37,7 +37,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `verify`
 
-`POST /v1/naver/{account}/verify` · okuma · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+`POST /v1/naver/{account}/verify` · okuma · sağlayıcı izni: `Onaylı Search Advisor iş ortaklığı erişim tokenı ve doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `update`
 
-`POST /v1/naver/{account}/update` · yazma · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+`POST /v1/naver/{account}/update` · yazma · sağlayıcı izni: `Onaylı Search Advisor iş ortaklığı erişim tokenı ve doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `delete`
 
-`DELETE /v1/naver/{account}/delete` · yazma + silme · sağlayıcı izni: `Approved Search Advisor alliance access token and verified site`
+`DELETE /v1/naver/{account}/delete` · yazma + silme · sağlayıcı izni: `Onaylı Search Advisor iş ortaklığı erişim tokenı ve doğrulanmış site`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

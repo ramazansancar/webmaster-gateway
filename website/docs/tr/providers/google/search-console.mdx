@@ -18,23 +18,23 @@ webmaster-gateway google sites
 {/* operations:google:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`sites`](#sites) | `google_sites` | `GET` | okuma | List Search Console properties |
-| [`site`](#site) | `google_site` | `GET` | okuma | Get a Search Console property |
-| [`queries`](#queries) | `google_queries` | `POST` | okuma | Query Search Analytics grouped by query |
-| [`pages`](#pages) | `google_pages` | `POST` | okuma | Query Search Analytics grouped by page |
-| [`countries`](#countries) | `google_countries` | `POST` | okuma | Query Search Analytics grouped by country |
-| [`devices`](#devices) | `google_devices` | `POST` | okuma | Query Search Analytics grouped by device |
-| [`timeseries`](#timeseries) | `google_timeseries` | `POST` | okuma | Query Search Analytics grouped by date |
-| [`analytics`](#analytics) | `google_analytics` | `POST` | okuma | Query paginated Search Analytics |
-| [`url_analytics`](#url_analytics) | `google_url_analytics` | `POST` | okuma | Query Search Analytics for an exact page URL |
-| [`summary`](#summary) | `google_summary` | `POST` | okuma | Read property totals, time series and top Search Analytics rows |
-| [`compare`](#compare) | `google_compare` | `POST` | okuma | Compare Search Analytics periods |
-| [`export`](#export) | `google_export` | `POST` | okuma | Export multi-section Search Analytics report |
-| [`sitemaps`](#sitemaps) | `google_sitemaps` | `GET` | okuma | List property sitemaps |
-| [`sitemap`](#sitemap) | `google_sitemap` | `GET` | okuma | Get a sitemap entry |
-| [`submit_sitemap`](#submit_sitemap) | `google_submit_sitemap` | `POST` | yazma | Register a sitemap with Search Console |
-| [`remove_sitemap`](#remove_sitemap) | `google_remove_sitemap` | `DELETE` | yazma + silme | Remove a sitemap registration |
-| [`inspect`](#inspect) | `google_inspect` | `POST` | okuma | Get Google's recorded URL Inspection result |
+| [`sites`](#sites) | `google_sites` | `GET` | okuma | Search Console mülklerini listeler |
+| [`site`](#site) | `google_site` | `GET` | okuma | Bir Search Console mülkünü getirir |
+| [`queries`](#queries) | `google_queries` | `POST` | okuma | Search Analytics verisini sorguya göre gruplar |
+| [`pages`](#pages) | `google_pages` | `POST` | okuma | Search Analytics verisini sayfaya göre gruplar |
+| [`countries`](#countries) | `google_countries` | `POST` | okuma | Search Analytics verisini ülkeye göre gruplar |
+| [`devices`](#devices) | `google_devices` | `POST` | okuma | Search Analytics verisini cihaza göre gruplar |
+| [`timeseries`](#timeseries) | `google_timeseries` | `POST` | okuma | Search Analytics verisini tarihe göre gruplar |
+| [`analytics`](#analytics) | `google_analytics` | `POST` | okuma | Sayfalı Search Analytics sorgusu |
+| [`url_analytics`](#url_analytics) | `google_url_analytics` | `POST` | okuma | Tek bir sayfa URL'si için Search Analytics sorgusu |
+| [`summary`](#summary) | `google_summary` | `POST` | okuma | Mülk toplamlarını, zaman serisini ve en üst Search Analytics satırlarını okur |
+| [`compare`](#compare) | `google_compare` | `POST` | okuma | İki Search Analytics dönemini karşılaştırır |
+| [`export`](#export) | `google_export` | `POST` | okuma | Çok bölümlü Search Analytics raporunu dışa aktarır |
+| [`sitemaps`](#sitemaps) | `google_sitemaps` | `GET` | okuma | Mülkün sitemap'lerini listeler |
+| [`sitemap`](#sitemap) | `google_sitemap` | `GET` | okuma | Bir sitemap kaydını getirir |
+| [`submit_sitemap`](#submit_sitemap) | `google_submit_sitemap` | `POST` | yazma | Search Console'a sitemap kaydeder |
+| [`remove_sitemap`](#remove_sitemap) | `google_remove_sitemap` | `DELETE` | yazma + silme | Bir sitemap kaydını kaldırır |
+| [`inspect`](#inspect) | `google_inspect` | `POST` | okuma | Google'ın kaydettiği URL Inspection sonucunu getirir |
 {/* operations:google:end */}
 
 ## Search Analytics seçenekleri
@@ -425,4 +425,4 @@ Parametre yok.
 - [Kotalar](https://developers.google.com/webmaster-tools/limits)
 - [Search Analytics API güncellemesi, 2026-11](https://developers.google.com/search/blog/2026/11/search-analytics-api-update)
 - [Üretken yapay zekâ ve platform verisi, 2026-12](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms)
-- [Sitemaps](https://developers.google.com/webmaster-tools/v1/sitemaps)
+- [Sitemap'ler](https://developers.google.com/webmaster-tools/v1/sitemaps)

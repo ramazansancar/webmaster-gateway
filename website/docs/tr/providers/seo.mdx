@@ -7,9 +7,9 @@ Genel sayfaları HTTP(S) üzerinden denetler. Kimlik bilgisi gerekmez.
 {/* operations:seo:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`url_check`](#url_check) | `seo_url_check` | `POST` | okuma | Check HTTP, canonical, robots noindex and hreflang |
-| [`robots`](#robots) | `seo_robots` | `POST` | okuma | Read robots.txt and sitemap directives |
-| [`sitemap`](#sitemap) | `seo_sitemap` | `POST` | okuma | Read XML sitemaps and follow same-origin sitemap indexes |
+| [`url_check`](#url_check) | `seo_url_check` | `POST` | okuma | HTTP durumunu, canonical, robots noindex ve hreflang'i denetler |
+| [`robots`](#robots) | `seo_robots` | `POST` | okuma | robots.txt ve sitemap yönergelerini okur |
+| [`sitemap`](#sitemap) | `seo_sitemap` | `POST` | okuma | XML sitemap'leri okur, aynı kökenli sitemap dizinlerini izler |
 {/* operations:seo:end */}
 
 | İşlem | Raporladığı |
@@ -43,7 +43,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `url_check`
 
-`POST /v1/seo/{account}/url_check` · okuma · sağlayıcı izni: `public HTTP read`
+`POST /v1/seo/{account}/url_check` · okuma · sağlayıcı izni: `Herkese açık HTTP okuma`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `robots`
 
-`POST /v1/seo/{account}/robots` · okuma · sağlayıcı izni: `public HTTP read`
+`POST /v1/seo/{account}/robots` · okuma · sağlayıcı izni: `Herkese açık HTTP okuma`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `sitemap`
 
-`POST /v1/seo/{account}/sitemap` · okuma · sağlayıcı izni: `public HTTP read`
+`POST /v1/seo/{account}/sitemap` · okuma · sağlayıcı izni: `Herkese açık HTTP okuma`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ## Kaynaklar
 
-- [RFC 9309 Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309)
+- [RFC 9309 robots dışlama protokolü](https://www.rfc-editor.org/rfc/rfc9309)
 - [Sitemaps protokolü](https://www.sitemaps.org/protocol.html)
 - [Google: kanonik URL'ler](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
 - [Google: hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)

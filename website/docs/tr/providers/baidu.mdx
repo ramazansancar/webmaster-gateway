@@ -15,9 +15,9 @@
 {/* operations:baidu:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`quota`](#quota) | `baidu_quota` | `GET` | okuma | Read Baidu quota from the last response received by this process |
-| [`submit_urls`](#submit_urls) | `baidu_submit_urls` | `POST` | yazma | Submit verified property URLs through Baidu standard push |
-| [`submit_fast_urls`](#submit_fast_urls) | `baidu_submit_fast_urls` | `POST` | yazma | Submit URLs with an account-approved Baidu fast-push entitlement |
+| [`quota`](#quota) | `baidu_quota` | `GET` | okuma | Bu sürecin aldığı son yanıttaki Baidu kotasını okur |
+| [`submit_urls`](#submit_urls) | `baidu_submit_urls` | `POST` | yazma | Doğrulanmış mülk URL'lerini Baidu standart gönderimiyle iletir |
+| [`submit_fast_urls`](#submit_fast_urls) | `baidu_submit_fast_urls` | `POST` | yazma | URL'leri hesapta onaylı Baidu hızlı gönderim hakkıyla iletir |
 {/* operations:baidu:end */}
 
 | Konu | Değer |
@@ -57,7 +57,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `quota`
 
-`GET /v1/baidu/{account}/quota` · okuma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+`GET /v1/baidu/{account}/quota` · okuma · sağlayıcı izni: `Baidu'da doğrulanmış mülk ve siteye özel gönderim tokenı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `submit_urls`
 
-`POST /v1/baidu/{account}/submit_urls` · yazma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+`POST /v1/baidu/{account}/submit_urls` · yazma · sağlayıcı izni: `Baidu'da doğrulanmış mülk ve siteye özel gönderim tokenı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `submit_fast_urls`
 
-`POST /v1/baidu/{account}/submit_fast_urls` · yazma · sağlayıcı izni: `Baidu verified property and site-specific push token`
+`POST /v1/baidu/{account}/submit_fast_urls` · yazma · sağlayıcı izni: `Baidu'da doğrulanmış mülk ve siteye özel gönderim tokenı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

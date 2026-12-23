@@ -33,12 +33,12 @@ Yazmayı etkinleştirmeden önce site bilgisini okuyabildiğinizi doğrulayın. 
 {/* operations:seznam:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`database_info`](#database_info) | `seznam_database_info` | `GET` | okuma | Read the Seznam Webmaster database release |
-| [`site`](#site) | `seznam_site` | `GET` | okuma | Read Seznam Webmaster site overview |
-| [`documents`](#documents) | `seznam_documents` | `GET` | okuma | Read Seznam crawl, index, redirect and error counts with URL samples |
-| [`document`](#document) | `seznam_document` | `GET` | okuma | Read Seznam's recorded crawl and index state for one URL |
-| [`index_history`](#index_history) | `seznam_index_history` | `GET` | okuma | Read Seznam daily crawler and index metrics |
-| [`recrawl`](#recrawl) | `seznam_recrawl` | `POST` | yazma | Request Seznam to recrawl one verified URL |
+| [`database_info`](#database_info) | `seznam_database_info` | `GET` | okuma | Seznam Webmaster veritabanı sürümünü okur |
+| [`site`](#site) | `seznam_site` | `GET` | okuma | Seznam Webmaster site özetini okur |
+| [`documents`](#documents) | `seznam_documents` | `GET` | okuma | Seznam tarama, dizin, yönlendirme ve hata sayılarını örnek URL'lerle okur |
+| [`document`](#document) | `seznam_document` | `GET` | okuma | Seznam'ın tek bir URL için kaydettiği tarama ve dizin durumunu okur |
+| [`index_history`](#index_history) | `seznam_index_history` | `GET` | okuma | Seznam'ın günlük tarayıcı ve dizin metriklerini okur |
+| [`recrawl`](#recrawl) | `seznam_recrawl` | `POST` | yazma | Seznam'dan doğrulanmış bir URL'yi yeniden taramasını ister |
 {/* operations:seznam:end */}
 
 | Gateway işlemi | Seznam ucu | Girdi |
@@ -83,25 +83,25 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `database_info`
 
-`GET /v1/seznam/{account}/database_info` · okuma · sağlayıcı izni: `Public Seznam database information`
+`GET /v1/seznam/{account}/database_info` · okuma · sağlayıcı izni: `Herkese açık Seznam veritabanı bilgisi`
 
 Parametre yok.
 
 ### `site`
 
-`GET /v1/seznam/{account}/site` · okuma · sağlayıcı izni: `Seznam verified property's API key`
+`GET /v1/seznam/{account}/site` · okuma · sağlayıcı izni: `Seznam'da doğrulanmış mülkün API anahtarı`
 
 Parametre yok.
 
 ### `documents`
 
-`GET /v1/seznam/{account}/documents` · okuma · sağlayıcı izni: `Seznam verified property's API key`
+`GET /v1/seznam/{account}/documents` · okuma · sağlayıcı izni: `Seznam'da doğrulanmış mülkün API anahtarı`
 
 Parametre yok.
 
 ### `document`
 
-`GET /v1/seznam/{account}/document` · okuma · sağlayıcı izni: `Seznam verified property's API key`
+`GET /v1/seznam/{account}/document` · okuma · sağlayıcı izni: `Seznam'da doğrulanmış mülkün API anahtarı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ Parametre yok.
 
 ### `index_history`
 
-`GET /v1/seznam/{account}/index_history` · okuma · sağlayıcı izni: `Seznam verified property's API key`
+`GET /v1/seznam/{account}/index_history` · okuma · sağlayıcı izni: `Seznam'da doğrulanmış mülkün API anahtarı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
@@ -118,7 +118,7 @@ Parametre yok.
 
 ### `recrawl`
 
-`POST /v1/seznam/{account}/recrawl` · yazma · sağlayıcı izni: `Seznam API key with property write rights`
+`POST /v1/seznam/{account}/recrawl` · yazma · sağlayıcı izni: `Mülk yazma yetkili Seznam API anahtarı`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

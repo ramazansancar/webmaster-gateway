@@ -21,8 +21,8 @@ webmaster-gateway indexnow verify_key
 {/* operations:indexnow:start */}
 | İşlem | MCP aracı | HTTP | Erişim | Açıklama |
 | --- | --- | --- | --- | --- |
-| [`verify_key`](#verify_key) | `indexnow_verify_key` | `GET` | okuma | Verify configured IndexNow key file |
-| [`notify`](#notify) | `indexnow_notify` | `POST` | yazma | Notify the IndexNow sharing network about changed URLs |
+| [`verify_key`](#verify_key) | `indexnow_verify_key` | `GET` | okuma | Yapılandırılmış IndexNow anahtar dosyasını doğrular |
+| [`notify`](#notify) | `indexnow_notify` | `POST` | yazma | Değişen URL'leri IndexNow paylaşım ağına bildirir |
 {/* operations:indexnow:end */}
 
 ## Yanıtlar
@@ -43,13 +43,13 @@ Her işlem ayrıca `ACCOUNTS_FILE` içinden hesap seçmek için `account` alır 
 
 ### `verify_key`
 
-`GET /v1/indexnow/{account}/verify_key` · okuma · sağlayıcı izni: `same-host UTF-8 IndexNow key file`
+`GET /v1/indexnow/{account}/verify_key` · okuma · sağlayıcı izni: `Aynı host üzerinde UTF-8 IndexNow anahtar dosyası`
 
 Parametre yok.
 
 ### `notify`
 
-`POST /v1/indexnow/{account}/notify` · yazma · sağlayıcı izni: `same-host UTF-8 IndexNow key file`
+`POST /v1/indexnow/{account}/notify` · yazma · sağlayıcı izni: `Aynı host üzerinde UTF-8 IndexNow anahtar dosyası`
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |

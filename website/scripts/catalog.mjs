@@ -32,6 +32,18 @@ const text = {
   },
 };
 
+// Turkish operation summaries and permission descriptions; the English ones come from the code.
+// A missing summary fails the build, so a new operation cannot reach the Turkish pages untranslated.
+// Permissions that are identifiers (OAuth scopes such as Webmaster.read) stay as they are.
+const translations = { tr: JSON.parse(readFileSync(join(here, "catalog.tr.json"), "utf8")) };
+const summary = (lang, providerId, name, op) => {
+  if (lang === "en") return op.summary;
+  const text = translations[lang]?.summaries[providerId + "." + name];
+  if (!text) throw new Error(`Missing ${lang} summary for ${providerId}.${name} in scripts/catalog.${lang}.json`);
+  return text;
+};
+const permission = (lang, value) => lang === "en" ? value : translations[lang]?.permissions[value] ?? value;
+
 const service = createService(readConfig({}));
 const providers = new Map(service.definitions().filter(({ account }) => account === "default").map(({ provider }) => [provider.id, provider]));
 
@@ -54,20 +66,20 @@ function describeType(spec) {
 const cell = value => value.replaceAll("|", "\\|");
 const access = (op, t) => op.destructive ? t.destructive : op.write ? t.write : t.read;
 
-function operations(provider, t) {
+function operations(provider, t, lang) {
   const rows = Object.entries(provider.operations).map(([name, op]) =>
-    `| [\`${name}\`](#${name}) | \`${provider.id}_${name}\` | \`${op.method}\` | ${access(op, t)} | ${cell(op.summary)} |`);
+    `| [\`${name}\`](#${name}) | \`${provider.id}_${name}\` | \`${op.method}\` | ${access(op, t)} | ${cell(summary(lang, provider.id, name, op))} |`);
   return [`| ${t.operation} | ${t.tool} | ${t.http} | ${t.access} | ${t.summary} |`, "| --- | --- | --- | --- | --- |", ...rows].join("\n");
 }
 
-function parameters(provider, t) {
+function parameters(provider, t, lang) {
   const sections = [t.account];
   for (const [name, op] of Object.entries(provider.operations)) {
     const { properties = {}, required = [] } = z.toJSONSchema(op.schema, { target: "draft-2020-12", io: "input" });
     const fields = Object.entries(properties).map(([field, spec]) =>
       `| \`${field}\` | \`${cell(describeType(spec))}\` | ${required.includes(field) ? t.yes : t.no} | ${spec.default === undefined ? "" : "`" + cell(JSON.stringify(spec.default)) + "`"} |`);
     sections.push(`### \`${name}\``,
-      `\`${op.method} /v1/${provider.id}/{account}/${name}\` · ${access(op, t)} · ${t.permission}: \`${cell(op.permission)}\``,
+      `\`${op.method} /v1/${provider.id}/{account}/${name}\` · ${access(op, t)} · ${t.permission}: \`${cell(permission(lang, op.permission))}\``,
       fields.length ? [`| ${t.field} | ${t.type} | ${t.required} | ${t.default} |`, "| --- | --- | --- | --- |", ...fields].join("\n") : t.none);
   }
   return sections.join("\n\n");
@@ -83,7 +95,7 @@ for (const lang of Object.keys(text)) {
     const after = before.replace(marker, (_, kind, id) => {
       const provider = providers.get(id);
       if (!provider) throw new Error(`Unknown provider ${id} in ${path}`);
-      const body = kind === "operations" ? operations(provider, text[lang]) : parameters(provider, text[lang]);
+      const body = kind === "operations" ? operations(provider, text[lang], lang) : parameters(provider, text[lang], lang);
       return `{/* ${kind}:${id}:start */}\n${body}\n{/* ${kind}:${id}:end */}`;
     });
     if (after !== before) { writeFileSync(path, after); updated++; }
