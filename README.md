@@ -10,6 +10,7 @@
 
 [![CI](https://github.com/ramazansancar/webmaster-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ramazansancar/webmaster-gateway/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/webmaster-gateway?style=flat-square)](https://www.npmjs.com/package/webmaster-gateway)
+[![npm last update](https://img.shields.io/npm/last-update/webmaster-gateway?style=flat-square&label=npm%20last%20update)](https://www.npmjs.com/package/webmaster-gateway)
 [![npm downloads](https://img.shields.io/npm/dm/webmaster-gateway?style=flat-square)](https://npm-stat.com/charts.html?package=webmaster-gateway)
 [![Install size](https://badgen.net/packagephobia/install/webmaster-gateway)](https://packagephobia.com/result?p=webmaster-gateway)
 [![Node.js](https://img.shields.io/node/v/webmaster-gateway?style=flat-square)](https://nodejs.org/)
