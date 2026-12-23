@@ -38,10 +38,6 @@
   },
   "files": [
     "dist/src",
-    "Readme_tr-TR.md",
-    "docs/Readme.md",
-    "docs/en",
-    "docs/tr-TR",
     ".env.example"
   ],
   "engines": {
