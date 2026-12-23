@@ -1,0 +1,60 @@
+name: New provider
+description: Suggest a search engine or webmaster service the gateway should support.
+title: "provider: "
+labels: ["provider", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The gateway only integrates **official, documented APIs** that site owners may use for their own properties. Check the [provider matrix](https://github.com/ramazansancar/webmaster-gateway/blob/main/docs/en/provider-matrix.md) first: it tracks access requirements and candidates that were already researched.
+  - type: input
+    id: name
+    attributes:
+      label: Service
+      placeholder: "Example Webmaster Tools"
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Official API documentation
+      description: Link to the provider's own API reference.
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: operations
+    attributes:
+      label: Operations
+      description: Which reads and writes should the gateway offer (site list, analytics, URL submission, ...)?
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: Access and authentication
+      description: API key, OAuth scopes, partner agreement, property verification.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Quotas and pricing
+      description: Documented rate limits, daily quotas and costs, with links.
+  - type: dropdown
+    id: account
+    attributes:
+      label: Test account
+      description: Live verification needs a verified property on the service.
+      options: [I can test with my own verified property, I cannot test it]
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The service publishes an official API that site owners may use for their own sites (no scraping).
+          required: true
+        - label: The provider matrix does not already cover it.
+          required: true

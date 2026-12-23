@@ -1,0 +1,38 @@
+name: Provider API change
+description: A provider changed, added or retired an API, field, limit or behavior.
+title: "provider change: "
+labels: ["provider"]
+body:
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [google, google_indexing, bing, yandex, indexnow, naver, seznam, baidu, other]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official announcement or reference
+      description: Changelog, blog post or API reference that documents the change.
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed
+      description: New or removed fields, operations, scopes, limits or error behavior, and the date.
+    validations:
+      required: true
+  - type: textarea
+    id: operations
+    attributes:
+      label: Affected gateway operations
+      placeholder: "google analytics, google timeseries"
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample request or response
+      description: With credentials and private property data removed.
+      render: json

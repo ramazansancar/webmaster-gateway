@@ -1,0 +1,30 @@
+name: Documentation
+description: Something in the README, docs site or provider matrix is wrong, unclear or missing.
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: "https://ramazansancar.github.io/webmaster-gateway/guide/mcp"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [English, Turkish, Both]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: For factual corrections, a link to the provider's official documentation.

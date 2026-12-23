@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in the gateway does not work as documented.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Remove credentials, tokens, API keys and private property data** (use `example.com`) from everything you paste. Security problems go through [private reporting](https://github.com/ramazansancar/webmaster-gateway/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `webmaster-gateway --help` header, `package.json`, or the image tag.
+      placeholder: "0.3.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options: [npm, Docker image (ghcr.io), Docker Compose from source, Source checkout]
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options: [CLI, HTTP API, MCP]
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [google, google_indexing, bing, yandex, indexnow, naver, seznam, baidu, seo, none / gateway itself]
+    validations:
+      required: true
+  - type: input
+    id: operation
+    attributes:
+      label: Operation
+      placeholder: "analytics, sites, url_check, ..."
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The JSON input or command line, with secrets removed.
+      render: json
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The output or error envelope (`{"error":{"code":...}}`), including `upstreamStatus` if present.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Windows 11, Node.js 22.18.0 / Ubuntu 24.04, Docker 29"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed credentials, tokens and private property data from this issue.
+          required: true
+        - label: I searched existing issues and the documentation.
+          required: true
