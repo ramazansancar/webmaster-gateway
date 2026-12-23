@@ -30,6 +30,7 @@ CI also packs the npm package, installs it into an empty project and runs `e2e/s
 - A new operation, option or provider comes with tests for valid input, rejected input and the provider's error responses.
 - Tests never call a provider: they use the fetcher fixtures in `test/`. Live checks with real accounts are done by hand and recorded in the provider matrix.
 - Code that handles untrusted data (report escaping, request handling, URL and address checks, provider messages) also has property-based tests with [fast-check](https://fast-check.dev/) in `test/properties.test.ts`. A failure prints the smallest counterexample and the seed to replay it.
+- Every provider has a simulated-response property test in `test/provider-responses.test.ts`: generated replies of any shape and status must become data or a typed `GatewayError`, never a crash or a leaked credential. A new provider or operation is added there too.
 
 ## Commits and pull requests
 
