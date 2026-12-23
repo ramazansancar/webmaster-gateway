@@ -14,10 +14,16 @@
 [![Node.js](https://img.shields.io/node/v/webmaster-gateway?style=flat-square)](https://nodejs.org/)
 [![License](https://img.shields.io/npm/l/webmaster-gateway?style=flat-square)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/ramazansancar/webmaster-gateway?style=flat-square)](https://github.com/ramazansancar/webmaster-gateway/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/ramazansancar/webmaster-gateway?style=flat-square)](https://github.com/ramazansancar/webmaster-gateway/commits/main)
+[![Platforms](https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-4493F8?style=flat-square)](https://ramazansancar.github.io/webmaster-gateway/tr/guide/getting-started)
+[![MCP](https://img.shields.io/badge/MCP-stdio-6e56cf?style=flat-square)](https://ramazansancar.github.io/webmaster-gateway/tr/guide/mcp)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](https://ramazansancar.github.io/webmaster-gateway/tr/guide/http-api)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://ramazansancar.github.io/webmaster-gateway/tr/guide/deployment)
 <br>
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18591/badge)](https://www.bestpractices.dev/projects/18591)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ramazansancar/webmaster-gateway/badge)](https://scorecard.dev/viewer/?uri=github.com/ramazansancar/webmaster-gateway)
 [![Socket](https://socket.dev/api/badge/npm/package/webmaster-gateway)](https://socket.dev/npm/package/webmaster-gateway)
+[![Bundlephobia](https://img.shields.io/bundlephobia/minzip/webmaster-gateway?style=flat-square)](https://bundlephobia.com/package/webmaster-gateway)
 [![Snyk](https://snyk.io/test/npm/webmaster-gateway/badge.svg)](https://security.snyk.io/package/npm/webmaster-gateway)
 [![npmgraph](https://img.shields.io/badge/npmgraph-dependency%20graph-cb3837?style=flat-square&logo=npm)](https://npmgraph.js.org/?q=webmaster-gateway)
 
