@@ -21,7 +21,7 @@ All settings are environment variables. The gateway loads `.env` from the workin
 
 | Provider | Variables |
 | --- | --- |
-| Google Search Console | `GOOGLE_SERVICE_ACCOUNT_FILE`, or `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN`, or `GOOGLE_ACCESS_TOKEN`. Optional `GOOGLE_SITE_URL`, `GOOGLE_WRITE_SCOPE`. |
+| Google Search Console | `GOOGLE_SERVICE_ACCOUNT_FILE`, or `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN`, or `GOOGLE_ACCESS_TOKEN`. Optional `GOOGLE_SITE_URL`, `GOOGLE_WRITE_SCOPE`, `GOOGLE_PROJECT_ID` (names the project for local quota counters; defaults to the key's `project_id`). Older setups can pass `SERVICE_CLIENT_EMAIL` + `PRIVATE_KEY_BTOA` (Base64 private key) instead of the JSON file. |
 | Google Indexing API | `ENABLE_GOOGLE_INDEXING=true`, `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` or `GOOGLE_INDEXING_ACCESS_TOKEN`, optional `GOOGLE_INDEXING_DAILY_LIMIT`, `GOOGLE_INDEXING_ELIGIBLE_FILE`. |
 | Bing Webmaster Tools | `BING_API_KEY`, or `BING_ACCESS_TOKEN`, or `BING_CLIENT_ID` + `BING_CLIENT_SECRET` + `BING_REFRESH_TOKEN`. Optional `BING_SITE_URL`. |
 | Yandex Webmaster | `YANDEX_ACCESS_TOKEN`, optional `YANDEX_USER_ID`. |

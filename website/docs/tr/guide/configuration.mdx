@@ -21,7 +21,7 @@ Tüm ayarlar ortam değişkenidir. Gateway çalışma dizinindeki `.env` dosyas�
 
 | Sağlayıcı | Değişkenler |
 | --- | --- |
-| Google Search Console | `GOOGLE_SERVICE_ACCOUNT_FILE` veya `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN` veya `GOOGLE_ACCESS_TOKEN`. İsteğe bağlı `GOOGLE_SITE_URL`, `GOOGLE_WRITE_SCOPE`. |
+| Google Search Console | `GOOGLE_SERVICE_ACCOUNT_FILE` veya `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN` veya `GOOGLE_ACCESS_TOKEN`. İsteğe bağlı `GOOGLE_SITE_URL`, `GOOGLE_WRITE_SCOPE`, `GOOGLE_PROJECT_ID` (yerel kota sayaçlarında projeyi adlandırır; varsayılanı anahtardaki `project_id`). Eski kurulumlar JSON dosyası yerine `SERVICE_CLIENT_EMAIL` + `PRIVATE_KEY_BTOA` (Base64 özel anahtar) verebilir. |
 | Google Indexing API | `ENABLE_GOOGLE_INDEXING=true`, `GOOGLE_INDEXING_SERVICE_ACCOUNT_FILE` veya `GOOGLE_INDEXING_ACCESS_TOKEN`; isteğe bağlı `GOOGLE_INDEXING_DAILY_LIMIT`, `GOOGLE_INDEXING_ELIGIBLE_FILE`. |
 | Bing Webmaster Tools | `BING_API_KEY` veya `BING_ACCESS_TOKEN` veya `BING_CLIENT_ID` + `BING_CLIENT_SECRET` + `BING_REFRESH_TOKEN`. İsteğe bağlı `BING_SITE_URL`. |
 | Yandex Webmaster | `YANDEX_ACCESS_TOKEN`, isteğe bağlı `YANDEX_USER_ID`. |
