@@ -15,7 +15,7 @@ Sağlayıcı retleri `upstreamStatus` (sağlayıcının HTTP durumu) ekler. Goog
 
 ## Sağlayıcı hataları
 
-`<provider>` sağlayıcı kimliğidir, örneğin `bing_throttled`.
+`<provider>` sağlayıcı kimliğidir, örneğin `bing_throttled`. Google belirteç değişimi `google_oauth` kullanır, örneğin `google_oauth_auth`.
 
 | Kod | HTTP | Sağlayıcı durumu | Bağlantı durumu | Tekrar (okuma) |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Bunlar `seo` işlemlerinden ve genel sayfaları okuyan diğer işlemlerden gelir
 
 | Kod | HTTP | Anlamı |
 | --- | --- | --- |
-| `invalid_input` | 400 | Girdi işlemin şemasına uymuyor. |
+| `invalid_input` | 400 | Girdi işlemin şemasına uymuyor veya URL listesinde aynı URL tekrar ediyor. |
 | `invalid_analytics` | 400 | Search Analytics birleşimi istekten önce reddedildi. |
 | `invalid_period` | 400 | Bitiş tarihi başlangıçtan önce (Bing, Yandex, Seznam). 16 ay dışındaki Google tarihleri `invalid_analytics` döndürür. |
 | `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP girdisi okunamadı. |

@@ -28,7 +28,7 @@
 | `report.dateRange`, `report.timeZone` | Sağlayıcı tanımlıyorsa dönem ve saat dilimi. |
 | `report.upstreamStatus` | Sağlayıcının HTTP durumu (Seznam). |
 | `report.missingDataReason` | Satır veya değerlerin neden eksik olabileceği. |
-| `lifecycle` | Sağlayıcı bildiriyorsa `crawledAt`, `indexed` gibi durumlar. |
+| `lifecycle` | Sağlayıcı bildiriyorsa `status`, `crawledAt`, `indexed` gibi durumlar. |
 
 ## Metin biçimleri
 
@@ -57,6 +57,36 @@
 | `google_sitemap_indexed_field_deprecated` | Google sitemap `indexed` sayısı kullanımdan kalktı; bilinmiyor kabul edin. |
 | `provider_data_not_available` | Seznam HTTP 204. |
 | `document_not_found` | Bir URL için Seznam HTTP 404. |
+| `provider_returned_shorter_period` | Yandex veya Seznam istenenden kısa bir dönem döndürdü. |
+
+## `lifecycle.status` değerleri
+
+| Değer | Anlamı |
+| --- | --- |
+| `notification_received` | Sağlayıcı gönderimi veya bildirimi kabul etti. Dizine eklendiği doğrulanmış değildir. |
+| `notification_received_pending_verification` | IndexNow HTTP 202: alındı, anahtar doğrulaması bekliyor. |
+| `recrawl_requested` | Bing `fetch_url` veya `IN_PROGRESS` durumundaki Yandex görevi. |
+| `crawled` | Yandex görevi `DONE`. |
+| `crawl_failed` | Yandex görevi `FAILED`. |
+| `null` | Sağlayıcı kullanılabilir bir durum vermedi (örneğin Baidu 0 URL kabul etti). |
+
+## Sağlayıcı durumu
+
+`providers` (HTTP `/providers`, CLI `providers`, MCP `providers`) her sağlayıcı ve hesap için `state` ve `connection` döndürür.
+
+| `state` | Anlamı |
+| --- | --- |
+| `configured` | Kimlik bilgileri girilmiş ve geçerli. |
+| `unconfigured` | Kimlik bilgisi girilmemiş. |
+| `account_access_required` | Naver: `NAVER_ACCESS_TOKEN` ve `NAVER_SITE_URL` eksik. |
+| `invalid_configuration` | Bazı değerler girilmiş ama eksik veya geçersiz. |
+| `disabled` | `ENABLE_GOOGLE_INDEXING=false` iken Google Indexing. |
+
+| `connection` | Anlamı |
+| --- | --- |
+| `not_checked` | Başlangıçtan beri istek yapılmadı. |
+| `verified` | Son sağlayıcı isteği başarılı oldu. |
+| `upstream_error` | Son istek 5xx, `_auth` veya 403 `_rejected` ile başarısız oldu. Geçersiz girdi ve bulunamayan kayıt bunu değiştirmez. |
 
 ## Kaynaklar
 

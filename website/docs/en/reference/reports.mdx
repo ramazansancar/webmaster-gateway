@@ -28,7 +28,7 @@
 | `report.dateRange`, `report.timeZone` | Period and the provider's time zone, when the provider defines them. |
 | `report.upstreamStatus` | Provider HTTP status (Seznam). |
 | `report.missingDataReason` | Why rows or values may be missing. |
-| `lifecycle` | `crawledAt`, `indexed` and similar states when the provider reports them. |
+| `lifecycle` | `status`, `crawledAt`, `indexed` and similar states when the provider reports them. |
 
 ## Text formats
 
@@ -57,6 +57,36 @@
 | `google_sitemap_indexed_field_deprecated` | Google's sitemap `indexed` count is deprecated; treat it as unknown. |
 | `provider_data_not_available` | Seznam HTTP 204. |
 | `document_not_found` | Seznam HTTP 404 for a URL. |
+| `provider_returned_shorter_period` | Yandex or Seznam returned a shorter period than requested. |
+
+## `lifecycle.status` values
+
+| Value | Meaning |
+| --- | --- |
+| `notification_received` | The provider accepted a submission or notification. Indexing is not confirmed. |
+| `notification_received_pending_verification` | IndexNow HTTP 202: received, key verification pending. |
+| `recrawl_requested` | Bing `fetch_url`, or a Yandex task in `IN_PROGRESS`. |
+| `crawled` | Yandex task `DONE`. |
+| `crawl_failed` | Yandex task `FAILED`. |
+| `null` | The provider gave no usable state (for example Baidu accepted 0 URLs). |
+
+## Provider state
+
+`providers` (HTTP `/providers`, CLI `providers`, MCP `providers`) returns `state` and `connection` for each provider and account.
+
+| `state` | Meaning |
+| --- | --- |
+| `configured` | Credentials are set and valid. |
+| `unconfigured` | No credentials are set. |
+| `account_access_required` | Naver: `NAVER_ACCESS_TOKEN` and `NAVER_SITE_URL` are missing. |
+| `invalid_configuration` | Some values are set but missing or invalid. |
+| `disabled` | Google Indexing with `ENABLE_GOOGLE_INDEXING=false`. |
+
+| `connection` | Meaning |
+| --- | --- |
+| `not_checked` | No request since start. |
+| `verified` | The last provider request succeeded. |
+| `upstream_error` | The last request failed with 5xx, `_auth`, or a 403 `_rejected`. Invalid input and missing records do not change it. |
 
 ## Sources
 

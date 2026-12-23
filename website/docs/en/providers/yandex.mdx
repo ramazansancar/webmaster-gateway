@@ -40,7 +40,7 @@ webmaster-gateway yandex sites
 | Topic | Behavior |
 | --- | --- |
 | Recrawl | `recrawl` reads `recrawl_quota` first. Quotas reset at midnight Moscow time. |
-| Task states | `recrawl_status` reports Yandex's state; only `DONE` confirms a crawl. |
+| Task states | `recrawl_status` reports Yandex's state; only `DONE` confirms a crawl. `lifecycle.status`: `DONE` → `crawled`, `IN_PROGRESS` → `recrawl_requested`, `FAILED` → `crawl_failed`. |
 | Query lists | Popular queries return up to 500 rows per request from the top 3,000. |
 
 ## Parameters

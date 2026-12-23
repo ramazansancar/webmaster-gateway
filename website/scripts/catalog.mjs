@@ -53,7 +53,8 @@ function describeType(spec) {
   if (spec.anyOf || spec.oneOf) return [...new Set((spec.anyOf ?? spec.oneOf).map(describeType))].join(" | ");
   if (spec.type === "array") {
     const item = describeType(spec.items ?? {});
-    return (item.includes(" | ") ? "(" + item + ")" : item) + "[]";
+    const count = spec.maxItems !== undefined ? ` ${spec.minItems ?? 0}–${spec.maxItems}` : "";
+    return (item.includes(" | ") ? "(" + item + ")" : item) + "[]" + count;
   }
   if (spec.type === "integer" || spec.type === "number") {
     const range = spec.minimum !== undefined && spec.maximum !== undefined ? ` ${spec.minimum}–${spec.maximum}` : "";

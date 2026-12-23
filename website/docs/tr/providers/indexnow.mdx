@@ -29,10 +29,15 @@ webmaster-gateway indexnow verify_key
 
 | Sağlayıcı durumu | Gateway sonucu |
 | --- | --- |
-| 200 | Bildirim alındı. |
-| 202 | Alındı; anahtar doğrulaması bekliyor. |
-| 422 | `indexnow_url_scope` veya `indexnow_key_invalid`. |
-| 429 | Kısıtlandı; tekrarlanmaz (yazma). |
+| 200 | `lifecycle.status: "notification_received"`. |
+| 202 | `lifecycle.status: "notification_received_pending_verification"` (anahtar doğrulaması bekliyor). |
+| 400 | `indexnow_bad_request`. |
+| 403 | `indexnow_key_rejected`. |
+| 422 | `indexnow_url_scope`. |
+| 429 | `indexnow_throttled`; tekrarlanmaz (yazma). |
+| Diğer | `indexnow_upstream` (502). |
+
+Gateway göndermeden önce anahtar dosyasını kendisi okur; dosya yoksa veya yanlışsa `indexnow_key_invalid` (422), URL ana makine ya da anahtar dosyası dizini dışındaysa `indexnow_url_scope` döner.
 
 İstek başına en çok 10.000 URL.
 
@@ -53,7 +58,7 @@ Parametre yok.
 
 | Alan | Tür | Zorunlu | Varsayılan |
 | --- | --- | --- | --- |
-| `urls` | `string[]` | evet |  |
+| `urls` | `string[] 1–10000` | evet |  |
 {/* parameters:indexnow:end */}
 
 ## Kaynaklar

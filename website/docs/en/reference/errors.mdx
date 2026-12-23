@@ -15,7 +15,7 @@ Provider rejections add `upstreamStatus` (the provider's HTTP status). On a Goog
 
 ## Provider errors
 
-`<provider>` is the provider ID, for example `bing_throttled`.
+`<provider>` is the provider ID, for example `bing_throttled`. Google's token exchange uses `google_oauth`, for example `google_oauth_auth`.
 
 | Code | HTTP | Provider status | Connection state | Retried (reads) |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ These come from `seo` operations and other reads of public pages.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `invalid_input` | 400 | Input does not match the operation schema. |
+| `invalid_input` | 400 | Input does not match the operation schema, or a URL list repeats a URL. |
 | `invalid_analytics` | 400 | Search Analytics combination rejected before the request. |
 | `invalid_period` | 400 | End date before start date (Bing, Yandex, Seznam). Google date ranges outside 16 months return `invalid_analytics`. |
 | `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP input could not be read. |

@@ -40,7 +40,7 @@ webmaster-gateway yandex sites
 | Konu | Davranış |
 | --- | --- |
 | Yeniden tarama | `recrawl` önce `recrawl_quota` okur. Kotalar Moskova saatiyle gece yarısı sıfırlanır. |
-| Görev durumu | `recrawl_status` Yandex'in durumunu verir; taramayı yalnız `DONE` doğrular. |
+| Görev durumu | `recrawl_status` Yandex'in durumunu verir; taramayı yalnız `DONE` doğrular. `lifecycle.status`: `DONE` → `crawled`, `IN_PROGRESS` → `recrawl_requested`, `FAILED` → `crawl_failed`. |
 | Sorgu listeleri | Popüler sorgular ilk 3.000 içinden istek başına en çok 500 satır döndürür. |
 
 ## Parametreler
