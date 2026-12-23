@@ -1,0 +1,8 @@
+{
+  "name": "webmaster-gateway-pnpm",
+  "private": true,
+  "description": "Pins the pnpm release the Docker build installs with `npm ci`, so the download is checked against the lockfile hash.",
+  "dependencies": {
+    "pnpm": "10.34.9"
+  }
+}

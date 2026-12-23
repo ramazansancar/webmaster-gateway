@@ -14,7 +14,7 @@ updates:
 
   # the gateway and the docs site, one pull request a month for each
   - package-ecosystem: npm
-    directories: ["/", "/website"]
+    directories: ["/", "/website", "/tools/pnpm"]
     schedule:
       interval: monthly
     groups:
