@@ -25,6 +25,8 @@ export default defineConfig({
   // Umami analytics for the docs site only (cookieless page views and the recorder); the gateway
   // itself sends no telemetry.
   head: [
+    // Google Search Console ownership verification for the docs site
+    '<meta name="google-site-verification" content="NRA-9EiJfBJdOkJebXgx3ucloQn2qWJ05sxlP03a_vI" />',
     '<script defer src="https://s.benitaniapp.com/script.js" data-website-id="43ffffce-6622-4681-8941-6d6e4e5c842a"></script>',
     '<script defer src="https://s.benitaniapp.com/recorder.js" data-website-id="43ffffce-6622-4681-8941-6d6e4e5c842a"></script>',
   ],
