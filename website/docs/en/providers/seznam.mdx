@@ -41,14 +41,14 @@ Confirm site reads before enabling any writes. Seznam's recrawl endpoint require
 | [`recrawl`](#recrawl) | `seznam_recrawl` | `POST` | write | Request Seznam to recrawl one verified URL |
 {/* operations:seznam:end */}
 
-| Operation | Seznam endpoint |
-| --- | --- |
-| `database_info` | `GET /database-info` |
-| `site` | `GET /web` |
-| `documents` | `GET /web/documents` (up to 1,000 sample URLs per category) |
-| `document` | `GET /web/document` |
-| `index_history` | `GET /web/documents-history` (`dateFrom`, `dateTo`) |
-| `recrawl` | `POST /web/document/reindex` |
+| Gateway operation | Seznam endpoint | Input |
+| --- | --- | --- |
+| `database_info` | `GET /database-info` | No parameters or Seznam key. Returns the database `release`. |
+| `site` | `GET /web` | Property key from the account configuration. |
+| `documents` | `GET /web/documents` | Property key. Returns category counts and URL samples. |
+| `index_history` | `GET /web/documents-history` | Property key. Optional `dateFrom` and `dateTo` map to `date_from` and `date_to`. |
+| `document` | `GET /web/document` | Property key and a `url` in the verified property. |
+| `recrawl` | `POST /web/document/reindex` | Property key with write access, `url` and gateway setting `ALLOW_WRITES=true`. |
 
 The six operations match the Webmaster panel on 2026-12-07. The raw Swagger file also lists Seznam’s service monitoring routes `/__healthcheck` and `/metrics`, which sit outside the Webmaster panel. [Official Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
@@ -57,7 +57,7 @@ The six operations match the Webmaster panel on 2026-12-07. The raw Swagger file
 | Seznam status | Gateway result |
 | --- | --- |
 | 200 | `data` with the response; `report.upstreamStatus: 200`. |
-| 204 | `data: null`, `missingDataReason: "provider_data_not_available"`. |
+| 204 | `data: null`, `missingDataReason: "provider_data_not_available"`. Check the property verification in Seznam Webmaster. |
 | 404 on `document` | `data: null`, `missingDataReason: "document_not_found"`, `lifecycle.indexed: false`. The connection stays `verified`. |
 | 401 | `seznam_auth`; the account connection becomes `upstream_error`. |
 

@@ -56,6 +56,8 @@ MCP from the image:
 | Reverse proxy | Keep the gateway on loopback; the proxy terminates TLS and forwards to `127.0.0.1:8787`. |
 | Native TLS | Set `API_TLS_CERT_FILE` and `API_TLS_KEY_FILE`. |
 
+Use a public DNS name for the gateway and keep its bearer token separate from provider credentials. Node and Docker Compose are available on loopback by default. The gateway and the provider each have their own network connection.
+
 Both need `ALLOWED_HOSTS` and `API_TOKEN` for remote clients. Generate the token with `openssl rand -hex 32` and keep it separate from provider credentials.
 
 ### Docker Compose and a reverse proxy

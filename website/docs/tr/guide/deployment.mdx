@@ -56,6 +56,8 @@ CLI aynı imajda çalışır: `docker run --rm --env-file .env ghcr.io/ramazansa
 | Ters vekil | Gateway loopback'te kalır; vekil TLS'i sonlandırıp `127.0.0.1:8787` adresine iletir. |
 | Doğrudan TLS | `API_TLS_CERT_FILE` ve `API_TLS_KEY_FILE` verin. |
 
+Gateway için genel DNS’te bir alan adı tanımlayın. Gateway’in Bearer tokenını sağlayıcı kimlik bilgilerinden ayrı tutun. Node ve Docker Compose kurulumları varsayılan olarak yalnızca yerel makineden erişime açıktır. İstemciden gateway’e ve gateway’den sağlayıcıya yapılan bağlantıların TLS ayarları ayrıdır.
+
 Uzak istemciler için iki seçenekte de `ALLOWED_HOSTS` ve `API_TOKEN` gerekir. Tokenı `openssl rand -hex 32` ile üretin ve sağlayıcı kimlik bilgilerinden ayrı tutun.
 
 ### Docker Compose ve ters vekil

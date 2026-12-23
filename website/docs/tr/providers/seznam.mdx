@@ -41,14 +41,14 @@ Yazmayı etkinleştirmeden önce site bilgisini okuyabildiğinizi doğrulayın. 
 | [`recrawl`](#recrawl) | `seznam_recrawl` | `POST` | yazma | Request Seznam to recrawl one verified URL |
 {/* operations:seznam:end */}
 
-| İşlem | Seznam ucu |
-| --- | --- |
-| `database_info` | `GET /database-info` |
-| `site` | `GET /web` |
-| `documents` | `GET /web/documents` (kategori başına en çok 1.000 örnek URL) |
-| `document` | `GET /web/document` |
-| `index_history` | `GET /web/documents-history` (`dateFrom`, `dateTo`) |
-| `recrawl` | `POST /web/document/reindex` |
+| Gateway işlemi | Seznam ucu | Girdi |
+| --- | --- | --- |
+| `database_info` | `GET /database-info` | Parametre ve Seznam anahtarı gerektirmez. Veritabanının `release` değerini döndürür. |
+| `site` | `GET /web` | Hesap ayarlarındaki mülk anahtarını kullanır. |
+| `documents` | `GET /web/documents` | Mülk anahtarıyla kategori başına sayıları ve örnek URL’leri döndürür. |
+| `index_history` | `GET /web/documents-history` | Mülk anahtarını kullanır. İsteğe bağlı `dateFrom` ve `dateTo` alanları `date_from` ve `date_to` olarak iletilir. |
+| `document` | `GET /web/document` | Mülk anahtarı ve doğrulanmış mülke ait bir `url` gerektirir. |
+| `recrawl` | `POST /web/document/reindex` | Yazma yetkili mülk anahtarı, `url` ve gateway’de `ALLOW_WRITES=true` gerektirir. |
 
 Altı işlem 2026-12-07 tarihinde Webmaster paneliyle karşılaştırıldı. Ham Swagger dosyasında ayrıca Seznam’ın hizmet izleme uçları `/__healthcheck` ve `/metrics` yer alır. Bunlar Webmaster panelinin kapsamı dışındadır. [Resmî Swagger](https://reporter.seznam.cz/wm-api/swagger.json)
 
@@ -57,7 +57,7 @@ Altı işlem 2026-12-07 tarihinde Webmaster paneliyle karşılaştırıldı. Ham
 | Seznam durumu | Gateway sonucu |
 | --- | --- |
 | 200 | Yanıt `data` içinde; `report.upstreamStatus: 200`. |
-| 204 | `data: null`, `missingDataReason: "provider_data_not_available"`. |
+| 204 | `data: null`, `missingDataReason: "provider_data_not_available"`. Mülkün Seznam Webmaster'daki doğrulamasını kontrol edin. |
 | `document` için 404 | `data: null`, `missingDataReason: "document_not_found"`, `lifecycle.indexed: false`. Bağlantı `verified` kalır. |
 | 401 | `seznam_auth`; hesap bağlantısı `upstream_error` olur. |
 
