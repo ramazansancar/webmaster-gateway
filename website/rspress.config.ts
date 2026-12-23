@@ -22,6 +22,12 @@ export default defineConfig({
     { lang: 'tr', label: 'Türkçe' },
   ],
   route: { cleanUrls: true },
+  // Umami analytics for the docs site only (cookieless page views and the recorder); the gateway
+  // itself sends no telemetry.
+  head: [
+    '<script defer src="https://s.benitaniapp.com/script.js" data-website-id="43ffffce-6622-4681-8941-6d6e4e5c842a"></script>',
+    '<script defer src="https://s.benitaniapp.com/recorder.js" data-website-id="43ffffce-6622-4681-8941-6d6e4e5c842a"></script>',
+  ],
   globalStyles: path.join(here, 'styles/theme.css'),
   themeConfig: {
     socialLinks: [
