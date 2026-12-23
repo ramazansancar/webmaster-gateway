@@ -24,6 +24,10 @@ updates:
       # @types/node follows the lowest supported Node.js line (engines >=22.18)
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # pnpm stays on the 10.x line: pnpm 11 and 12 ship a native binary wired up by install
+      # scripts and write a new lockfile format; moving is a deliberate migration, not a bump
+      - dependency-name: "pnpm"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: build
       include: scope

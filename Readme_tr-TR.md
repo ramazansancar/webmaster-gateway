@@ -41,7 +41,7 @@ Google Indexing API ayrıdır ve kapalı başlar. Teknik SEO denetimleri sağlay
 
 ## İlk kurulum
 
-Node.js 22.18 veya üstü ve pnpm 10.34.9 gerekir. En son güvenlik güncellemesini içeren destekli Node.js sürümünü kullanın.
+Node.js 22.18 veya üstü ve pnpm 10.34.10 gerekir. En son güvenlik güncellemesini içeren destekli Node.js sürümünü kullanın.
 
 ### Linux ve macOS
 

@@ -41,7 +41,7 @@ The [provider matrix](docs/en/provider-matrix.md) records access requirements, e
 
 ## Quick start
 
-Use a current, security-patched Node.js release at or above 22.18 and pnpm 10.34.9.
+Use a current, security-patched Node.js release at or above 22.18 and pnpm 10.34.10.
 
 ### Linux and macOS
 

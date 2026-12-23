@@ -4,7 +4,7 @@ Bug reports and feature requests go to [GitHub issues](https://github.com/ramaza
 
 ## Setup
 
-Node.js 22.18 or later and pnpm 10.34.9.
+Node.js 22.18 or later and pnpm 10.34.10.
 
 ```sh
 pnpm install --frozen-lockfile
