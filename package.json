@@ -1,6 +1,6 @@
 {
   "name": "webmaster-gateway",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Self-hosted gateway for Google Search Console, Bing Webmaster Tools, Yandex, IndexNow, Naver, Seznam and Baidu, plus technical SEO checks. One REST/OpenAPI API, CLI and MCP server.",
   "keywords": [
     "seo",
