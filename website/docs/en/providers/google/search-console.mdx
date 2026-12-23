@@ -63,6 +63,14 @@ These fields apply to `analytics`, `url_analytics`, `queries`, `pages`, `countri
 | `searchAppearance` with another dimension | `invalid_analytics`: group by it alone, or filter by one of its values. |
 | `dimensions` on `queries`, `pages`, `countries`, `devices`, `timeseries` other than their own | `invalid_analytics`: use `analytics`. |
 | `brandedClassification` with a query filter, or before 2026-02-21, or on a URL-prefix sub-path property | `invalid_analytics` |
+| `brandedClassification` filter other than `equals` `BRANDED` / `NON_BRANDED` | `invalid_analytics` |
+| Date range reversed, ending after today, or starting more than 16 months back; `hourly_all` starting more than 10 days back | `invalid_analytics` |
+| `hour` dimension without `dataState: "hourly_all"`, or the same dimension twice | `invalid_analytics` |
+| `filter` not in `dimension:operator:expression` form | `invalid_analytics` |
+| Filter group without `filters` or `filterLists`, or one dimension in both | `invalid_analytics` |
+| `byProperty` with a `page` dimension or filter, or with type `discover` / `googleNews` | `invalid_analytics` |
+| `byNewsShowcasePanel` without type `discover` / `googleNews` and a `searchAppearance` `equals` `NEWS_SHOWCASE` filter, or with `page` | `invalid_analytics` |
+| `compare` periods that Google aggregates differently | `invalid_analytics` |
 
 ### Generative AI scope
 

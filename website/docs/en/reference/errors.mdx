@@ -28,6 +28,37 @@ Provider rejections add `upstreamStatus` (the provider's HTTP status). On a Goog
 
 Writes are never retried.
 
+### Provider-specific codes
+
+Bing maps its `ErrorCode` field instead of the HTTP status: 3 → `bing_auth`, 4 and 5 → `bing_throttled`.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `bing_bad_request` | 400 | Bing HTTP 400 without a known `ErrorCode`. |
+| `bing_invalid_url`, `bing_invalid_parameter` | 400 | `ErrorCode` 7 / 8. |
+| `bing_forbidden` | 403 | Bing HTTP 403, or `ErrorCode` 6, 10, 13, 14. |
+| `bing_not_found` | 404 | Bing HTTP 404, or `ErrorCode` 11. |
+| `bing_conflict` | 409 | `ErrorCode` 12: the resource already exists. |
+| `bing_quota` | 429 | Bing's remaining submission quota is smaller than the batch (checked before submitting). |
+| `bing_oauth`, `bing_deprecated` | 502 | OAuth token refresh failed / `ErrorCode` 16: Bing deprecated the operation. |
+| `yandex_quota` | 429 | Yandex reports no recrawl quota left. |
+| `naver_body_limit` | 413 | Request body over Naver's 2 MB limit. |
+| `baidu_batch_limit` | 400 | Batch larger than the configured Baidu URL limit. |
+| `baidu_mode_unavailable` | 503 | Site, token or transport for the chosen Baidu mode is missing or invalid. |
+
+### Public web reads
+
+These come from `seo` operations and other reads of public pages.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `invalid_sitemap` | 422 | Not sitemap XML, or over the sitemap size or URL limits. |
+| `public_fetch_failed` | 502 / 504 | The request failed / timed out. |
+| `redirect_limit` | 502 | Too many redirects. |
+| `target_body_too_large` | 502 | The document is larger than the read limit. |
+| `sitemap_http_error` | 502 | The sitemap answered with a non-2xx status. |
+| `cross_origin_sitemap` | listed in `errors[]` | A child sitemap on another origin was skipped. |
+
 ## Gateway errors
 
 | Code | HTTP | Meaning |
@@ -36,6 +67,7 @@ Writes are never retried.
 | `invalid_analytics` | 400 | Search Analytics combination rejected before the request. |
 | `invalid_period` | 400 | End date before start date (Bing, Yandex, Seznam). Google date ranges outside 16 months return `invalid_analytics`. |
 | `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP input could not be read. |
+| `duplicate_parameter` | 400 | A query parameter appears twice in an HTTP request. |
 | `property_mismatch` | 400 | URL is outside the selected property. |
 | `unsafe_target` | 400 | Target does not resolve to a public address on a standard port. |
 | `unauthorized` | 401 | Missing or wrong `API_TOKEN`. |
@@ -43,10 +75,15 @@ Writes are never retried.
 | `scope_required` | 403 | Google sitemap write without `GOOGLE_WRITE_SCOPE=true`. |
 | `untrusted_host`, `untrusted_origin` | 403 | `Host`/`Origin` not allowed. |
 | `unknown_provider_or_account`, `unknown_operation` | 404 | Name not in the catalog. |
+| `not_found` | 404 | No HTTP route at this path. |
+| `method_not_allowed` | 405 | HTTP method does not match the operation. |
 | `body_too_large` | 413 | Over 4 MiB (16 MiB for `bing/submit_content`). |
 | `json_required` | 415 | `POST`/`DELETE` without `application/json`. |
 | `local_quota` | 429 | Gateway's own counter for a provider quota is used up. |
 | `invalid_configuration`, `environment_file` | 500 | Check the `.env` values named in the message. |
+| `service_token_required` | 500 | Server start refused: non-loopback bind or `ALLOWED_HOSTS` without `API_TOKEN`. |
+| `invalid_service_token` | 500 | Server start refused: `API_TOKEN` equals a provider credential. |
+| `internal_error` | 500 | Unexpected failure; details are not returned. |
 | `provider_unavailable` | 503 | Credentials missing, or the provider is disabled. |
 
 ## Sources

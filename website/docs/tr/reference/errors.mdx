@@ -28,6 +28,37 @@ Sağlayıcı retleri `upstreamStatus` (sağlayıcının HTTP durumu) ekler. Goog
 
 Yazmalar hiçbir zaman tekrarlanmaz.
 
+### Sağlayıcıya özgü kodlar
+
+Bing HTTP durumu yerine `ErrorCode` alanını eşler: 3 → `bing_auth`, 4 ve 5 → `bing_throttled`.
+
+| Kod | HTTP | Anlamı |
+| --- | --- | --- |
+| `bing_bad_request` | 400 | Bilinen bir `ErrorCode` olmadan Bing HTTP 400. |
+| `bing_invalid_url`, `bing_invalid_parameter` | 400 | `ErrorCode` 7 / 8. |
+| `bing_forbidden` | 403 | Bing HTTP 403 veya `ErrorCode` 6, 10, 13, 14. |
+| `bing_not_found` | 404 | Bing HTTP 404 veya `ErrorCode` 11. |
+| `bing_conflict` | 409 | `ErrorCode` 12: kaynak zaten var. |
+| `bing_quota` | 429 | Bing'in kalan gönderim kotası toplu girdiden küçük (gönderimden önce denetlenir). |
+| `bing_oauth`, `bing_deprecated` | 502 | OAuth belirteci yenilenemedi / `ErrorCode` 16: Bing işlemi kullanımdan kaldırdı. |
+| `yandex_quota` | 429 | Yandex yeniden tarama kotasının bittiğini bildiriyor. |
+| `naver_body_limit` | 413 | İstek gövdesi Naver'ın 2 MB sınırını aşıyor. |
+| `baidu_batch_limit` | 400 | Toplu girdi yapılandırılan Baidu URL sınırından büyük. |
+| `baidu_mode_unavailable` | 503 | Seçilen Baidu modu için site, belirteç veya taşıma eksik ya da geçersiz. |
+
+### Genel web okumaları
+
+Bunlar `seo` işlemlerinden ve genel sayfaları okuyan diğer işlemlerden gelir.
+
+| Kod | HTTP | Anlamı |
+| --- | --- | --- |
+| `invalid_sitemap` | 422 | Sitemap XML değil veya sitemap boyut ya da URL sınırlarını aşıyor. |
+| `public_fetch_failed` | 502 / 504 | İstek başarısız oldu / zaman aşımına uğradı. |
+| `redirect_limit` | 502 | Çok fazla yönlendirme. |
+| `target_body_too_large` | 502 | Belge okuma sınırından büyük. |
+| `sitemap_http_error` | 502 | Sitemap 2xx dışında bir durumla yanıt verdi. |
+| `cross_origin_sitemap` | `errors[]` içinde | Başka bir kökendeki alt sitemap atlandı. |
+
 ## Gateway hataları
 
 | Kod | HTTP | Anlamı |
@@ -36,6 +67,7 @@ Yazmalar hiçbir zaman tekrarlanmaz.
 | `invalid_analytics` | 400 | Search Analytics birleşimi istekten önce reddedildi. |
 | `invalid_period` | 400 | Bitiş tarihi başlangıçtan önce (Bing, Yandex, Seznam). 16 ay dışındaki Google tarihleri `invalid_analytics` döndürür. |
 | `invalid_json`, `invalid_batch`, `invalid_arguments` | 400 | CLI/HTTP girdisi okunamadı. |
+| `duplicate_parameter` | 400 | HTTP isteğinde bir sorgu parametresi iki kez geçiyor. |
 | `property_mismatch` | 400 | URL seçilen mülkün dışında. |
 | `unsafe_target` | 400 | Hedef standart portta genel bir adrese çözülmüyor. |
 | `unauthorized` | 401 | `API_TOKEN` eksik veya yanlış. |
@@ -43,10 +75,15 @@ Yazmalar hiçbir zaman tekrarlanmaz.
 | `scope_required` | 403 | `GOOGLE_WRITE_SCOPE=true` olmadan Google sitemap yazması. |
 | `untrusted_host`, `untrusted_origin` | 403 | `Host`/`Origin` izinli değil. |
 | `unknown_provider_or_account`, `unknown_operation` | 404 | Ad katalogda yok. |
+| `not_found` | 404 | Bu yolda HTTP rotası yok. |
+| `method_not_allowed` | 405 | HTTP yöntemi işlemle eşleşmiyor. |
 | `body_too_large` | 413 | 4 MiB üstü (`bing/submit_content` için 16 MiB). |
 | `json_required` | 415 | `application/json` olmadan `POST`/`DELETE`. |
 | `local_quota` | 429 | Gateway'in sağlayıcı kotası için tuttuğu sayaç doldu. |
 | `invalid_configuration`, `environment_file` | 500 | Mesajda adı geçen `.env` değerlerini denetleyin. |
+| `service_token_required` | 500 | Sunucu başlamadı: `API_TOKEN` olmadan loopback dışı bağlama veya `ALLOWED_HOSTS`. |
+| `invalid_service_token` | 500 | Sunucu başlamadı: `API_TOKEN` bir sağlayıcı kimlik bilgisiyle aynı. |
+| `internal_error` | 500 | Beklenmeyen hata; ayrıntı döndürülmez. |
 | `provider_unavailable` | 503 | Kimlik bilgisi yok veya sağlayıcı kapalı. |
 
 ## Kaynaklar

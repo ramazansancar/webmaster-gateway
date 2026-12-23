@@ -63,6 +63,14 @@ Bu alanlar `analytics`, `url_analytics`, `queries`, `pages`, `countries`, `devic
 | `searchAppearance` ile başka boyut | `invalid_analytics`: tek başına gruplayın veya bir değeriyle süzün. |
 | `queries`, `pages`, `countries`, `devices`, `timeseries` için kendi boyutu dışında `dimensions` | `invalid_analytics`: `analytics` kullanın. |
 | Sorgu süzgeciyle, 2026-02-21 öncesinde veya alt yol URL öneki mülkünde `brandedClassification` | `invalid_analytics` |
+| `equals` `BRANDED` / `NON_BRANDED` dışında `brandedClassification` süzgeci | `invalid_analytics` |
+| Ters tarih aralığı, bugünden sonra biten veya 16 aydan eskiye uzanan aralık; 10 günden eskiye uzanan `hourly_all` | `invalid_analytics` |
+| `dataState: "hourly_all"` olmadan `hour` boyutu veya aynı boyutun iki kez verilmesi | `invalid_analytics` |
+| `dimension:operator:expression` biçiminde olmayan `filter` | `invalid_analytics` |
+| `filters` ya da `filterLists` içermeyen süzgeç grubu veya ikisinde birden geçen boyut | `invalid_analytics` |
+| `page` boyutu ya da süzgeciyle veya `discover` / `googleNews` türüyle `byProperty` | `invalid_analytics` |
+| `discover` / `googleNews` türü ve `searchAppearance` `equals` `NEWS_SHOWCASE` süzgeci olmadan ya da `page` ile `byNewsShowcasePanel` | `invalid_analytics` |
+| Google'ın farklı biçimde topladığı `compare` dönemleri | `invalid_analytics` |
 
 ### Üretken yapay zekâ kapsamı
 
