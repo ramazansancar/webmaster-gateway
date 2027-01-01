@@ -55,9 +55,9 @@
     "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && pnpm run build"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.13",
+    "@hono/node-server": "2.2.0",
     "@modelcontextprotocol/server": "2.6.0",
-    "hono": "5.0.5",
+    "hono": "5.0.6",
     "parse5": "8.1.1",
     "saxes": "6.0.0",
     "zod": "4.6.7"
