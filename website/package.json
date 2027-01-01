@@ -9,13 +9,13 @@
     "preview": "rspress preview"
   },
   "dependencies": {
-    "@rspress/core": "2.2.0",
+    "@rspress/core": "2.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
-    "nodemon": "3.1.14",
+    "nodemon": "3.1.15",
     "typescript": "7.1.2"
   },
   "pnpm": {
